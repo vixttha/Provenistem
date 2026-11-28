@@ -4,8 +4,8 @@
   "title": "Clickable generated catalog indexes",
   "summary": "Make each generated index row link to its canonical JSON record.",
   "kind": "capability",
-  "lifecycle_status": "proposed",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
   "idea_ids": [
     "IDEA-000008"
   ],
@@ -14,7 +14,13 @@
     "Links and index output stay deterministic and safe for arbitrary titles."
   ],
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46114789124",
+      "https://github.com/vixttha/Provenistem/actions/runs/46114873727",
+      "https://github.com/vixttha/Provenistem/actions/runs/46199205151"
+    ]
   },
   "evidence": [
     {
@@ -23,6 +29,27 @@
       "source_sha": "e36fcd6d12633395e9b573228c0797ade9e775b0",
       "source_path": "packages/provenistem/tools/library.py",
       "receipt": "https://github.com/vixttha/Provenistem/blob/e36fcd6d12633395e9b573228c0797ade9e775b0/packages/provenistem/tools/library.py"
+    },
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved v0.0.2.9 implements safe relative links, legacy and mixed index compatibility, and read-only validation; integrated in PR #35.",
+      "source_sha": "1bd7d947e3aa0ebdf5860ead9b986b49914bb7d4",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/35"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual post-merge public Ubuntu and Windows package checks passed, including historical MIT upgrade and 103 portable tests per platform.",
+      "source_sha": "1bd7d947e3aa0ebdf5860ead9b986b49914bb7d4",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46199205151"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact candidate source and regression evidence audited; owner accepted the documented separate-session audit for this checkpoint.",
+      "source_sha": "2623b6b7c8ca526d857eeaa5d334fc9e9a0f1356",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/34#issuecomment-7247049979"
     }
   ],
   "release_membership": "NOT_ASSERTED"

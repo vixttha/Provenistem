@@ -17,6 +17,6 @@
 | FEAT-000011 | Reusable offline project map | proposed | not\_planned |
 | FEAT-000012 | Optional derived-output receipts | proposed | not\_planned |
 | FEAT-000013 | Public adopter conformance checks | proposed | not\_planned |
-| FEAT-000014 | Clickable generated catalog indexes | proposed | not\_planned |
+| FEAT-000014 | Clickable generated catalog indexes | verified | implemented |
 | FEAT-000015 | Optional Graphify evidence links | proposed | not\_planned |
 | FEAT-000016 | Provenistem tracks its own development | verified | implemented |

@@ -37,7 +37,7 @@ This branch uses the Provenistem v0.0.2 starter to track the Provenistem project
 | [FEAT-000011](features/records/FEAT-000011.json) | Reusable offline project map | proposed |
 | [FEAT-000012](features/records/FEAT-000012.json) | Optional derived-output receipts | proposed |
 | [FEAT-000013](features/records/FEAT-000013.json) | Public adopter conformance checks | proposed |
-| [FEAT-000014](features/records/FEAT-000014.json) | Clickable generated catalog indexes | proposed |
+| [FEAT-000014](features/records/FEAT-000014.json) | Clickable generated catalog indexes | verified |
 | [FEAT-000015](features/records/FEAT-000015.json) | Optional Graphify evidence links | proposed |
 | [FEAT-000016](features/records/FEAT-000016.json) | Provenistem tracks its own development | verified |
 
