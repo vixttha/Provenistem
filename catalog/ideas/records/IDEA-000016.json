@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000016",
+  "title": "Category-based navigation",
+  "summary": "Derive readable and machine-readable category views from existing idea categories; distinguish records without category metadata and do not invent feature categories.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "navigation",
+    "categories"
+  ],
+  "benefits": [
+    "Make large catalogs easier for both humans and LLMs to explore."
+  ],
+  "risks": [
+    "Do not add mandatory schema fields, duplicate records or treat derived categories as authority."
+  ],
+  "related_ideas": [
+    "IDEA-000008"
+  ],
+  "evidence": []
+}

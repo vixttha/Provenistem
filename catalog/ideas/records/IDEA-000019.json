@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000019",
+  "title": "Feature traceability matrix",
+  "summary": "Derive a readable table and structured output showing originating ideas, implementation status, test status and source/evidence references, with missing information visible.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "relationships",
+    "evidence"
+  ],
+  "benefits": [
+    "Help people and agents see traceability gaps without confusing claims with verification."
+  ],
+  "risks": [
+    "No independent evidence certification, release assertions or governance obligations."
+  ],
+  "related_ideas": [
+    "IDEA-000006",
+    "IDEA-000008"
+  ],
+  "evidence": []
+}

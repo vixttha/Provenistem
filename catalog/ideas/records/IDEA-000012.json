@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000012",
+  "title": "Advanced catalog search and filtering",
+  "summary": "Read-only exact and structured catalog queries by title, category, state, importance, complexity and related ID, useful to both humans and LLMs. Extend existing literal reconciliation without changing its behavior.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "navigation",
+    "search"
+  ],
+  "benefits": [
+    "Find relevant records without broad scanning or invented matches."
+  ],
+  "risks": [
+    "Avoid opaque semantic ranking, hidden writes, unnecessary dependencies and changes to existing reconciliation."
+  ],
+  "related_ideas": [
+    "IDEA-000008"
+  ],
+  "evidence": []
+}

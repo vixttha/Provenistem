@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000017",
+  "title": "Conversation-to-catalog capture procedure",
+  "summary": "Turn brainstorming into proposed record additions or updates for owner review; reconcile existing IDs, preserve alternatives and context, and distinguish preference from implementation authorization.",
+  "kind": "process",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "capture",
+    "reconciliation"
+  ],
+  "benefits": [
+    "Preserve useful discussion across sessions for humans and LLMs."
+  ],
+  "risks": [
+    "No silent duplicate creation, autonomous writes, personal information or implicit approvals."
+  ],
+  "related_ideas": [
+    "IDEA-000006",
+    "IDEA-000008"
+  ],
+  "evidence": []
+}

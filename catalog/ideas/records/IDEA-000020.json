@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000020",
+  "title": "Portable catalog export",
+  "summary": "Provide optional deterministic exports of canonical ideas and features into Markdown, CSV or consolidated JSON for human and LLM use; keep source records unchanged.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "export",
+    "portability"
+  ],
+  "benefits": [
+    "Use project records in other tools without mandatory integrations."
+  ],
+  "risks": [
+    "Avoid data loss, unsafe spreadsheet formulas, publication without permission, and synchronization requirements."
+  ],
+  "related_ideas": [
+    "IDEA-000007"
+  ],
+  "evidence": []
+}

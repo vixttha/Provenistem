@@ -15,3 +15,13 @@
 | IDEA-000009 | Use multiple adopter catalogs for conformance | captured | not\_planned |
 | IDEA-000010 | Keep external technique catalogs separate | captured | not\_planned |
 | IDEA-000011 | Reject duplicate JSON fields in canonical records | triaged | not\_planned |
+| IDEA-000012 | Advanced catalog search and filtering | captured | not\_planned |
+| IDEA-000013 | Reverse relationship navigation | triaged | not\_planned |
+| IDEA-000014 | Human-readable record pages | captured | not\_planned |
+| IDEA-000015 | Catalog comparison between revisions | captured | not\_planned |
+| IDEA-000016 | Category-based navigation | captured | not\_planned |
+| IDEA-000017 | Conversation-to-catalog capture procedure | captured | not\_planned |
+| IDEA-000018 | Idea decision history | captured | not\_planned |
+| IDEA-000019 | Feature traceability matrix | captured | not\_planned |
+| IDEA-000020 | Portable catalog export | captured | not\_planned |
+| IDEA-000021 | Dedicated contextual dossiers for ideas and features | captured | not\_planned |

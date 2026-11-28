@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000015",
+  "title": "Catalog comparison between revisions",
+  "summary": "Compare two pinned catalog inputs and report additions, removals, status changes, relationship changes and evidence changes for humans and LLMs without modifying either input.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "comparison",
+    "progress"
+  ],
+  "benefits": [
+    "Recover what changed across sessions without relying on memory."
+  ],
+  "risks": [
+    "Do not infer approval or release, conceal removals, or require external infrastructure."
+  ],
+  "related_ideas": [
+    "IDEA-000006"
+  ],
+  "evidence": []
+}

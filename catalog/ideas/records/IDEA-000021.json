@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000021",
+  "title": "Dedicated contextual dossiers for ideas and features",
+  "summary": "Owner identified that a short record cannot preserve all brainstorming, alternatives, rationale, connections and project implications needed after a session ends. Explore optional linked Markdown context dossiers or another durable representation for each idea or feature, retaining canonical JSON as the identity and status source. Preserve detailed thinking and distinguish historical proposals from approved decisions.",
+  "kind": "architecture",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "context",
+    "persistence",
+    "relationships"
+  ],
+  "benefits": [
+    "Recover the substance and history of an idea or feature instead of only its title and status."
+  ],
+  "risks": [
+    "Avoid duplicating canonical fields, mandatory dossiers, stale links, personal information and unbounded context. File layout, linking and update policy remain undecided."
+  ],
+  "related_ideas": [
+    "IDEA-000006",
+    "IDEA-000008"
+  ],
+  "evidence": []
+}

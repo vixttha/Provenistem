@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000014",
+  "title": "Human-readable record pages",
+  "summary": "Optionally derive readable Markdown pages from canonical idea and feature JSON, with record identity, status, relationships and evidence. Keep JSON authoritative and preserve manual use.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "navigation",
+    "readability"
+  ],
+  "benefits": [
+    "Let humans read records comfortably while agents retain structured inputs."
+  ],
+  "risks": [
+    "Avoid duplicated authoritative content, stale views and unsafe rendering."
+  ],
+  "related_ideas": [
+    "IDEA-000008"
+  ],
+  "evidence": []
+}

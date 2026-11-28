@@ -20,6 +20,17 @@ This branch uses the Provenistem v0.0.2 starter to track the Provenistem project
 | [IDEA-000010](ideas/records/IDEA-000010.json) | Keep external technique catalogs separate |
 | [IDEA-000011](ideas/records/IDEA-000011.json) | Reject duplicate JSON fields in canonical records |
 
+| [IDEA-000012](ideas/records/IDEA-000012.json) | Advanced catalog search and filtering |
+| [IDEA-000013](ideas/records/IDEA-000013.json) | Reverse relationship navigation |
+| [IDEA-000014](ideas/records/IDEA-000014.json) | Human-readable record pages |
+| [IDEA-000015](ideas/records/IDEA-000015.json) | Catalog comparison between revisions |
+| [IDEA-000016](ideas/records/IDEA-000016.json) | Category-based navigation |
+| [IDEA-000017](ideas/records/IDEA-000017.json) | Conversation-to-catalog capture procedure |
+| [IDEA-000018](ideas/records/IDEA-000018.json) | Idea decision history |
+| [IDEA-000019](ideas/records/IDEA-000019.json) | Feature traceability matrix |
+| [IDEA-000020](ideas/records/IDEA-000020.json) | Portable catalog export |
+| [IDEA-000021](ideas/records/IDEA-000021.json) | Dedicated contextual dossiers for ideas and features |
+
 ## Features
 
 | Record | Capability | Lifecycle |
@@ -40,6 +51,8 @@ This branch uses the Provenistem v0.0.2 starter to track the Provenistem project
 | [FEAT-000014](features/records/FEAT-000014.json) | Clickable generated catalog indexes | verified |
 | [FEAT-000015](features/records/FEAT-000015.json) | Optional Graphify evidence links | proposed |
 | [FEAT-000016](features/records/FEAT-000016.json) | Provenistem tracks its own development | verified |
+
+[Owner product-direction notes — 2026-11-28](PRODUCT-DIRECTION-2026-11-28.md)
 
 ## Audit sources
 

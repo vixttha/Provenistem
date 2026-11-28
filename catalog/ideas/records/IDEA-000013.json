@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000013",
+  "title": "Reverse relationship navigation",
+  "summary": "Owner-selected direction for v0.0.2.10 planning: derive originating ideas, associated features, incoming and outgoing related-idea links from canonical records. Serve human-readable navigation and deterministic machine-readable output without changing existing schema, indexes or records by default.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner feedback on v0.0.2.10 options, 2026-11-28. Preference is not implementation authorization."
+  },
+  "lifecycle_status": "triaged",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "navigation",
+    "relationships"
+  ],
+  "benefits": [
+    "Reveal how each idea connects to the features it inspired and help humans and LLMs recover project context."
+  ],
+  "risks": [
+    "No mirrored canonical edges, inferred relationships, new dependencies or weakening of v0.0.2.9 and historical MIT regressions; plan approval precedes implementation."
+  ],
+  "related_ideas": [
+    "IDEA-000008",
+    "IDEA-000005"
+  ],
+  "evidence": []
+}
