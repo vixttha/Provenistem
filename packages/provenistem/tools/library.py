@@ -1237,9 +1237,519 @@ def prioritize(root, basis_only=False, output_format="markdown"):
     return 0
 
 
+
+# Optional conversation capture v1. Proposal review only; never apply.
+CAPTURE_MAX_BYTES = 4 * 1024 * 1024
+CAPTURE_MAX_ITEMS = 256
+CAPTURE_MAX_SOURCES = 128
+CAPTURE_MAX_TEXT = 16 * 1024
+CAPTURE_MAX_BODY = 64 * 1024
+CAPTURE_CLASSES = {"new_idea", "idea_refinement", "feature_proposal", "alternative",
+                   "preference", "requirement", "decision", "rejected_approach",
+                   "open_question", "relationship", "implementation_claim",
+                   "testing_claim", "out_of_scope"}
+CAPTURE_OPS = {
+    "same": {"no_change", "create_context", "append_context"},
+    "refinement": {"refine_record", "add_relationships", "create_context", "append_context"},
+    "related": {"create_idea", "create_feature", "add_relationships", "create_context", "append_context"},
+    "new": {"create_idea", "create_feature", "create_context"},
+    "conflict": {"no_change"}, "unresolved": {"no_change"},
+}
+CAPTURE_DESCRIPTIVE = {
+    "ideas": {"title", "summary", "categories", "benefits", "risks"},
+    "features": {"title", "summary", "acceptance_criteria"},
+}
+
+
+def capture_object(value, fields):
+    if not isinstance(value, dict) or set(value) != set(fields):
+        raise ValueError("invalid capture object fields")
+
+
+def capture_enum(value, allowed):
+    if not isinstance(value, str) or value not in allowed:
+        raise ValueError("invalid capture enum")
+
+
+def capture_id(value, pattern=r"(?:IDEA|FEAT)-[0-9]{6}"):
+    if not isinstance(value, str) or not re.fullmatch(pattern, value):
+        raise ValueError("invalid capture identifier")
+    return value
+
+
+def capture_text(value, limit=CAPTURE_MAX_TEXT):
+    if (not isinstance(value, str) or not value.strip() or
+            len(value.encode("utf-8")) > limit or "\x00" in value or
+            "\r" in value.replace("\r\n", "\n") or value.startswith("\ufeff")):
+        raise ValueError("invalid or oversized capture text")
+
+
+def capture_list(value, pattern=None, nonempty=False):
+    if not isinstance(value, list) or len(value) > CAPTURE_MAX_ITEMS or (nonempty and not value):
+        raise ValueError("invalid capture list size")
+    for entry in value:
+        if pattern is None:
+            capture_text(entry)
+        else:
+            capture_id(entry, pattern)
+    if len(set(value)) != len(value):
+        raise ValueError("duplicate capture list entry")
+
+
+def capture_read(root, path, limit):
+    # Unlike the catalog fingerprint, the proposal digest binds raw bytes.
+    priority_path(root, path)
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("oversized capture input")
+    text = raw.decode("utf-8", errors="strict")
+    if text.startswith("\ufeff") or "\x00" in text or "\r" in text.replace("\r\n", "\n"):
+        raise ValueError("invalid capture input text")
+    return raw, text
+
+
+def capture_validate_basis(value):
+    if not isinstance(value, dict):
+        raise ValueError("invalid capture basis")
+    kind = value.get("target_kind")
+    capture_enum(kind, {"git", "local"})
+    fields = {"algorithm", "digest", "target_kind"}
+    if kind == "git":
+        fields |= {"repository", "branch", "source_sha"}
+    capture_object(value, fields)
+    if value["algorithm"] != PRIORITY_ALGORITHM:
+        raise ValueError("invalid capture basis algorithm")
+    capture_id(value["digest"], r"[0-9a-f]{64}")
+    if kind == "git":
+        capture_text(value["repository"])
+        capture_text(value["branch"])
+        capture_id(value["source_sha"], r"[0-9a-f]{40}")
+
+
+def capture_validate_sources(sources):
+    if not isinstance(sources, list) or len(sources) > CAPTURE_MAX_SOURCES:
+        raise ValueError("invalid capture source count")
+    seen = set()
+    for row in sources:
+        capture_object(row, {"id", "kind", "description", "locator", "attribution"})
+        ident = capture_id(row["id"], r"S[0-9]{6}")
+        if ident in seen:
+            raise ValueError("duplicate capture source")
+        seen.add(ident)
+        capture_enum(row["kind"], {"conversation", "meeting_notes", "issue_discussion",
+                                   "document", "repository", "other"})
+        capture_enum(row["attribution"], {"human", "assistant", "joint", "unknown"})
+        capture_text(row["description"])
+        if row["locator"] is not None:
+            capture_text(row["locator"])
+    return seen
+
+
+def capture_payload_text(value):
+    # Supported canonical v1 proposal payloads contain only integer/string/list/object
+    # values; reject unbounded nested lists, exotic numbers and invalid text.
+    stack = [value]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            for key in node:
+                capture_text(key)
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            if len(node) > CAPTURE_MAX_ITEMS:
+                raise ValueError("oversized capture payload list")
+            stack.extend(node)
+        elif isinstance(node, str):
+            capture_text(node)
+        elif type(node) is not int:
+            raise ValueError("unsupported capture payload value")
+
+
+def capture_section(ident):
+    return "ideas" if ident.startswith("IDEA-") else "features"
+
+
+def capture_intrinsic_fields(fields, section):
+    """Check fixed v1 descriptive payload shape before contextual selection.
+
+    Host schema extensions are checked against the projected record later.
+    The portable v1 payload contract does not change with catalog freshness.
+    """
+    for key, value in fields.items():
+        if key in {"title", "summary"}:
+            capture_text(value)
+            if len(value) < (3 if key == "title" else 10):
+                raise ValueError("capture descriptive text too short: " + key)
+        elif key in {"categories", "benefits", "risks", "acceptance_criteria"}:
+            if not isinstance(value, list):
+                raise ValueError("expected capture descriptive list: " + key)
+            if key in {"categories", "acceptance_criteria"} and not value:
+                raise ValueError("empty capture descriptive list: " + key)
+            for entry in value:
+                capture_text(entry)
+            if key == "categories" and len(set(value)) != len(value):
+                raise ValueError("duplicate capture category")
+        else:
+            raise ValueError("unsupported capture descriptive field: " + key)
+
+
+def capture_intrinsic_creation(record, section):
+    capture_intrinsic_fields({k: record[k] for k in CAPTURE_DESCRIPTIVE[section]}, section)
+    if section == "ideas":
+        capture_enum(record["kind"], {"feature", "research", "architecture", "process", "product", "other"})
+        origin = record["origin"]
+        capture_object(origin, {"created_by", "source"})
+        capture_enum(origin["created_by"], {"human", "assistant", "joint", "imported"})
+        capture_text(origin["source"])
+    else:
+        capture_enum(record["kind"], {"capability", "integration", "workflow", "other"})
+    # Creation links are part of the proposal itself and retain its limit.
+    links = record["related_ideas" if section == "ideas" else "idea_ids"]
+    capture_list(links, r"IDEA-[0-9]{6}")
+    if record["id"] in links:
+        raise ValueError("capture self relationship")
+    raw = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if len(raw) > MAX_RECORD_BYTES:
+        raise ValueError("oversized proposed capture record")
+
+
+def capture_validate_items(items, sources):
+    if not isinstance(items, list) or len(items) > CAPTURE_MAX_ITEMS:
+        raise ValueError("invalid capture item count")
+    seen, creations, mutations = set(), set(), set()
+    for row in items:
+        capture_object(row, {"id", "classification", "source_ids", "match_disposition",
+                             "candidate_ids", "target_id", "summary", "rationale",
+                             "uncertainties", "review_state", "operation", "payload"})
+        ident = capture_id(row["id"], r"C[0-9]{6}")
+        if ident in seen:
+            raise ValueError("duplicate capture item")
+        seen.add(ident)
+        capture_enum(row["classification"], CAPTURE_CLASSES)
+        capture_enum(row["match_disposition"], CAPTURE_OPS)
+        allowed = CAPTURE_OPS[row["match_disposition"]]
+        if row["classification"] == "out_of_scope":
+            allowed = {"no_change"}
+        capture_enum(row["operation"], allowed)
+        capture_enum(row["review_state"], {"pending", "retain", "reject", "defer"})
+        capture_list(row["source_ids"], r"S[0-9]{6}", nonempty=True)
+        if not set(row["source_ids"]) <= sources:
+            raise ValueError("unknown capture source reference")
+        capture_list(row["candidate_ids"], r"(?:IDEA|FEAT)-[0-9]{6}")
+        capture_list(row["uncertainties"])
+        capture_text(row["summary"])
+        capture_text(row["rationale"])
+        target, op, payload = row["target_id"], row["operation"], row["payload"]
+        if target is not None:
+            capture_id(target)
+        if op != "no_change" and target is None:
+            raise ValueError("capture operation needs target")
+        if row["classification"] == "out_of_scope" and op != "no_change":
+            raise ValueError("out-of-scope capture operation")
+        if row["classification"] in {"implementation_claim", "testing_claim", "decision", "rejected_approach"} and op not in {"no_change", "create_context", "append_context"}:
+            raise ValueError("claim or decision requires contextual review only")
+        if row["match_disposition"] == "unresolved" and not row["uncertainties"]:
+            raise ValueError("unresolved capture needs uncertainty")
+        if (row["classification"] != "out_of_scope" and
+                row["match_disposition"] in {"same", "refinement", "conflict"} and
+                (target is None or target not in row["candidate_ids"])):
+            raise ValueError("existing match requires declared candidate target")
+        if row["classification"] != "out_of_scope" and row["match_disposition"] == "related" and not row["candidate_ids"]:
+            raise ValueError("related capture requires a candidate")
+        if row["match_disposition"] == "new" and target in row["candidate_ids"]:
+            raise ValueError("new capture cannot target an existing candidate")
+        if op == "no_change":
+            capture_object(payload, set())
+            continue
+        section = capture_section(target)
+        if op in {"create_idea", "create_feature"}:
+            if (op == "create_idea") != (section == "ideas"):
+                raise ValueError("capture creation target type mismatch")
+            if target in creations:
+                raise ValueError("duplicate proposed creation")
+            creations.add(target)
+            capture_object(payload, {"record"})
+            record = payload["record"]
+            common = {"schema_version", "id", "title", "summary", "kind",
+                      "lifecycle_status", "implementation_status", "testing", "evidence"}
+            extra = ({"origin", "importance", "complexity", "categories", "benefits", "risks", "related_ideas"}
+                     if section == "ideas" else {"idea_ids", "acceptance_criteria", "release_membership"})
+            capture_object(record, common | extra)
+            capture_payload_text(record)
+            if (record["id"] != target or type(record["schema_version"]) is not int or
+                    record["schema_version"] != 1 or
+                    record["lifecycle_status"] != ("captured" if section == "ideas" else "proposed") or
+                    record["implementation_status"] != "not_planned" or
+                    record["testing"] != {"status": "untested"} or record["evidence"] != []):
+                raise ValueError("nonconservative capture creation")
+            if section == "ideas":
+                if record["importance"] != "unknown" or record["complexity"] != "unknown":
+                    raise ValueError("nonconservative capture ratings")
+            elif record["release_membership"] != "NOT_ASSERTED":
+                raise ValueError("capture release assertion forbidden")
+            capture_intrinsic_creation(record, section)
+        elif op == "refine_record":
+            capture_object(payload, {"fields"})
+            fields = payload["fields"]
+            if not isinstance(fields, dict) or not fields or not set(fields) <= CAPTURE_DESCRIPTIVE[section]:
+                raise ValueError("protected or empty capture refinement")
+            capture_payload_text(fields)
+            capture_intrinsic_fields(fields, section)
+        elif op == "add_relationships":
+            capture_object(payload, {"idea_ids"})
+            capture_list(payload["idea_ids"], r"IDEA-[0-9]{6}", nonempty=True)
+            if target in payload["idea_ids"]:
+                raise ValueError("capture self relationship")
+        else:
+            capture_object(payload, {"body"})
+            capture_text(payload["body"], CAPTURE_MAX_BODY)
+        group = "context" if op in {"create_context", "append_context"} else op
+        key = (target, group)
+        if key in mutations:
+            raise ValueError("competing capture operations")
+        mutations.add(key)
+    for target, op in mutations:
+        if target in creations and op in {"refine_record", "add_relationships"}:
+            raise ValueError("new record must contain its own fields and links")
+
+
+def capture_load(root):
+    path = root / "capture/proposal.json"
+    if not priority_path(root, path, optional=True):
+        return None, None
+    raw, text = capture_read(root, path, CAPTURE_MAX_BYTES)
+    doc = parse_json(text)
+    if not within_depth(doc) or not valid_unicode(doc):
+        raise ValueError("invalid capture JSON depth or Unicode")
+    capture_object(doc, {"schema_version", "basis", "sources", "items"})
+    if type(doc["schema_version"]) is not int or doc["schema_version"] != 1:
+        raise ValueError("unsupported capture schema version")
+    capture_validate_basis(doc["basis"])
+    sources = capture_validate_sources(doc["sources"])
+    capture_validate_items(doc["items"], sources)
+    return doc, hashlib.sha256(raw).hexdigest()
+
+
+def capture_record_check(record, schema, section):
+    errors = shape(record, schema, record["id"])
+    if errors:
+        raise ValueError("; ".join(errors))
+    # Exact preview serialization, not a claim about arbitrary future formatting.
+    raw = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if len(raw) > MAX_RECORD_BYTES:
+        raise ValueError("oversized projected capture record")
+    links = record["related_ideas" if section == "ideas" else "idea_ids"]
+    # Canonical projections are constrained by their schema and byte limit,
+    # not by the per-proposal list cap. Existing links are not new inputs.
+    if not isinstance(links, list):
+        raise ValueError("invalid projected capture relationships")
+    for link in links:
+        capture_id(link, r"IDEA-[0-9]{6}")
+    if len(set(links)) != len(links):
+        raise ValueError("duplicate projected capture relationship")
+    if record["id"] in links:
+        raise ValueError("capture self relationship")
+    return links
+
+
+def capture_context_change(root, row, target):
+    section = capture_section(target)
+    path = root / "context" / section / (target + ".md")
+    exists = priority_path(root, path, optional=True)
+    op = row["operation"]
+    if (op == "append_context") != exists:
+        raise ValueError("capture dossier existence mismatch")
+    body = row["payload"]["body"]
+    if exists:
+        raw, _ = capture_read(root, path, MAX_DOSSIER_BYTES)
+        addition = ("\n\n" + body + "\n").encode("utf-8")
+    else:
+        raw = b""
+        addition = (f"# {target} — Context\n\n[Canonical record](../../{section}/records/{target}.json)\n\n"
+                    + body + "\n").encode("utf-8")
+    if len(raw) + len(addition) > MAX_DOSSIER_BYTES:
+        raise ValueError("oversized projected capture dossier")
+    return {"path": path.relative_to(root).as_posix(),
+            "original_bytes": len(raw), "original_digest": hashlib.sha256(raw).hexdigest() if exists else None,
+            "addition": addition.decode("utf-8"), "projected_bytes": len(raw) + len(addition),
+            "projected_digest": hashlib.sha256(raw + addition).hexdigest()}
+
+
+def capture_selection(root, doc, ideas, features):
+    existing = {**ideas, **features}
+    schemas = {}
+    for section, singular in (("ideas", "idea"), ("features", "feature")):
+        _, text = capture_read(root, root / section / "schema/v1" / (singular + ".schema.json"), MAX_RECORD_BYTES)
+        schemas[section] = parse_json(text)
+    items = sorted(doc["items"], key=lambda row: row["id"])
+    all_new = {r["target_id"] for r in items if r["operation"] in {"create_idea", "create_feature"}}
+    retained_new = {r["target_id"] for r in items if r["operation"] in {"create_idea", "create_feature"} and r["review_state"] == "retain"}
+    results, diagnostics, retained_rows = [], [], {}
+    for row in items:
+        ident, target, op = row["id"], row["target_id"], row["operation"]
+        problems, change = [], None
+        retained = row["review_state"] == "retain"
+        try:
+            if not set(row["candidate_ids"]) <= existing.keys():
+                raise ValueError("unknown canonical capture candidate")
+            if target is not None and op == "no_change" and target not in existing and target not in all_new:
+                raise ValueError("unknown no-change target")
+            if op in {"create_idea", "create_feature"} and target in existing:
+                raise ValueError("capture creation collision")
+            if op not in {"create_idea", "create_feature", "no_change"}:
+                if row["match_disposition"] == "new" and target not in all_new:
+                    raise ValueError("new dossier requires a proposed creation")
+                if target not in existing and target not in all_new:
+                    raise ValueError("unknown capture target")
+                if retained and target not in existing and target not in retained_new:
+                    raise ValueError("capture target excluded from retained selection")
+            if op in {"create_idea", "create_feature", "refine_record", "add_relationships"}:
+                section = capture_section(target)
+                if op in {"create_idea", "create_feature"}:
+                    after = row["payload"]["record"]
+                    before = None
+                else:
+                    original = existing[target]
+                    after = dict(original)
+                    if op == "refine_record":
+                        fields = row["payload"]["fields"]
+                        before = {k: original[k] for k in fields}
+                        after.update(fields)
+                    else:
+                        key = "related_ideas" if section == "ideas" else "idea_ids"
+                        additions = row["payload"]["idea_ids"]
+                        before = {key: original[key]}
+                        if set(additions) & set(original[key]):
+                            raise ValueError("relationship already exists")
+                        after[key] = original[key] + additions
+                links = capture_record_check(after, schemas[section], section)
+                known = set(ideas) | (retained_new if retained else all_new)
+                if not set(links) <= known:
+                    raise ValueError("capture relationship target missing or excluded")
+                changed = after if before is None else {k: after[k] for k in before}
+                change = {"before": before, "after": changed}
+                if retained:
+                    combined = retained_rows.setdefault(target, dict(existing.get(target, {})))
+                    combined.update(changed)
+            elif op in {"create_context", "append_context"}:
+                change = capture_context_change(root, row, target)
+        except (ValueError, OSError, RecursionError, UnicodeError, TypeError, KeyError) as exc:
+            problems.append(str(exc))
+            # Nonretained contextual proposals never block an otherwise valid retained batch.
+            diagnostics.append({"item_id": ident, "message": str(exc), "blocking": retained})
+        blockers = []
+        if row["match_disposition"] in {"conflict", "unresolved"}:
+            blockers.append("contextual reconciliation required")
+        if row["classification"] in {"implementation_claim", "testing_claim"}:
+            blockers.append("claim is not verified evidence")
+        if row["review_state"] != "retain":
+            blockers.append("not retained")
+        results.append({"item": row, "proposed_change": change, "diagnostics": problems,
+                        "review_blockers": blockers})
+    # Validate the combined retained projection, not merely independent changes.
+    for target, record in sorted(retained_rows.items()):
+        try:
+            section = capture_section(target)
+            links = capture_record_check(record, schemas[section], section)
+            if not set(links) <= set(ideas) | retained_new:
+                raise ValueError("combined retained relationship target excluded")
+        except (ValueError, TypeError, KeyError, UnicodeError) as exc:
+            diagnostics.append({"target_id": target, "message": str(exc)})
+    for section, rows in (("ideas", ideas), ("features", features)):
+        # Existing record entries include the optional placeholder.
+        folder = root / section / "records"
+        count = len(priority_entries(root, folder))
+        if count + sum(capture_section(x) == section for x in retained_new) > MAX_RECORD_FILES:
+            diagnostics.append({"section": section, "message": "projected record count exceeds limit"})
+        folder = root / "context" / section
+        count = len(priority_entries(root, folder)) if priority_path(root, folder, directory=True, optional=True) else 0
+        if count + sum(r["operation"] == "create_context" and r["review_state"] == "retain" and
+                       capture_section(r["target_id"]) == section for r in items) > MAX_RECORD_FILES:
+            diagnostics.append({"section": section, "message": "projected dossier count exceeds limit"})
+    return results, diagnostics
+
+
+def capture_report(root, basis, ideas, features, doc, digest):
+    report = {"schema_version": 1, "current_basis": basis, "proposal_basis": None,
+              "proposal_digest": digest, "freshness": "no_proposal", "sources": [],
+              "items": [], "diagnostics": [], "summary": {},
+              "target_binding": "operator must independently confirm repository, branch and revision",
+              "authority": "advisory only; no permission to write or implement"}
+    if doc is None:
+        return report, 0
+    report["proposal_basis"] = doc["basis"]
+    report["sources"] = sorted(doc["sources"], key=lambda r: r["id"])
+    report["summary"] = {field: {v: sum(r[field] == v for r in doc["items"])
+                               for v in sorted({r[field] for r in doc["items"]})}
+                         for field in ("operation", "review_state", "match_disposition")}
+    if doc["basis"]["digest"] != basis["digest"]:
+        report["freshness"] = "stale"
+        report["items"] = [{"item": r, "proposed_change": None, "diagnostics": [],
+                            "review_blockers": ["stale basis; reconcile first"]}
+                           for r in sorted(doc["items"], key=lambda r: r["id"])]
+        report["diagnostics"] = [{"message": "stale capture basis; no current-record preflight"}]
+        return report, 1
+    report["freshness"] = "current"
+    report["items"], report["diagnostics"] = capture_selection(root, doc, ideas, features)
+    return report, int(any(d.get("blocking", True) for d in report["diagnostics"]))
+
+
+def capture_markdown(report):
+    # Indented JSON blocks keep all untrusted prose inert and preserve details.
+    lines = ["# Conversation capture (derived)", "", "Advisory only; no write or implementation authority.",
+             "", "Freshness: " + report["freshness"], "", "## Basis and review summary", ""]
+    header = {k: v for k, v in report.items() if k not in {"items", "sources"}}
+    def block(value):
+        lines.extend("    " + line for line in json.dumps(value, ensure_ascii=True, indent=2, sort_keys=True).splitlines())
+        lines.append("")
+    block(header)
+    lines.extend(["## Sources", ""])
+    block(report["sources"])
+    lines.extend(["## Review overview", "",
+                  "| Item | Classification | Match | Selection | Findings |",
+                  "| --- | --- | --- | --- | --- |"])
+    for row in report["items"]:
+        item = row["item"]
+        findings = len(row["diagnostics"]) + len(row["review_blockers"])
+        lines.append(f"| {item['id']} | {cell(item['classification'])} | {item['match_disposition']} | {item['review_state']} | {findings} |")
+    lines.append("")
+    for row in report["items"]:
+        item = row["item"]
+        lines.extend(["## " + item["id"] + " — " + item["operation"], "",
+                      "Summary:", ""])
+        # Keep arbitrary source prose in inert indented blocks, not live Markdown.
+        lines.extend("    " + line for line in ascii(item["summary"]).splitlines())
+        lines.append("")
+        block(row)
+    return "\n".join(lines) + "\n"
+
+
+def capture(root, output_format="markdown"):
+    try:
+        basis, ideas, features, _ = priority_catalog(root)
+        doc, digest = capture_load(root)
+        report, status = capture_report(root, basis, ideas, features, doc, digest)
+        if output_format == "json":
+            result = json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
+        elif output_format == "markdown":
+            result = capture_markdown(report)
+        else:
+            raise ValueError("unknown capture report format")
+        encoded = result.encode("utf-8")
+    except (ValueError, OSError, RecursionError, UnicodeError, TypeError) as exc:
+        print("FAIL:", ascii(str(exc)), file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return status
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize"])
+    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture"])
     parser.add_argument("--root", type=Path, default=ROOT,
                         help="Existing host-local library root (no writes for check)")
     parser.add_argument("--expect-empty", action="store_true",
@@ -1252,6 +1762,10 @@ if __name__ == "__main__":
                         help="Opt in to read-only dossier validation with check")
     parser.add_argument("--basis", action="store_true", help="Current prioritization catalog fingerprint")
     args = parser.parse_args()
+    if args.action == "capture":
+        if args.context or args.title is not None or args.id is not None or args.expect_empty or args.basis:
+            parser.error("capture accepts only --root and --format")
+        raise SystemExit(capture(args.root.absolute(), args.format or "markdown"))
     if args.action == "prioritize":
         if args.context or args.title is not None or args.id is not None or args.expect_empty or (args.basis and args.format is not None):
             parser.error("prioritize accepts --root and either --basis or --format")

@@ -258,5 +258,198 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(outside.read_text(encoding="utf-8"), "{}")
 
 
+
+    def capture_doc(self):
+        return {"schema_version": 1,
+                "basis": dict(library.priority_catalog(self.root)[0], target_kind="local"),
+                "sources": [{"id": "S000001", "kind": "document", "description": "Synthetic",
+                             "locator": None, "attribution": "unknown"}], "items": []}
+
+    def capture_row(self):
+        return {"id": "C000001", "classification": "new_idea", "source_ids": ["S000001"],
+                "match_disposition": "new", "candidate_ids": [], "target_id": "IDEA-000001",
+                "summary": "Synthetic proposal", "rationale": "Synthetic reason", "uncertainties": [],
+                "review_state": "retain", "operation": "create_idea", "payload": {"record": self.example("idea")}}
+
+    def capture_bad(self, raw):
+        path = self.root / "capture/proposal.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(raw)
+        before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(library.capture(self.root, "json"), 1)
+        self.assertEqual(before, {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+
+    def test_capture_malformed_and_resource_limits(self):
+        for raw in (b'{"x":1,"x":2}', b'{"x":NaN}', b'"\xff"', b'"\x00"',
+                    b'{"x":"\\ud800"}', b'\xef\xbb\xbf{}', b'{}\r',
+                    b'[' * 100 + b']' * 100, b'x' * (library.CAPTURE_MAX_BYTES + 1)):
+            with self.subTest(raw=raw[:25]):
+                self.capture_bad(raw)
+        for field, value in (("schema_version", True), ("schema_version", 2),
+                             ("sources", [{}] * 129), ("items", [{}] * 257)):
+            doc = self.capture_doc()
+            doc[field] = value
+            self.capture_bad(json.dumps(doc).encode())
+        doc = self.capture_doc()
+        doc["sources"][0]["description"] = "x" * (library.CAPTURE_MAX_TEXT + 1)
+        self.capture_bad(json.dumps(doc).encode())
+
+    def test_capture_strict_operations_and_protected_fields(self):
+        for field, value in (("source_ids", ["S000002"]), ("target_id", "../outside"),
+                             ("target_id", "IDEA-１２３４５６"), ("operation", "apply"),
+                             ("classification", []), ("review_state", "approved"),
+                             ("match_disposition", "unresolved"), ("unknown", True)):
+            doc = self.capture_doc()
+            row = self.capture_row()
+            row[field] = value
+            doc["items"] = [row]
+            self.capture_bad(json.dumps(doc).encode())
+        for field, value in (("lifecycle_status", "adopted"), ("implementation_status", "implemented"),
+                             ("testing", {"status": "tested", "outcome": "pass"}), ("importance", "high"),
+                             ("evidence", [{"claim": "fabricated"}]), ("decision", {})):
+            doc = self.capture_doc()
+            row = self.capture_row()
+            row["payload"]["record"][field] = value
+            doc["items"] = [row]
+            self.capture_bad(json.dumps(doc).encode())
+        self.write("ideas", self.example("idea"))
+        for field in ("id", "origin", "decision", "testing", "evidence", "importance", "implementation_status"):
+            doc = self.capture_doc()
+            row = self.capture_row()
+            row.update(match_disposition="refinement", candidate_ids=["IDEA-000001"],
+                       operation="refine_record", payload={"fields": {field: "invalid"}})
+            doc["items"] = [row]
+            self.capture_bad(json.dumps(doc).encode())
+
+    def test_capture_duplicate_ids_and_creation_collision(self):
+        doc = self.capture_doc()
+        row = self.capture_row()
+        doc["items"] = [row, row]
+        self.capture_bad(json.dumps(doc).encode())
+        doc["items"] = [row, dict(row, id="C000002")]
+        self.capture_bad(json.dumps(doc).encode())
+        doc["items"] = [row]
+        doc["sources"] *= 2
+        self.capture_bad(json.dumps(doc).encode())
+        self.write("ideas", self.example("idea"))
+        doc = self.capture_doc()
+        doc["items"] = [row]
+        self.capture_bad(json.dumps(doc).encode())
+
+    def test_capture_unsafe_paths_and_ancestor(self):
+        path = self.root / "capture"
+        path.write_text("unrelated host file", encoding="utf-8")
+        self.assertEqual(library.capture(self.root), 1)
+        self.assertEqual(path.read_text(encoding="utf-8"), "unrelated host file")
+        path.unlink()
+        path.mkdir()
+        outside = Path(self.temp.name) / "outside.json"
+        outside.write_text("{}", encoding="utf-8")
+        proposal = path / "proposal.json"
+        try:
+            proposal.hardlink_to(outside)
+        except (OSError, NotImplementedError):
+            self.skipTest("hard links unavailable")
+        self.assertEqual(library.capture(self.root), 1)
+        self.assertEqual(outside.read_text(encoding="utf-8"), "{}")
+        proposal.unlink()
+        self._link_or_skip(proposal, outside)
+        self.assertEqual(library.capture(self.root), 1)
+        proposal.unlink()
+        outer = Path(self.temp.name)
+        actual = outer / "actual"
+        actual.mkdir()
+        self.root.rename(actual / "catalog")
+        link = outer / "linked"
+        try:
+            link.symlink_to(actual, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("directory links unavailable")
+        self.assertEqual(library.capture(link / "catalog"), 1)
+
+    def test_capture_dossier_projected_size_and_competing_operations(self):
+        row = self.example("idea")
+        self.write("ideas", row)
+        path = self.root / "context/ideas/IDEA-000001.md"
+        path.parent.mkdir(parents=True)
+        head = "# IDEA-000001 — Context\n\n[Canonical record](../../ideas/records/IDEA-000001.json)\n\n"
+        path.write_bytes(head.encode() + b"x" * (library.MAX_DOSSIER_BYTES - len(head.encode())))
+        doc = self.capture_doc()
+        item = self.capture_row()
+        item.update(match_disposition="refinement", candidate_ids=[row["id"]], operation="append_context",
+                    payload={"body": "x"})
+        doc["items"] = [item]
+        self.capture_bad(json.dumps(doc).encode())
+        doc["items"] = [item, dict(item, id="C000002")]
+        self.capture_bad(json.dumps(doc).encode())
+
+
+
+    def test_capture_malformed_intrinsic_payloads_fail_for_all_review_and_basis_states(self):
+        import contextlib
+        import io
+
+        self.write("ideas", self.example("idea"))
+        self.write("features", self.example("feature"))
+        for op, kind, fields in (
+            ("refine_record", "idea", {"summary": []}),
+            ("refine_record", "idea", {"title": "x"}),
+            ("refine_record", "idea", {"categories": []}),
+            ("refine_record", "idea", {"categories": ["same", "same"]}),
+            ("refine_record", "idea", {"benefits": [1]}),
+            ("refine_record", "feature", {"acceptance_criteria": "not a list"}),
+            ("refine_record", "feature", {"acceptance_criteria": []}),
+            ("create_idea", "idea", {"kind": "invalid"}),
+            ("create_idea", "idea", {"origin": {"created_by": "human"}}),
+            ("create_idea", "idea", {"origin": {"created_by": "unknown", "source": "Synthetic"}}),
+            ("create_idea", "idea", {"related_ideas": ["IDEA-000002"]}),
+            ("create_feature", "feature", {"title": []}),
+            ("create_feature", "feature", {"idea_ids": [1]}),
+        ):
+            for review in ("pending", "reject", "defer", "retain"):
+                for stale in (False, True):
+                    with self.subTest(op=op, kind=kind, fields=fields, review=review, stale=stale):
+                        doc = self.capture_doc()
+                        row = self.capture_row()
+                        row["review_state"] = review
+                        if stale:
+                            doc["basis"]["digest"] = "0" * 64
+                        if op == "refine_record":
+                            target = "IDEA-000001" if kind == "idea" else "FEAT-000001"
+                            row.update(operation=op, target_id=target, match_disposition="refinement",
+                                       candidate_ids=[target], payload={"fields": fields})
+                        else:
+                            record = self.example(kind)
+                            record["id"] = "IDEA-000002" if kind == "idea" else "FEAT-000002"
+                            record.update(fields)
+                            row.update(operation=op, target_id=record["id"], payload={"record": record})
+                        doc["items"] = [row]
+                        output = io.StringIO()
+                        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                            self.capture_bad(json.dumps(doc).encode())
+                        self.assertEqual(output.getvalue(), "")
+
+    def test_capture_proposal_link_limit_is_still_enforced(self):
+        links = [f"IDEA-{i:06d}" for i in range(2, 259)]
+        for op in ("create_idea", "create_feature", "add_relationships"):
+            for count in (256, 257):
+                with self.subTest(op=op, count=count):
+                    row = self.capture_row()
+                    if op == "add_relationships":
+                        row.update(operation=op, match_disposition="refinement",
+                                   candidate_ids=["IDEA-000001"], payload={"idea_ids": links[:count]})
+                    elif op == "create_feature":
+                        record = self.example("feature")
+                        record["idea_ids"] = links[:count]
+                        row.update(operation=op, target_id=record["id"], payload={"record": record})
+                    else:
+                        row["payload"]["record"]["related_ideas"] = links[:count]
+                    if count == 256:
+                        library.capture_validate_items([row], {"S000001"})
+                    else:
+                        with self.assertRaises(ValueError):
+                            library.capture_validate_items([row], {"S000001"})
+
+
 if __name__ == "__main__":
     unittest.main()

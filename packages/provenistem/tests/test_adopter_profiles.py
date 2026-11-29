@@ -545,5 +545,22 @@ class AdopterProfiles(unittest.TestCase):
                              b"SYNTHETIC HOST-OWNED DATA")
 
 
+
+    def test_capture_namespace_is_host_owned_for_all_profiles(self):
+        source = self.root / "capture-source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
+        for base, marker in ((source, b"synthetic source"), (self.host, b"synthetic host")):
+            folder = base / "capture"
+            folder.mkdir()
+            (folder / "proposal.json").write_bytes(marker)
+        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+            self.assertEqual(len(adopter.candidates(source, profile)), count)
+            result = adopter.plan(source, self.host, profile)
+            self.assertFalse(result["writes"])
+            self.assertFalse(any(e["path"].startswith("capture") for e in result["entries"]))
+        self.assertEqual((source / "capture/proposal.json").read_bytes(), b"synthetic source")
+        self.assertEqual((self.host / "capture/proposal.json").read_bytes(), b"synthetic host")
+
+
 if __name__ == "__main__":
     unittest.main()
