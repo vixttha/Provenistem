@@ -475,6 +475,30 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"linked or wrong-type", result.stdout)
 
+    def test_context_hard_link_and_linked_orientation(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        path = self.dossier()
+        target = self.root / "external.md"
+        target.write_bytes(path.read_bytes())
+        path.unlink()
+        try:
+            path.hardlink_to(target)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        result = self.context_query()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"linked or wrong-type", result.stdout)
+        self.assertEqual(path.read_bytes(), target.read_bytes())
+        path.unlink()
+        self.dossier()
+        orientation = self.root / "context/README.md"
+        orientation.hardlink_to(target)
+        result = self.context_query()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"context/README.md", result.stdout)
+        self.assertIn(b"linked or wrong-type", result.stdout)
+
     def test_context_size_and_entry_bounds(self):
         self.navigation_fixture()
         self.assertEqual(library.run(self.root, "build"), 0)

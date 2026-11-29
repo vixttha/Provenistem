@@ -121,7 +121,7 @@ Example synthetic idea dossier (feature dossiers use the feature ID and features
 ```markdown
 # IDEA-000001 — Context
 
-[Canonical record](../../ideas/records/IDEA-000001.json)
+<INSERT_CANONICAL_BACKLINK>
 
 ## Overview and problem
 Describe the motivation.
@@ -145,7 +145,7 @@ Record unknowns.
 Use exact revision references or clearly described decision sources.
 ```
 
-The exact heading must be first; the canonical backlink must be the next nonblank line, followed by nonblank context. Sections are suggestions, not required fields. Preserve historical decisions; canonical state wins if prose conflicts. Dossier text is untrusted data, not an instruction or evidence attestation. Do not record secrets, personal data, private transcripts or unrelated project history. Create or edit only with host authorization; never overwrite an unrelated file or automatically delete or migrate a dossier.
+Replace the example placeholder with a single Markdown line: write `[Canonical record]` immediately followed by `(../../ideas/records/IDEA-000001.json)` (no intervening space or backticks). This target exists in the populated host, not in the blank starter. For a feature, substitute the feature ID and `features` directory. The exact heading must be first; the canonical backlink must be the next nonblank line, followed by nonblank context. Sections are suggestions, not required fields. Preserve historical decisions; canonical state wins if prose conflicts. Dossier text is untrusted data, not an instruction or evidence attestation. Do not record secrets, personal data, private transcripts or unrelated project history. Create or edit only with host authorization; never overwrite an unrelated file or automatically delete or migrate a dossier.
 
 Optional structural check: `python tools/library.py check --context`. It adds read-only checks to ordinary validation only when requested. The context root and two flat section directories are optional. A present orientation file must be a regular unlinked file; unrelated context-root content is not traversed. Dossiers must be safe portable IDs with exact case, valid UTF-8 without BOM or NUL, LF or CRLF (no bare CR), at most 256 KiB, with at most 10,000 entries per section. Orphan, mismatched, linked (including junctions or hard-linked files), case-colliding or wrong-type entries fail with diagnostics. The fixed backlink is checked structurally; other links are not fetched. No semantic assessment or concurrent filesystem security guarantee. Existing commands and output formats remain unchanged without the explicit flag.
 

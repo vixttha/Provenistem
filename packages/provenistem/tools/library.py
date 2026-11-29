@@ -5,6 +5,7 @@ Not a JSON-Schema compliance engine; does not authenticate evidence or approve r
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import stat
@@ -526,12 +527,17 @@ def validate_context(root, ideas, features):
             continue
         entries = []
         try:
-            for path in folder.iterdir():
-                if len(entries) >= MAX_RECORD_FILES:
-                    problem(folder, "too many context entries")
-                    break
-                entries.append(path)
-            else:
+            # scandir avoids Path.iterdir's eager directory listing on some
+            # supported Python versions. Retain at most the configured limit.
+            within_limit = True
+            with os.scandir(folder) as scan:
+                for entry in scan:
+                    if len(entries) >= MAX_RECORD_FILES:
+                        problem(folder, "too many context entries")
+                        within_limit = False
+                        break
+                    entries.append(folder / entry.name)
+            if within_limit:
                 # Sort only a bounded directory listing.
                 entries.sort(key=lambda p: p.name)
                 folded_records = {}
