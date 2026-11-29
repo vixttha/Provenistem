@@ -348,6 +348,235 @@ class LibraryTemplateTests(unittest.TestCase):
         for extra in (["--title", "x"], ["--expect-empty"]):
             self.assertNotEqual(self.relationship_query(*extra).returncode, 0)
 
+    def dossier(self, section="ideas", ident="IDEA-000001", body="Context café — example.",
+                newline="\n"):
+        path = self.root / "context" / section / (ident + ".md")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        content = (f"# {ident} — Context\n\n"
+                   f"[Canonical record](../../{section}/records/{ident}.json)\n\n"
+                   f"{body}\n").replace("\n", newline)
+        path.write_bytes(content.encode("utf-8"))
+        return path
+
+    def context_query(self, *args):
+        return subprocess.run([sys.executable, str(ROOT / "tools/library.py"),
+                               "check", "--root", str(self.root), "--context", *args],
+                              capture_output=True)
+
+    def test_context_optional_and_legacy_unrelated_paths(self):
+        before = self.navigation_snapshot()
+        self.assertEqual(self.context_query("--expect-empty").returncode, 0)
+        self.assertEqual(before, self.navigation_snapshot())
+        (self.root / "context").write_bytes(b"unrelated host file")
+        before = self.navigation_snapshot()
+        self.assertEqual(library.run(self.root, "check"), 0)
+        result = self.context_query()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"wrong-type context entry", result.stdout)
+        self.assertNotIn(b"PASS:", result.stdout)
+        self.assertEqual(before, self.navigation_snapshot())
+
+    def test_context_two_kinds_multiple_dossiers_and_unicode(self):
+        self.navigation_fixture()
+        second = {**example("idea"), "id": "IDEA-000002"}
+        self.write("ideas", second)
+        self.assertEqual(library.run(self.root, "build"), 0)
+        first = self.dossier()
+        self.dossier("ideas", second["id"], newline="\r\n")
+        self.dossier("features", "FEAT-000001", body="Unknown details.\n[External data](https://invalid.example)")
+        (self.root / "context/README.md").write_bytes(b"# Host navigation")
+        (self.root / "context/unrelated.txt").write_bytes(b"Unrelated")
+        before = self.navigation_snapshot()
+        result = self.context_query()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(b"context checked", result.stdout)
+        self.assertIn("café".encode(), first.read_bytes())
+        self.assertEqual(before, self.navigation_snapshot())
+
+    def test_context_malformed_heading_backlink_body_and_encoding(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        path = self.dossier()
+        valid = path.read_bytes()
+        variants = (
+            (valid.replace(b"# IDEA-000001", b"# IDEA-999999"), b"heading"),
+            (valid.replace(b"../../ideas/", b"../../features/"), b"backlink"),
+            (valid.replace(b"../../ideas/", b"https://invalid.example/"), b"backlink"),
+            (b"# IDEA-000001 \xe2\x80\x94 Context\n\n", b"backlink"),
+            (valid.split(b"\n\n")[0] + b"\n\n" + valid.split(b"\n\n")[1] + b"\n\n", b"empty dossier"),
+            (b"\xff" + valid, b"UTF-8"),
+            (b"\xef\xbb\xbf" + valid, b"BOM"),
+            (valid + b"\x00", b"NUL"),
+            (valid + b"\r", b"carriage return"),
+            (b"", b"heading"),
+        )
+        for raw, diagnostic in variants:
+            with self.subTest(diagnostic=diagnostic):
+                path.write_bytes(raw)
+                before = self.navigation_snapshot()
+                result = self.context_query()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(diagnostic, result.stdout)
+                self.assertNotIn(b"PASS:", result.stdout)
+                self.assertEqual(before, self.navigation_snapshot())
+
+    def test_context_orphan_and_case_mismatch(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        for ident in ("IDEA-999999", "idea-000001"):
+            path = self.dossier(ident=ident)
+            before = self.navigation_snapshot()
+            result = self.context_query()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"orphan dossier or case-mismatched", result.stdout)
+            self.assertEqual(before, self.navigation_snapshot())
+            path.unlink()
+
+    def test_context_unsafe_and_wrong_type_entries(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        path = self.dossier(ident="CUSTOM-a#b")
+        result = self.context_query()
+        self.assertIn(b"unsafe dossier ID", result.stdout)
+        self.assertNotEqual(result.returncode, 0)
+        path.unlink()
+        wrong = path.parent / "unexpected.txt"
+        wrong.write_bytes(b"data")
+        self.assertIn(b"Markdown dossier filename", self.context_query().stdout)
+        wrong.unlink()
+        path.mkdir()
+        self.assertIn(b"wrong-type context entry", self.context_query().stdout)
+        path.rmdir()
+        (self.root / "context/README.md").mkdir()
+        self.assertIn(b"wrong-type context entry", self.context_query().stdout)
+
+    def test_context_symlink_entries_are_not_read(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        path = self.dossier()
+        target = self.root / "external.md"
+        target.write_bytes(path.read_bytes())
+        path.unlink()
+        try:
+            path.symlink_to(target)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        result = self.context_query()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"linked or wrong-type", result.stdout)
+        self.assertTrue(path.is_symlink())
+        path.unlink()
+        path.parent.rmdir()
+        try:
+            path.parent.symlink_to(self.root, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        result = self.context_query()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"linked or wrong-type", result.stdout)
+
+    def test_context_hard_link_and_linked_orientation(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        path = self.dossier()
+        target = self.root / "external.md"
+        target.write_bytes(path.read_bytes())
+        path.unlink()
+        try:
+            path.hardlink_to(target)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        result = self.context_query()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"linked or wrong-type", result.stdout)
+        self.assertEqual(path.read_bytes(), target.read_bytes())
+        path.unlink()
+        self.dossier()
+        orientation = self.root / "context/README.md"
+        orientation.hardlink_to(target)
+        result = self.context_query()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"context/README.md", result.stdout)
+        self.assertIn(b"linked or wrong-type", result.stdout)
+
+    def test_context_size_and_entry_bounds(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        path = self.dossier()
+        data = path.read_bytes()
+        limit = 256 * 1024
+        path.write_bytes(data + b"x" * (limit - len(data)))
+        self.assertEqual(self.context_query().returncode, 0)
+        path.write_bytes(path.read_bytes() + b"x")
+        self.assertIn(b"oversized dossier", self.context_query().stdout)
+        path.write_bytes(data)
+        self.dossier(ident="IDEA-000002")
+        original = library.MAX_RECORD_FILES
+        try:
+            library.MAX_RECORD_FILES = 1
+            problems = library.validate_context(self.root, {"IDEA-000001": {}}, {})
+            self.assertTrue(any("too many context entries" in p for p in problems))
+        finally:
+            library.MAX_RECORD_FILES = original
+
+    def test_context_custom_safe_and_unsafe_legacy_ids(self):
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schema["properties"]["id"]["pattern"] = "^CUSTOM-.+$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        safe = {**example("idea"), "id": "CUSTOM-a_b"}
+        unsafe = {**example("idea"), "id": "CUSTOM-a#b"}
+        for row in (safe, unsafe):
+            self.write("ideas", row)
+        (self.root / "ideas/INDEX.md").write_bytes(
+            library.index("ideas", {row["id"]: row for row in (safe, unsafe)},
+                          linked=False).encode("utf-8"))
+        self.dossier(ident=safe["id"])
+        self.assertEqual(self.context_query().returncode, 0)
+        self.dossier(ident=unsafe["id"])
+        before = self.navigation_snapshot()
+        self.assertEqual(library.run(self.root, "check"), 0)
+        self.assertIn(b"unsafe dossier ID", self.context_query().stdout)
+        self.assertEqual(before, self.navigation_snapshot())
+
+    def test_context_case_colliding_canonical_ids(self):
+        # Exercise collision detection independent of filesystem case sensitivity.
+        path = self.dossier()
+        problems = library.validate_context(self.root, {
+            "IDEA-000001": {}, "idea-000001": {}}, {})
+        self.assertTrue(any("case-colliding canonical record IDs" in p for p in problems))
+        alternate = path.with_name("idea-000001.md")
+        if not alternate.exists():
+            alternate.write_bytes(path.read_bytes())
+            problems = library.validate_context(self.root, {"IDEA-000001": {}}, {})
+            self.assertTrue(any("case-colliding dossier filename" in p for p in problems))
+
+    def test_context_does_not_change_existing_operations(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        old = self.navigation_snapshot()
+        rel = self.relationship_query("--format", "json").stdout
+        md = self.relationship_query("--format", "markdown").stdout
+        report = self.navigation_report()
+        self.dossier()
+        before = self.navigation_snapshot()
+        self.assertEqual(library.run(self.root, "check"), 0)
+        self.assertEqual(library.run(self.root, "build"), 0)
+        self.assertEqual(self.relationship_query("--format", "json").stdout, rel)
+        self.assertEqual(self.relationship_query("--format", "markdown").stdout, md)
+        self.assertEqual(self.navigation_report(), report)
+        self.assertEqual(before, self.navigation_snapshot())
+        for path, data in old.items():
+            self.assertEqual(data, before[path])
+        for action, extra in (("build", []), ("reconcile", ["--title", "example"]),
+                              ("relationships", ["--format", "json"])):
+            result = subprocess.run([sys.executable, str(ROOT / "tools/library.py"),
+                                     action, "--root", str(self.root), "--context", *extra],
+                                    capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"--context requires check", result.stderr)
+        self.assertEqual(before, self.navigation_snapshot())
+
     def test_current_library_is_valid_even_when_populated(self):
         self.assertEqual(library.run(ROOT, "check"), 0)
 

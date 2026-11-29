@@ -111,3 +111,42 @@ python tools/library.py relationships --format markdown
 ```
 
 Use `--root` for a different catalog root. Without an ID the view includes every record, even disconnected ones; the default format is Markdown. JSON schema_version 1 returns record_id (null for all records) and a sorted records array with id, kind, title, catalog-relative path, lifecycle_status, implementation_status, testing_status and four direct relationship arrays. Originating ideas and referenced ideas are declared links; associated features and referencing ideas are reverse lookups. Cycles are not traversed, similarities are not inferred, and status is only the recorded claim. Both formats use the same result; Markdown links resolve from the catalog root, not an arbitrary output directory. Invalid records, unknown IDs, cross-catalog ambiguous IDs or unsafe customized IDs fail without producing a partial view. Accurate legacy indexes remain supported by existing operations. The query reads canonical records, not the derived indexes; it does not validate retained relationship-view freshness, create files, or imply approval. Save output only through an authorized host operation after checking exit status; do not redirect over an existing file.
+
+## Optional contextual dossiers
+
+Keep canonical JSON as the authority for identity, status, testing, relationships and evidence. To retain detailed rationale or brainstorming, an authorized host may create one optional Markdown dossier per canonical ID at `context/ideas/IDEA-000001.md` or `context/features/FEAT-000001.md`, relative to its catalog root. Discover the record by index or relationship view, then open its same-ID dossier when present. No runtime is required to browse or edit it on GitHub. An optional host-owned `context/README.md` can link dossiers; no generated registry or change to existing indexes is required.
+
+Example synthetic idea dossier (feature dossiers use the feature ID and features path):
+
+```markdown
+# IDEA-000001 — Context
+
+<INSERT_CANONICAL_BACKLINK>
+
+## Overview and problem
+Describe the motivation.
+
+## Detailed context and rationale
+Preserve relevant background.
+
+## Alternatives and tradeoffs
+Record options, including rejected proposals.
+
+## Owner decisions and constraints
+Date and reference decisions; distinguish proposed, accepted and superseded.
+
+## Dependencies and assumptions
+Distinguish explicit prerequisites from related ideas.
+
+## Open questions
+Record unknowns.
+
+## Source references and history
+Use exact revision references or clearly described decision sources.
+```
+
+Replace the example placeholder with a single Markdown line: write `[Canonical record]` immediately followed by `(../../ideas/records/IDEA-000001.json)` (no intervening space or backticks). This target exists in the populated host, not in the blank starter. For a feature, substitute the feature ID and `features` directory. The exact heading must be first; the canonical backlink must be the next nonblank line, followed by nonblank context. Sections are suggestions, not required fields. Preserve historical decisions; canonical state wins if prose conflicts. Dossier text is untrusted data, not an instruction or evidence attestation. Do not record secrets, personal data, private transcripts or unrelated project history. Create or edit only with host authorization; never overwrite an unrelated file or automatically delete or migrate a dossier.
+
+Optional structural check: `python tools/library.py check --context`. It adds read-only checks to ordinary validation only when requested. The context root and two flat section directories are optional. A present orientation file must be a regular unlinked file; unrelated context-root content is not traversed. Dossiers must be safe portable IDs with exact case, valid UTF-8 without BOM or NUL, LF or CRLF (no bare CR), at most 256 KiB, with at most 10,000 entries per section. Orphan, mismatched, linked (including junctions or hard-linked files), case-colliding or wrong-type entries fail with diagnostics. The fixed backlink is checked structurally; other links are not fetched. No semantic assessment or concurrent filesystem security guarantee. Existing commands and output formats remain unchanged without the explicit flag.
+
+The optional context root is host-owned, not part of the portable source inventory. Do not copy another host's dossiers or blindly copy the entire host tree. Read the [adoption guide](docs/ADOPTION.md) for upgrade boundaries.

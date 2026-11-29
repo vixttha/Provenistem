@@ -482,6 +482,121 @@ def replace_indexes(root, encoded):
     return problems
 
 
+MAX_DOSSIER_BYTES = 256 * 1024
+
+
+def validate_context(root, ideas, features):
+    """Check only the optional host-owned dossier layout, without writes.
+
+    Canonical records must already have passed validate(). This is a preflight,
+    not protection against hostile concurrent filesystem modifications.
+    """
+    problems = []
+    context = root / "context"
+
+    def problem(path, message):
+        problems.append(f"{ascii(path.relative_to(root).as_posix())}: {message}")
+
+    def inspect(path, directory=False, optional=False):
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            if not optional:
+                problem(path, "missing context entry")
+            return False
+        except OSError as exc:
+            problem(path, f"context inspection failed: {ascii(str(exc))}")
+            return False
+        # Reject junctions and other Windows reparse points as well as symlinks.
+        linked = stat.S_ISLNK(info.st_mode) or (
+            getattr(info, "st_file_attributes", 0) &
+            getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+        expected = stat.S_ISDIR if directory else stat.S_ISREG
+        if linked or not expected(info.st_mode) or (not directory and info.st_nlink > 1):
+            problem(path, "linked or wrong-type context entry")
+            return False
+        return True
+
+    if not inspect(context, directory=True, optional=True):
+        return problems
+    inspect(context / "README.md", optional=True)
+    for section, rows in (("ideas", ideas), ("features", features)):
+        folder = context / section
+        if not inspect(folder, directory=True, optional=True):
+            continue
+        entries = []
+        try:
+            # Use the existing pathlib boundary. Retain at most the configured
+            # number of paths; pathlib may enumerate directory names eagerly.
+            for path in folder.iterdir():
+                if len(entries) >= MAX_RECORD_FILES:
+                    problem(folder, "too many context entries")
+                    break
+                entries.append(path)
+            else:
+                # Sort only a bounded directory listing.
+                entries.sort(key=lambda p: p.name)
+                folded_records = {}
+                for ident in rows:
+                    key = ident.casefold()
+                    folded_records[key] = folded_records.get(key, 0) + 1
+                folded_entries = set()
+                for path in entries:
+                    folded = path.name.casefold()
+                    if folded in folded_entries:
+                        problem(path, "case-colliding dossier filename")
+                        continue
+                    folded_entries.add(folded)
+                    if not inspect(path):
+                        continue
+                    ident = path.stem
+                    if path.suffix != ".md":
+                        problem(path, "expected a Markdown dossier filename")
+                        continue
+                    try:
+                        record_link(ident)
+                    except ValueError:
+                        problem(path, "unsafe dossier ID")
+                        continue
+                    if ident not in rows:
+                        problem(path, "orphan dossier or case-mismatched canonical ID")
+                        continue
+                    if folded_records[ident.casefold()] != 1:
+                        problem(path, "case-colliding canonical record IDs")
+                        continue
+                    try:
+                        with path.open("rb") as stream:
+                            raw = stream.read(MAX_DOSSIER_BYTES + 1)
+                        if len(raw) > MAX_DOSSIER_BYTES:
+                            problem(path, "oversized dossier")
+                            continue
+                        data = raw.decode("utf-8", errors="strict")
+                    except (OSError, UnicodeError) as exc:
+                        problem(path, f"dossier read or UTF-8 failure: {ascii(str(exc))}")
+                        continue
+                    if data.startswith("\ufeff") or "\x00" in data:
+                        problem(path, "BOM or NUL forbidden in dossier")
+                        continue
+                    data = data.replace("\r\n", "\n")
+                    if "\r" in data:
+                        problem(path, "bare carriage return in dossier")
+                        continue
+                    lines = data.split("\n")
+                    if lines[0] != f"# {ident} — Context":
+                        problem(path, "mismatched or missing dossier heading")
+                        continue
+                    remaining = [line for line in lines[1:] if line.strip()]
+                    backlink = f"[Canonical record](../../{section}/records/{ident}.json)"
+                    if not remaining or remaining[0] != backlink:
+                        problem(path, "mismatched or missing canonical backlink")
+                        continue
+                    if len(remaining) < 2:
+                        problem(path, "empty dossier body")
+        except OSError as exc:
+            problem(folder, f"context directory read failed: {ascii(str(exc))}")
+    return problems
+
+
 def run(root, action):
     problems, ideas, feats = validate(root)
     if problems:
@@ -522,6 +637,21 @@ def run(root, action):
     print(f"PASS: {len(ideas)} ideas, {len(feats)} features, index {action}; "
           "STRUCTURE ONLY — no external evidence or authority verified")
     return 0
+
+
+def check_context(root):
+    """Opt-in dossier checks before the unchanged ordinary check."""
+    problems, ideas, feats = validate(root)
+    if not problems:
+        problems = validate_context(root, ideas, feats)
+    if problems:
+        for issue in problems:
+            print("FAIL:", issue)
+        return 1
+    result = run(root, "check")
+    if result == 0:
+        print("context checked; STRUCTURE ONLY — no dossier claims verified")
+    return result
 
 
 def reconcile(root, title):
@@ -687,7 +817,11 @@ if __name__ == "__main__":
     parser.add_argument("--id", help="Exact record ID for relationships only")
     parser.add_argument("--format", choices=["markdown", "json"],
                         help="Relationships output format (default: markdown)")
+    parser.add_argument("--context", action="store_true",
+                        help="Opt in to read-only dossier validation with check")
     args = parser.parse_args()
+    if args.context and args.action != "check":
+        parser.error("--context requires check")
     if args.action == "relationships":
         if args.title is not None or args.expect_empty:
             parser.error("relationships does not accept --title or --expect-empty")
@@ -710,4 +844,6 @@ if __name__ == "__main__":
         if ideas or feats:
             print("FAIL: starter must contain zero canonical records")
             raise SystemExit(1)
+    if args.context:
+        raise SystemExit(check_context(root))
     raise SystemExit(run(root, args.action))

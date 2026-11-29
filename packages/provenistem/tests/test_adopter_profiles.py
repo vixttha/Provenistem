@@ -487,5 +487,45 @@ class AdopterProfiles(unittest.TestCase):
                 self.assertEqual(before, {p.relative_to(host): p.read_bytes()
                                           for p in host.rglob("*") if p.is_file()})
 
+    def test_context_is_excluded_from_all_copy_profiles_and_host_preserved(self):
+        source = self.root / "context-source"
+        shutil.copytree(ROOT, source)
+        self.put("ideas", self.example("idea"))
+        for root, marker in ((source, b"SYNTHETIC SOURCE CONTEXT"),
+                             (self.host, b"SYNTHETIC HOST CONTEXT")):
+            path = root / "context/ideas/IDEA-000001.md"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(marker)
+            (root / "context/README.md").write_bytes(marker)
+        def snapshot(root):
+            return {p.relative_to(root): p.read_bytes()
+                    for p in root.rglob("*") if p.is_file()}
+        before_source, before_host = snapshot(source), snapshot(self.host)
+        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+            with self.subTest(profile=profile):
+                files = adopter.candidates(source, profile)
+                self.assertEqual(len(files), count)
+                self.assertFalse(any(p.parts[0] == "context" for p in files))
+                for dest in (self.host, self.root / "not-created"):
+                    result = adopter.plan(source, dest, profile)
+                    self.assertFalse(result["writes"])
+                    self.assertFalse(any(e["path"].startswith("context/")
+                                         for e in result["entries"]))
+                self.assertEqual(snapshot(source), before_source)
+                self.assertEqual(snapshot(self.host), before_host)
+                self.assertFalse((self.root / "not-created").exists())
+
+    def test_context_host_collision_does_not_change_adoption_plan(self):
+        before = adopter.plan(ROOT, self.host)
+        path = self.host / "context"
+        path.write_bytes(b"SYNTHETIC UNRELATED HOST FILE")
+        for profile in adopter.PROFILES:
+            result = adopter.plan(ROOT, self.host, profile)
+            self.assertFalse(result["writes"])
+            self.assertFalse(any(e["path"].startswith("context")
+                                 for e in result["entries"]))
+        self.assertEqual(adopter.plan(ROOT, self.host), before)
+        self.assertEqual(path.read_bytes(), b"SYNTHETIC UNRELATED HOST FILE")
+
 if __name__ == "__main__":
     unittest.main()
