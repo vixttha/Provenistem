@@ -23,3 +23,4 @@
 | FEAT-000017 | Reverse relationship navigation | verified | implemented |
 | FEAT-000018 | Dedicated contextual dossiers for ideas and features | verified | implemented |
 | FEAT-000019 | Intelligent idea prioritization | verified | implemented |
+| FEAT-000020 | Conversation-to-catalog capture and reconciliation | verified | implemented |

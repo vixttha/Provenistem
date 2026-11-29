@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000020",
+  "title": "Conversation-to-catalog capture and reconciliation",
+  "summary": "Optional provider-neutral human and LLM capture methodology and read-only proposal v1 preflight with typed classifications, layered reconciliation, tentative IDs, retained-batch checks, protected canonical fields, append-only contextual dossier previews, fingerprint freshness and shared Markdown/JSON reports. Host-owned proposals are noncanonical and excluded from adoption inventory.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000017"
+  ],
+  "acceptance_criteria": [
+    "Optional human/LLM and manual capture procedure with 13 classifications, six reconciliation dispositions, seven bounded proposed operations, source uncertainty, tentative IDs, contextual review and external authority; unchanged canonical schemas.",
+    "Validate retained references, conservative record creation, descriptive field allowlists, additive links and dossier prefix preservation; separate proposal limits from canonical relationship capacity; reject intrinsically malformed payloads regardless of review state or freshness while preserving legitimate nonblocking contextual diagnostics.",
+    "Reuse catalog SHA-256 basis and exact proposal digest; report deterministic Markdown/JSON without writes, remote calls, model calls or delivery authority. Preserve 23/26/33-file profiles, all previous regressions and historical licensing. All 30 approved acceptance criteria accepted within bounded final review."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46287271509",
+      "https://github.com/vixttha/Provenistem/actions/runs/46287271473",
+      "https://github.com/vixttha/Provenistem/actions/runs/46287271469",
+      "https://github.com/vixttha/Provenistem/actions/runs/46287271491",
+      "https://github.com/vixttha/Provenistem/actions/runs/46294392545",
+      "https://github.com/vixttha/Provenistem/actions/runs/46294392548"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved exact candidate integrated in PR #43 at identical tree a6e04a4bee31327d7d5739e7aa51edf75cecd0b9; seven approved product files only, optional capture helper and documentation.",
+      "source_sha": "2a899e5906f5996939439768b97a1bee558e6568",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/43"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push Ubuntu and Windows jobs passed 156 portable and 156 copied tests per platform, including 140 baseline, 12 capture and four corrective tests; 11 lifecycle and 10 modularity tests, protected licensing and exact historical MIT upgrade.",
+      "source_sha": "2a899e5906f5996939439768b97a1bee558e6568",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46294392545"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual post-merge engineering-law jobs passed on free public Ubuntu and Windows runners.",
+      "source_sha": "2a899e5906f5996939439768b97a1bee558e6568",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46294392548"
+    },
+    {
+      "kind": "audit",
+      "claim": "Final bounded same-thread Internal Auditor and Head review accepted 30/30 criteria; no advanced qualification or independent agent attestation. Human/LLM semantic and privacy review, external target verification, stable trusted checkout and existing enumeration limits remain. Actual host conversation capture not exercised.",
+      "source_sha": "a8b346a9319de16f3a8b421aa74be2a9842ecf5f",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/42#issuecomment-7260033973"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact-head CodeRabbit review completed; CR-013-001 resolved and IA-013-002 corrected with focused regressions; zero unresolved threads or new actionable findings, minimal merge and security architecture risk.",
+      "source_sha": "a8b346a9319de16f3a8b421aa74be2a9842ecf5f",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/runs/141422706253"
+    },
+    {
+      "kind": "other",
+      "claim": "Version branch snapshot v0.0.2.13 created at verified actual main merge; no release membership asserted.",
+      "source_sha": "2a899e5906f5996939439768b97a1bee558e6568",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.13"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}
