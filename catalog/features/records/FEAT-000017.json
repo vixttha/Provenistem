@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000017",
+  "title": "Reverse relationship navigation",
+  "summary": "Derive direct originating ideas, associated features, referenced ideas and referencing ideas from canonical records, with read-only Markdown and JSON outputs for humans and LLMs. Optional retained views remain derived.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000013"
+  ],
+  "acceptance_criteria": [
+    "One deterministic direct relationship resolver supports exact-ID and complete-catalog output, including disconnected records and cycles, with no inferred or mirrored canonical relationships.",
+    "Markdown and JSON represent the same relationships and recorded statuses; catalog-root relative links resolve to canonical files, unsafe or ambiguous IDs and invalid records fail closed.",
+    "Existing canonical records, schemas, indexes, check/build/reconcile contracts, historical MIT rights and regression guarantees remain intact; the optional renderer has no mandatory runtime dependency or default writes."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46207840050",
+      "https://github.com/vixttha/Provenistem/actions/runs/46207840028",
+      "https://github.com/vixttha/Provenistem/actions/runs/46207840026",
+      "https://github.com/vixttha/Provenistem/actions/runs/46207840067",
+      "https://github.com/vixttha/Provenistem/actions/runs/46208894255",
+      "https://github.com/vixttha/Provenistem/actions/runs/46208894241"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved v0.0.2.10 reverse relationship navigation integrated by PR #37; one shared direct resolver produces Markdown and JSON without changing canonical records. Layer 1 checkpoint, not formal CLI adoption.",
+      "source_sha": "465ec8272b08d1231ce04a371adbca57ee8ac08c",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/37"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual merged main public Ubuntu and Windows package jobs passed 111 portable and 111 copied-package tests per platform (including eight additive relationship tests), 11 CI lifecycle and 10 modularity tests, current protected licensing and exact historical MIT upgrade checks.",
+      "source_sha": "465ec8272b08d1231ce04a371adbca57ee8ac08c",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46208894255"
+    },
+    {
+      "kind": "test",
+      "claim": "Both actual post-merge public engineering-law jobs passed.",
+      "source_sha": "465ec8272b08d1231ce04a371adbca57ee8ac08c",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46208894241"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact frozen candidate separately reviewed and owner accepted the documented separate-session audit; CodeRabbit completed with zero actionable findings. Actual browser navigation and retained dogfood relationship views were not exercised; generated relative links were tested against canonical files.",
+      "source_sha": "4e78851676c247ad33082392030a0f47b69f4be5",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/36#issuecomment-7248413842"
+    },
+    {
+      "kind": "audit",
+      "claim": "CodeRabbit exact-head review reported minimal merge and security architecture risk, no actionable findings.",
+      "source_sha": "4e78851676c247ad33082392030a0f47b69f4be5",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/37#issuecomment-7248313559"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}

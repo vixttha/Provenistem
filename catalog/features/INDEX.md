@@ -20,3 +20,4 @@
 | FEAT-000014 | Clickable generated catalog indexes | verified | implemented |
 | FEAT-000015 | Optional Graphify evidence links | proposed | not\_planned |
 | FEAT-000016 | Provenistem tracks its own development | verified | implemented |
+| FEAT-000017 | Reverse relationship navigation | verified | implemented |
