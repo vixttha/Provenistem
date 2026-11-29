@@ -903,5 +903,159 @@ class LibraryTemplateTests(unittest.TestCase):
             self.assertNotEqual(subprocess.run(args + flags, capture_output=True).returncode, 0)
 
 
+
+    def capture_document(self):
+        return {"schema_version": 1,
+                "basis": dict(library.priority_catalog(self.root)[0], target_kind="local"),
+                "sources": [{"id": "S000001", "kind": "conversation", "description": "Synthetic discussion",
+                             "locator": None, "attribution": "joint"}], "items": []}
+
+    def capture_item(self, number, operation, target, payload, disposition="new",
+                     candidates=None, review="retain", classification="new_idea"):
+        return {"id": f"C{number:06d}", "classification": classification,
+                "source_ids": ["S000001"], "match_disposition": disposition,
+                "candidate_ids": candidates or [], "target_id": target,
+                "summary": "Synthetic proposal", "rationale": "Synthetic explanation",
+                "uncertainties": [], "review_state": review, "operation": operation, "payload": payload}
+
+    def capture_write(self, doc):
+        path = self.root / "capture/proposal.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes((json.dumps(doc, indent=2) + "\n").encode("utf-8"))
+        return path
+
+    def capture_result(self, doc=None, expected=0, fmt="json"):
+        if doc is not None:
+            self.capture_write(doc)
+        before = self.navigation_snapshot()
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            self.assertEqual(library.capture(self.root, fmt), expected)
+        self.assertEqual(self.navigation_snapshot(), before)
+        return json.loads(stream.getvalue()) if fmt == "json" else stream.getvalue()
+
+    def test_capture_optional_empty_and_raw_digest(self):
+        absent = self.capture_result()
+        self.assertEqual(absent["freshness"], "no_proposal")
+        self.assertIsNone(absent["proposal_digest"])
+        doc = self.capture_document()
+        current = self.capture_result(doc)
+        self.assertEqual(current["freshness"], "current")
+        self.assertEqual(current["items"], [])
+        path = self.root / "capture/proposal.json"
+        self.assertEqual(current["proposal_digest"], library.hashlib.sha256(path.read_bytes()).hexdigest())
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        second = self.capture_result()
+        self.assertNotEqual(second["proposal_digest"], current["proposal_digest"])
+        self.assertEqual(second["current_basis"], current["current_basis"])
+        self.assertEqual(self.capture_result(), second)
+
+    def test_capture_new_records_retained_references_and_dossier(self):
+        idea, feat = example("idea"), example("feature")
+        feat["idea_ids"] = [idea["id"]]
+        doc = self.capture_document()
+        doc["items"] = [
+            self.capture_item(3, "create_context", idea["id"], {"body": "Synthetic rationale."}),
+            self.capture_item(2, "create_feature", feat["id"], {"record": feat}, classification="feature_proposal"),
+            self.capture_item(1, "create_idea", idea["id"], {"record": idea}),
+        ]
+        result = self.capture_result(doc)
+        self.assertEqual(result["diagnostics"], [])
+        self.assertEqual([x["item"]["id"] for x in result["items"]], ["C000001", "C000002", "C000003"])
+        self.assertEqual(result["items"][0]["proposed_change"]["after"], idea)
+        self.assertEqual(result["items"][1]["proposed_change"]["after"], feat)
+        change = result["items"][2]["proposed_change"]
+        self.assertEqual(change["path"], "context/ideas/IDEA-000001.md")
+        self.assertEqual(change["addition"], "# IDEA-000001 — Context\n\n[Canonical record](../../ideas/records/IDEA-000001.json)\n\nSynthetic rationale.\n")
+        self.assertFalse((self.root / "context").exists())
+        for review in ("pending", "reject", "defer"):
+            doc["items"][2]["review_state"] = review
+            blocked = self.capture_result(doc, expected=1)
+            self.assertEqual({d["item_id"] for d in blocked["diagnostics"]}, {"C000002", "C000003"})
+        doc["items"][0]["review_state"] = doc["items"][1]["review_state"] = "defer"
+        self.assertEqual(self.capture_result(doc)["diagnostics"], [])
+
+    def test_capture_refinement_additive_links_and_raw_append(self):
+        row = example("idea")
+        row.update(lifecycle_status="adopted", decision={"decided_by": "owner",
+                   "decided_at": "2026-01-01T00:00:00Z", "reason": "Synthetic historic decision."})
+        self.write("ideas", row)
+        other = example("idea")
+        other["id"] = "IDEA-000002"
+        self.write("ideas", other)
+        path = self.root / "context/ideas" / (row["id"] + ".md")
+        path.parent.mkdir(parents=True)
+        raw = ("# IDEA-000001 — Context\r\n\r\n[Canonical record](../../ideas/records/IDEA-000001.json)"
+               "\r\n\r\nOld context.\r\n").encode("utf-8")
+        path.write_bytes(raw)
+        doc = self.capture_document()
+        common = {"disposition": "refinement", "candidates": [row["id"]], "classification": "idea_refinement"}
+        doc["items"] = [
+            self.capture_item(1, "refine_record", row["id"], {"fields": {"summary": "A refined description for review."}}, **common),
+            self.capture_item(2, "add_relationships", row["id"], {"idea_ids": [other["id"]]}, **common),
+            self.capture_item(3, "append_context", row["id"], {"body": "New context."}, **common),
+        ]
+        result = self.capture_result(doc)
+        self.assertEqual(result["items"][0]["proposed_change"]["before"], {"summary": row["summary"]})
+        self.assertEqual(result["items"][1]["proposed_change"]["after"], {"related_ideas": [other["id"]]})
+        change = result["items"][2]["proposed_change"]
+        self.assertEqual(change["original_digest"], library.hashlib.sha256(raw).hexdigest())
+        self.assertEqual(change["projected_digest"], library.hashlib.sha256(raw + b"\n\nNew context.\n").hexdigest())
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(json.loads((self.root / "ideas/records/IDEA-000001.json").read_text(encoding="utf-8")), row)
+        doc["items"][2]["operation"] = "create_context"
+        self.assertIn("existence mismatch", str(self.capture_result(doc, expected=1)["diagnostics"]))
+
+    def test_capture_conflicts_unresolved_claims_and_all_classifications(self):
+        row = example("idea")
+        self.write("ideas", row)
+        doc = self.capture_document()
+        for n, classification in enumerate(sorted(library.CAPTURE_CLASSES), 1):
+            item = self.capture_item(n, "no_change", None, {}, disposition="unresolved",
+                                     classification=classification, review="pending")
+            item["uncertainties"] = ["Insufficient evidence."]
+            doc["items"].append(item)
+        doc["items"].append(self.capture_item(20, "no_change", row["id"], {},
+                             disposition="conflict", candidates=[row["id"]], classification="decision"))
+        result = self.capture_result(doc)
+        self.assertEqual(len(result["items"]), 14)
+        self.assertTrue(all("contextual reconciliation required" in x["review_blockers"] for x in result["items"]))
+        self.assertTrue(any("claim is not verified evidence" in x["review_blockers"] for x in result["items"]))
+        self.assertIn("no permission", result["authority"])
+        markdown = self.capture_result(fmt="markdown")
+        self.assertIn("Freshness: current", markdown)
+        self.assertIn(result["proposal_digest"], markdown)
+        self.assertIn("C000020", markdown)
+
+    def test_capture_stale_removed_targets_and_index_exclusion(self):
+        row = example("idea")
+        self.write("ideas", row)
+        doc = self.capture_document()
+        doc["items"] = [self.capture_item(1, "no_change", row["id"], {}, disposition="same",
+                                          candidates=[row["id"]])]
+        first = self.capture_result(doc)
+        (self.root / "ideas/INDEX.md").write_text("stale derived view", encoding="utf-8")
+        self.assertEqual(first, self.capture_result())
+        (self.root / "ideas/records/IDEA-000001.json").unlink()
+        stale = self.capture_result(expected=1)
+        self.assertEqual(stale["freshness"], "stale")
+        self.assertIsNone(stale["items"][0]["proposed_change"])
+        self.assertIn("no current-record preflight", str(stale["diagnostics"]))
+        self.assertEqual(stale["proposal_basis"], doc["basis"])
+
+    def test_capture_cli_flags_and_git_binding(self):
+        doc = self.capture_document()
+        doc["basis"].update(target_kind="git", repository="example/project", branch="Provenistem", source_sha="a" * 40)
+        self.capture_write(doc)
+        args = [sys.executable, "-B", str(ROOT / "tools/library.py"), "capture", "--root", str(self.root)]
+        result = subprocess.run(args + ["--format", "json"], capture_output=True, check=True)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["proposal_basis"], doc["basis"])
+        self.assertIn("independently confirm", report["target_binding"])
+        for flags in (["--basis"], ["--context"], ["--title", "x"], ["--id", "IDEA-000001"], ["--expect-empty"], ["--apply"]):
+            self.assertEqual(subprocess.run(args + flags, capture_output=True).returncode, 2)
+        self.assertIn(b"Conversation capture", subprocess.run(args, capture_output=True, check=True).stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

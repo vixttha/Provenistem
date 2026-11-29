@@ -41,3 +41,8 @@ The optional catalog-root `context/` namespace belongs to the adopter. It is exc
 ## Optional host-owned prioritization inputs
 
 The optional prioritization/assessments.json file is a host-owned input and is outside the existing recursive ideas, features and templates source roots. Do not copy, overwrite, normalize or migrate it during installation or upgrade. Do not include host assessments in the neutral package, Basic/Tools/Full distribution inventory or generated indexes. Existing unrelated paths with that name remain untouched; resolve collisions explicitly before opting in. Manual inspection and editing remain possible without Python. The existing optional helper can report a catalog fingerprint and read-only recommendations; saving an assessment or report is a separate authorized host operation.
+
+
+### Optional host-owned capture proposal
+
+The optional catalog-root capture/proposal.json input is outside the recursive ideas, features and templates adoption roots. It is never shipped in the neutral starter, copied, overwritten, normalized, migrated, or deleted by ordinary adoption. Existing unrelated host collisions must be preserved and explicitly resolved before opting in. The blank Basic/Tools/Full inventories remain 23/26/33 files. A saved proposal or report may disclose sensitive discussion; obtain separate permission before storing or sharing it. The optional capture action reads only the selected stable catalog and its proposal, and grants no write or development authority. Manual usage remains supported.
