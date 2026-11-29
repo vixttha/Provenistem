@@ -227,6 +227,23 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(library.prioritize(self.root), 1)
         self.assertTrue(path.is_dir())
 
+    def test_priority_catalog_rejects_linked_ancestor(self):
+        # The root itself is a regular directory reached through a linked
+        # ancestor. The existing default validator is intentionally unchanged.
+        outer = Path(self.temp.name)
+        target = outer / "target"
+        target.mkdir()
+        actual = target / "catalog"
+        self.root.rename(actual)
+        link = outer / "linked"
+        try:
+            link.symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("directory symlinks unavailable")
+        self.assertEqual(library.prioritize(link / "catalog"), 1)
+        self.assertEqual(library.prioritize(actual, basis_only=True), 0)
+        self.assertTrue(actual.is_dir())
+
     def test_priority_linked_input_rejected(self):
         folder = self.root / "prioritization"
         folder.mkdir()

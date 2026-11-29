@@ -878,6 +878,15 @@ def priority_entries(root, folder):
 
 def priority_catalog(root):
     """Validate and fingerprint a stable host snapshot; not an atomic FS boundary."""
+    # Check lexical ancestors before any catalog read. Do not resolve the
+    # supplied root first: resolution would conceal a pre-existing link.
+    for ancestor in reversed(root.absolute().parents):
+        info = ancestor.lstat()
+        if (not stat.S_ISDIR(info.st_mode) or
+                stat.S_ISLNK(info.st_mode) or
+                getattr(info, "st_file_attributes", 0) &
+                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+            raise ValueError("linked or wrong-type ancestor of priority catalog root")
     files = {}
     for section, singular in (("ideas", "idea"), ("features", "feature")):
         schema = root / section / "schema/v1" / (singular + ".schema.json")
