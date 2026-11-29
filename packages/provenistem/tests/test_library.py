@@ -1106,5 +1106,244 @@ class LibraryTemplateTests(unittest.TestCase):
             self.assertEqual(report["diagnostics"][0]["blocking"], review == "retain")
 
 
+
+    def search_cli(self, *flags, expected=0, fmt="json"):
+        args = [sys.executable, "-B", str(ROOT / "tools/library.py"), "search",
+                "--root", str(self.root), "--format", fmt, *flags]
+        result = subprocess.run(args, capture_output=True)
+        self.assertEqual(result.returncode, expected, result.stderr.decode("utf-8", errors="replace"))
+        if expected:
+            self.assertEqual(result.stdout, b"")
+            self.assertTrue(result.stderr)
+            return result.stderr.decode("utf-8", errors="replace")
+        return json.loads(result.stdout) if fmt == "json" else result.stdout.decode("utf-8")
+
+    def search_fixture(self):
+        idea = example("idea")
+        idea.update(title="Straße combat", summary="A persistent map with literal .* punctuation.",
+                    importance="high", complexity="low", categories=["Navigation", "Combat"],
+                    benefits=["faster onboarding"], risks=["network dependency"])
+        other = example("idea")
+        other.update(id="IDEA-000002", title="Combat", summary="Map alternative and Straße combat.",
+                     importance="critical", complexity="very_high", categories=["Combat"],
+                     related_ideas=[idea["id"]])
+        idea["related_ideas"] = [other["id"]]
+        feature = example("feature")
+        feature.update(title="Map combat support", idea_ids=[idea["id"]],
+                       lifecycle_status="implemented", implementation_status="implemented",
+                       acceptance_criteria=["Verify offline mode"])
+        feature["evidence"] = [{"kind": "implementation", "claim": "Recorded source assertion",
+                                "source_sha": "a" * 40, "source_path": "src/example.py",
+                                "receipt": "Not independently verified"}]
+        self.write("ideas", idea)
+        self.write("ideas", other)
+        self.write("features", feature)
+        path = self.root / "context/ideas/IDEA-000001.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("# IDEA-000001 — Context\n\n[Canonical record](../../ideas/records/IDEA-000001.json)\n\n"
+                        "Alternative    approach: local-only exploration.\n", encoding="utf-8")
+        return idea, other, feature
+
+    def test_search_empty_exact_and_read_only(self):
+        self.assertEqual(self.search_cli()["pagination"]["total_matches"], 0)
+        self.search_fixture()
+        before = self.navigation_snapshot()
+        report = self.search_cli("--id", "IDEA-000001")
+        self.assertEqual([x["id"] for x in report["results"]], ["IDEA-000001"])
+        self.assertEqual(self.search_cli("--id", "IDEA-999999")["results"], [])
+        self.assertEqual(self.search_cli("--term", "no-such-match")["results"], [])
+        self.assertEqual(self.navigation_snapshot(), before)
+
+    def test_search_terms_phrases_fields_and_tiers(self):
+        self.search_fixture()
+        result = self.search_cli("--term", "COMBAT")
+        self.assertEqual([r["id"] for r in result["results"]],
+                         ["IDEA-000002", "FEAT-000001", "IDEA-000001"])
+        self.assertEqual(result["results"][0]["text_matches"][0]["tier"], 2)
+        result = self.search_cli("--phrase", "STRASSE    combat")
+        self.assertEqual([r["id"] for r in result["results"]], ["IDEA-000001", "IDEA-000002"])
+        self.assertEqual(result["results"][0]["text_matches"][0]["tier"], 2)
+        self.assertEqual(self.search_cli("--term", ".*")["pagination"]["total_matches"], 1)
+        self.assertEqual(self.search_cli("--term", "faster")["results"], [])
+        self.assertEqual(self.search_cli("--term", "faster", "--field", "benefits")["results"][0]["id"],
+                         "IDEA-000001")
+        self.assertEqual(self.search_cli("--phrase", "combat a persistent")["results"], [])
+        self.assertEqual(self.search_cli("--term", "combat", "--term", "persistent")["pagination"]["total_matches"], 1)
+        self.assertEqual(self.search_cli("--term", "combat", "--term", "persistent", "--match", "any")["pagination"]["total_matches"], 3)
+        self.assertEqual(self.search_cli("--term", "IDEA-000001", "--field", "id")["results"][0]["text_matches"][0]["tier"], 1)
+
+    def test_search_explicit_dossier_and_evidence_fields(self):
+        self.search_fixture()
+        self.assertEqual(self.search_cli("--phrase", "local-only exploration")["results"], [])
+        result = self.search_cli("--phrase", "alternative approach", "--field", "context",
+                                 "--include-context", "--excerpt")
+        row = result["results"][0]
+        self.assertEqual(row["id"], "IDEA-000001")
+        self.assertEqual(row["text_matches"][0]["tier"], 6)
+        self.assertIn("alternative approach", row["excerpt"]["text"])
+        self.assertTrue(row["excerpt"]["normalized"])
+        self.assertEqual(self.search_cli("--term", "IDEA-000001", "--field", "context",
+                                         "--include-context")["results"], [])
+        checks = (("categories", "Navigation"), ("risks", "network"), ("origin_source", "discussion"),
+                  ("acceptance_criteria", "offline"), ("evidence_claims", "assertion"),
+                  ("title", "Straße"), ("summary", "punctuation"))
+        for field, term in checks:
+            with self.subTest(field=field):
+                self.assertTrue(self.search_cli("--term", term, "--field", field)["results"])
+        self.assertEqual(self.search_cli("--term", "src/example.py", "--field", "evidence_claims")["results"], [])
+        self.assertEqual(self.search_cli("--term", "approach", "--include-context")["results"][0]["excerpt"], None)
+
+    def test_search_filter_boolean_and_all_dimensions(self):
+        self.search_fixture()
+        def ids(*filters):
+            flags = [arg for f in filters for arg in ("--filter", f)]
+            return {r["id"] for r in self.search_cli(*flags)["results"]}
+        self.assertEqual(ids("record_type=idea", "importance=critical", "importance=high",
+                             "lifecycle_status=captured", "complexity=low"), {"IDEA-000001"})
+        self.assertEqual(ids("record_type=feature", "importance=high"), set())
+        checks = {
+            "record_type=feature": {"FEAT-000001"},
+            "kind=process": {"IDEA-000001", "IDEA-000002"},
+            "lifecycle_status=implemented": {"FEAT-000001"},
+            "implementation_status=implemented": {"FEAT-000001"},
+            "testing_status=untested": {"IDEA-000001", "IDEA-000002", "FEAT-000001"},
+            "testing_outcome=missing": {"IDEA-000001", "IDEA-000002", "FEAT-000001"},
+            "importance=high": {"IDEA-000001"},
+            "complexity=very_high": {"IDEA-000002"},
+            "category=Navigation": {"IDEA-000001"},
+            "category_presence=not_applicable": {"FEAT-000001"},
+            "origin_created_by=human": {"IDEA-000001", "IDEA-000002"},
+            "decision_presence=absent": {"IDEA-000001", "IDEA-000002"},
+            "evidence_presence=present": {"FEAT-000001"},
+            "context_presence=present": {"IDEA-000001"},
+            "originating_idea=IDEA-000001": {"FEAT-000001"},
+            "associated_feature=FEAT-000001": {"IDEA-000001"},
+            "referenced_idea=IDEA-000001": {"IDEA-000002"},
+            "referencing_idea=IDEA-000002": {"IDEA-000001"},
+            "related_id=IDEA-000001": {"IDEA-000002", "FEAT-000001"},
+            "associated_feature_presence=absent": {"IDEA-000002"},
+        }
+        self.assertEqual(len(checks), 20)
+        for clause, expected in checks.items():
+            with self.subTest(clause=clause):
+                self.assertEqual(ids(clause), expected)
+        self.assertEqual(ids("category=navigation"), set())
+
+    def test_search_recorded_state_distinct_from_derived(self):
+        idea, _, _ = self.search_fixture()
+        idea["importance"] = "unknown"
+        idea["lifecycle_status"] = "parked"
+        idea["decision"] = {"decided_by": "owner", "decided_at": "2026-01-01T00:00:00Z",
+                            "reason": "Keep scope bounded."}
+        self.write("ideas", idea)
+        result = self.search_cli("--term", "bounded", "--field", "decision_reason")
+        row = result["results"][0]
+        self.assertEqual(row["importance"], {"state": "unknown", "value": "unknown"})
+        self.assertEqual(row["implementation_status"], "not_planned")
+        self.assertEqual(row["associated_feature_facts"]["implementation_status"], {"implemented": 1})
+        self.assertEqual(row["decision_presence"], "present")
+        feat = self.search_cli("--id", "FEAT-000001")["results"][0]
+        self.assertEqual(feat["importance"], {"state": "inapplicable", "value": None})
+        self.assertEqual(feat["testing_outcome"], {"state": "missing", "value": None})
+        self.assertIsNone(feat["associated_feature_facts"])
+
+    def test_search_explicit_sort_and_stable_ties(self):
+        idea, other, feature = self.search_fixture()
+        def ids(*flags):
+            return [r["id"] for r in self.search_cli(*flags)["results"]]
+        self.assertEqual(ids("--sort", "importance"), ["IDEA-000002", "IDEA-000001", "FEAT-000001"])
+        self.assertEqual(ids("--sort", "complexity", "--direction", "desc"),
+                         ["IDEA-000002", "IDEA-000001", "FEAT-000001"])
+        self.assertEqual(ids("--sort", "id", "--direction", "desc"),
+                         ["IDEA-000002", "IDEA-000001", "FEAT-000001"])
+        self.assertEqual(ids("--sort", "title"), ["IDEA-000002", "FEAT-000001", "IDEA-000001"])
+        idea["title"] = other["title"] = feature["title"] = "Same title"
+        for section, row in (("ideas", idea), ("ideas", other), ("features", feature)):
+            self.write(section, row)
+        self.assertEqual(ids("--sort", "title", "--direction", "desc"),
+                         ["FEAT-000001", "IDEA-000001", "IDEA-000002"])
+
+    def test_search_categories_and_pagination_bindings(self):
+        self.search_fixture()
+        report = self.search_cli("--categories", "--limit", "1")
+        self.assertEqual(report["results"], [{"category": "Combat", "idea_count": 2}])
+        self.assertEqual(report["category_summary"], {"total_categories": 2, "matching_records": 3,
+                                                       "absent": 0, "inapplicable": 1})
+        bindings = ["--expect-basis", report["basis"]["digest"], "--expect-query", report["query_digest"]["digest"]]
+        next_page = self.search_cli("--categories", "--limit", "1", "--offset", "1", *bindings)
+        self.assertEqual(next_page["results"], [{"category": "Navigation", "idea_count": 1}])
+        self.assertIsNone(next_page["pagination"]["next_offset"])
+        self.assertEqual(self.search_cli("--categories", "--limit", "1", "--offset", "99",
+                                         *bindings)["results"], [])
+        filt = self.search_cli("--categories", "--filter", "category=Navigation")
+        self.assertEqual(filt["results"], [{"category": "Combat", "idea_count": 1},
+                                            {"category": "Navigation", "idea_count": 1}])
+
+    def test_search_digest_determinism_and_continuation(self):
+        idea, _, _ = self.search_fixture()
+        flags = ["--term", "COMBAT", "--filter", "record_type=idea", "--limit", "1"]
+        first = self.search_cli(*flags)
+        second = self.search_cli("--filter", "record_type=idea", "--limit", "1", "--term", "combat",
+                                 "--term", " COMBAT ")
+        self.assertEqual(first, second)
+        self.assertEqual(first["basis"], library.priority_catalog(self.root)[0])
+        bindings = ["--expect-basis", first["basis"]["digest"],
+                    "--expect-query", first["query_digest"]["digest"]]
+        page = self.search_cli(*flags, "--offset", "1", *bindings)
+        self.assertEqual(first["pagination"]["total_matches"], 2)
+        self.assertNotEqual(page["results"][0]["id"], first["results"][0]["id"])
+        self.search_cli(*flags, "--offset", "1", expected=2)
+        self.search_cli(*flags, "--offset", "1", "--match", "any", *bindings, expected=1)
+        (self.root / "ideas/INDEX.md").write_text("stale derived view", encoding="utf-8")
+        self.assertEqual(first, self.search_cli(*flags))
+        idea["summary"] = "Changed canonical description."
+        self.write("ideas", idea)
+        self.search_cli(*flags, "--offset", "1", *bindings, expected=1)
+
+    def test_search_markdown_json_parity_and_claimed_sha(self):
+        self.search_fixture()
+        flags = ["--term", "combat", "--source-sha", "a" * 40, "--excerpt"]
+        report = self.search_cli(*flags)
+        markdown = self.search_cli(*flags, fmt="markdown")
+        block = "\n".join(line[4:] for line in markdown.splitlines() if line.startswith("    "))
+        self.assertEqual(json.loads(block), report)
+        self.assertIn("[IDEA-000001](ideas/records/IDEA-000001.json)", markdown)
+        self.assertIn("[Context dossier](context/ideas/IDEA-000001.md)", markdown)
+        self.assertEqual(report["source_sha"], "a" * 40)
+        self.assertIn("no evidence authentication", report["authority"])
+        self.assertIn("source SHA verification", report["authority"])
+
+
+
+    def test_search_dossier_basis_and_excluded_packets(self):
+        self.search_fixture()
+        first = self.search_cli("--limit", "1")
+        for folder, name in (("capture", "proposal.json"), ("prioritization", "assessments.json")):
+            path = self.root / folder / name
+            path.parent.mkdir()
+            path.write_text("Not a search input", encoding="utf-8")
+        self.assertEqual(first, self.search_cli("--limit", "1"))
+        dossier = self.root / "context/ideas/IDEA-000001.md"
+        dossier.write_bytes(dossier.read_bytes() + b"Another valid context line.\n")
+        self.assertNotEqual(first["basis"], self.search_cli("--limit", "1")["basis"])
+        self.search_cli("--limit", "1", "--offset", "1", "--expect-basis",
+                        first["basis"]["digest"], "--expect-query", first["query_digest"]["digest"], expected=1)
+
+    def test_search_preview_limits_do_not_limit_canonical_text(self):
+        idea, _, _ = self.search_fixture()
+        idea["title"] = "a" * 201 + " needle"
+        idea["summary"] = "b" * 241 + " suffix"
+        self.write("ideas", idea)
+        report = self.search_cli("--term", "needle", "--excerpt")
+        row = report["results"][0]
+        self.assertEqual(len(row["title"]), 200)
+        self.assertTrue(row["title_truncated"])
+        self.assertEqual(len(row["summary"]), 240)
+        self.assertTrue(row["summary_truncated"])
+        self.assertIn("needle", row["excerpt"]["text"])
+        self.assertLessEqual(len(row["excerpt"]["text"]), 160)
+        self.assertEqual(self.search_cli("--term", "suffix")["pagination"]["total_matches"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

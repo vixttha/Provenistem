@@ -451,5 +451,112 @@ class HardeningTests(unittest.TestCase):
                             library.capture_validate_items([row], {"S000001"})
 
 
+
+    def search_negative_cli(self, *flags, expected=1, action="search"):
+        import subprocess
+        command = [sys.executable, "-B", str(ROOT / "tools/library.py"), action,
+                   "--root", str(self.root), *flags]
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, expected, result.stderr.decode("utf-8", errors="replace"))
+        self.assertEqual(result.stdout, b"")
+        self.assertTrue(result.stderr)
+        return result.stderr.decode("utf-8", errors="replace")
+
+    def test_search_invalid_queries_fail_without_success_output(self):
+        cases = [
+            ("--term", ""), ("--term", "two words"), ("--term", "x" * 1025),
+            ("--phrase", " "), ("--field", "unknown"), ("--field", "context"),
+            ("--filter", "bad=high"), ("--filter", "importance=urgent"), ("--filter", "category="),
+            ("--filter", "associated_feature=IDEA-000001"), ("--id", "../outside"),
+            ("--id", "idea-000001"), ("--limit", "0"), ("--limit", "501"), ("--offset", "-1"),
+            ("--offset", "1"), ("--expect-basis", "invalid"), ("--source-sha", "b" * 39),
+            ("--sort", "relevance", "--direction", "desc"), ("--categories", "--sort", "id"),
+            ("--categories", "--excerpt"), ("--title", "old"), ("--context",), ("--basis",),
+            ("--expect-empty",), tuple(["--term", "x"] * 33), tuple(["--filter", "kind=other"] * 65),
+        ]
+        for flags in cases:
+            with self.subTest(flags=flags[:2]):
+                self.search_negative_cli(*flags, expected=2)
+        self.search_negative_cli("--filter", "related_id=IDEA-999999")
+        for action in ("check", "build", "reconcile", "relationships", "prioritize", "capture"):
+            self.search_negative_cli("--term", "x", expected=2, action=action)
+
+    def test_search_validates_unselected_bad_records_and_dossiers(self):
+        self.write("ideas", self.example("idea"))
+        self.search_negative_cli("--id", "IDEA-000001", "--expect-basis", "0" * 64)
+        bad = self.root / "features/records/FEAT-000001.json"
+        bad.write_text('{"id":"FEAT-000001","id":"FEAT-000002"}', encoding="utf-8")
+        self.search_negative_cli("--id", "IDEA-000001")
+        bad.unlink()
+        path = self.root / "context/ideas/IDEA-000001.md"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"bad dossier")
+        self.search_negative_cli("--id", "IDEA-000001")
+        path.write_bytes(b"x" * (library.MAX_DOSSIER_BYTES + 1))
+        self.search_negative_cli("--id", "IDEA-000001")
+
+    def test_search_linked_inputs_fail_closed(self):
+        row = self.example("idea")
+        self.write("ideas", row)
+        path = self.root / "ideas/records/IDEA-000001.json"
+        outside = Path(self.temp.name) / "outside.json"
+        outside.write_bytes(path.read_bytes())
+        path.unlink()
+        try:
+            path.hardlink_to(outside)
+        except (OSError, NotImplementedError):
+            # Existing shared hard-link regression covers unsupported filesystems.
+            path.write_bytes(outside.read_bytes())
+            return
+        self.search_negative_cli("--id", row["id"])
+        self.assertEqual(outside.read_bytes(), path.read_bytes())
+
+    def test_search_markdown_inert_previews_and_output_limit(self):
+        import contextlib
+        import io
+        row = self.example("idea")
+        row["title"] = "<script>alert(1)</script> https://example.invalid \x1b[31m"
+        row["summary"] = "# heading\n[click](https://example.invalid) | control"
+        self.write("ideas", row)
+        args = library.argparse.Namespace(term=None, phrase=None, field=None, filter=None, id=None,
+                                         sort=None, direction=None, categories=False, excerpt=False,
+                                         include_context=False, limit=None, offset=None, expect_basis=None,
+                                         expect_query=None, source_sha=None, match=None, format="markdown")
+        parser = library.argparse.ArgumentParser()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.search(self.root, args, parser), 0)
+        text = "\n".join(line for line in output.getvalue().splitlines() if not line.startswith("    "))
+        self.assertNotIn("<script>", text)
+        self.assertNotIn("\x1b", text)
+        self.assertNotIn("\n# heading", text)
+        self.assertNotIn("](https://example.invalid)", text)
+        old = library.SEARCH_MAX_OUTPUT
+        try:
+            library.SEARCH_MAX_OUTPUT = 100
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(library.search(self.root, args, parser), 1)
+            self.assertEqual(output.getvalue(), "")
+        finally:
+            library.SEARCH_MAX_OUTPUT = old
+
+    def test_search_schema_extension_does_not_invent_feature_categories(self):
+        path = self.root / "features/schema/v1/feature.schema.json"
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        schema["properties"]["categories"] = {"type": "array", "items": {"type": "string"}}
+        path.write_text(json.dumps(schema), encoding="utf-8")
+        row = self.example("feature")
+        row["categories"] = ["Synthetic extension"]
+        self.write("features", row)
+        self.assertEqual(library.validate(self.root)[0], [])
+        basis, ideas, features, refs = library.priority_catalog(self.root)
+        query = {"id": None, "expressions": [{"kind": "term", "value": "synthetic"}],
+                 "match": "all", "fields": ["categories"], "include_context": False,
+                 "filters": {}, "sort": "relevance", "direction": "asc", "mode": "records",
+                 "excerpt": False, "limit": 100, "source_sha": None}
+        self.assertEqual(library.search_report(self.root, basis, ideas, features, refs, query, 0)["results"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

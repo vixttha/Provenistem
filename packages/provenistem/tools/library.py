@@ -1747,9 +1747,513 @@ def capture(root, output_format="markdown"):
     return status
 
 
+
+# Advanced catalog search v1: derived, read-only, no independent authority.
+SEARCH_QUERY_ALGORITHM = "provenistem-search-query-sha256-v1"
+SEARCH_FIELDS = ("id", "title", "summary", "categories", "benefits", "risks",
+                 "decision_reason", "origin_source", "acceptance_criteria",
+                 "evidence_claims", "context")
+SEARCH_PRESENCE = {"present", "absent"}
+SEARCH_FILTERS = {
+    "record_type": {"idea", "feature"},
+    "kind": {"feature", "research", "architecture", "process", "product", "other",
+             "capability", "integration", "workflow"},
+    "lifecycle_status": {"captured", "triaged", "exploring", "decision_ready",
+                         "adopted", "parked", "rejected", "superseded", "duplicate",
+                         "retired", "proposed", "planned", "in_progress",
+                         "implemented", "verified", "deprecated"},
+    "implementation_status": {"not_planned", "planned", "in_progress",
+                              "implemented", "removed", "not_applicable"},
+    "testing_status": {"untested", "planned", "in_progress", "tested"},
+    "testing_outcome": {"pass", "fail", "mixed", "inconclusive", "missing"},
+    "importance": {"critical", "high", "medium", "low", "unknown", "not_applicable"},
+    "complexity": {"trivial", "low", "medium", "high", "very_high", "unknown", "not_applicable"},
+    "category": None,
+    "category_presence": SEARCH_PRESENCE | {"not_applicable"},
+    "origin_created_by": {"human", "assistant", "joint", "imported", "not_applicable"},
+    "decision_presence": SEARCH_PRESENCE | {"not_applicable"},
+    "evidence_presence": SEARCH_PRESENCE,
+    "context_presence": SEARCH_PRESENCE,
+    "originating_idea": None,
+    "associated_feature": None,
+    "referenced_idea": None,
+    "referencing_idea": None,
+    "related_id": None,
+    "associated_feature_presence": SEARCH_PRESENCE | {"not_applicable"},
+}
+SEARCH_RELATIONS = {"originating_idea": "originating_ideas",
+                    "associated_feature": "associated_features",
+                    "referenced_idea": "referenced_ideas",
+                    "referencing_idea": "referencing_ideas"}
+SEARCH_SORTS = {"relevance", "id", "title", "importance", "complexity"}
+SEARCH_MAX_QUERY = 128 * 1024
+SEARCH_MAX_OUTPUT = 4 * 1024 * 1024
+
+
+def search_normalize(value):
+    return " ".join(value.casefold().split())
+
+
+def search_text(value):
+    if not isinstance(value, str) or not value.strip() or not valid_unicode(value) or "\x00" in value:
+        raise ValueError("search expression or filter value must be nonblank valid text")
+    return value
+
+
+def search_identifier(value, prefix="(?:IDEA|FEAT)"):
+    if not isinstance(value, str) or not re.fullmatch(prefix + r"-[0-9]{6}", value):
+        raise ValueError("invalid standard search record ID")
+    return value
+
+
+def search_digest(query):
+    body = json.dumps(query, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256((SEARCH_QUERY_ALGORITHM + "\0" + body).encode("utf-8")).hexdigest()
+
+
+def search_request(args):
+    """Normalize only an explicit, finite request; no executable query language."""
+    expressions = set()
+    raw_terms = args.term or []
+    raw_phrases = args.phrase or []
+    if len(raw_terms) + len(raw_phrases) > 32:
+        raise ValueError("at most 32 text expressions")
+    for kind, values in (("term", raw_terms), ("phrase", raw_phrases)):
+        for raw in values:
+            value = search_normalize(search_text(raw))
+            if len(raw.encode("utf-8")) > 1024 or len(value.encode("utf-8")) > 1024:
+                raise ValueError("text expression exceeds 1 KiB")
+            if kind == "term" and " " in value:
+                raise ValueError("individual term must not contain whitespace; use --phrase")
+            expressions.add((kind, value))
+    fields = set(args.field or ("title", "summary"))
+    if not fields <= set(SEARCH_FIELDS):
+        raise ValueError("unsupported searchable field")
+    if "context" in fields and not args.include_context:
+        raise ValueError("context field requires --include-context")
+    if args.include_context:
+        fields.add("context")
+    filters = {}
+    clauses = args.filter or []
+    if len(clauses) > 64:
+        raise ValueError("at most 64 filter clauses")
+    for clause in clauses:
+        field, sep, value = clause.partition("=")
+        if not sep or field not in SEARCH_FILTERS:
+            raise ValueError("unsupported filter; use field=value")
+        search_text(value)
+        allowed = SEARCH_FILTERS[field]
+        if allowed is not None and value not in allowed:
+            raise ValueError("invalid filter value for " + field)
+        if field in SEARCH_RELATIONS or field == "related_id":
+            prefix = "FEAT" if field == "associated_feature" else (
+                "(?:IDEA|FEAT)" if field == "related_id" else "IDEA")
+            search_identifier(value, prefix)
+        filters.setdefault(field, set()).add(value)
+    if args.id is not None:
+        search_identifier(args.id)
+    sort = args.sort or ("relevance" if expressions else "id")
+    direction = args.direction or "asc"
+    if args.categories:
+        if args.sort is not None or args.direction is not None or args.excerpt:
+            raise ValueError("category discovery uses fixed label order and no excerpts")
+        sort = "category"
+    elif sort == "relevance" and args.direction is not None:
+        raise ValueError("relevance has a fixed strongest-first order")
+    limit = 100 if args.limit is None else args.limit
+    offset = 0 if args.offset is None else args.offset
+    if not 1 <= limit <= 500 or offset < 0:
+        raise ValueError("limit must be 1–500 and offset nonnegative")
+    if offset and (args.expect_basis is None or args.expect_query is None):
+        raise ValueError("nonzero offset requires both expected digests")
+    for value in (args.expect_basis, args.expect_query):
+        if value is not None and not re.fullmatch(r"[a-f0-9]{64}", value):
+            raise ValueError("expected digest must be 64 lowercase hexadecimal characters")
+    if args.source_sha is not None and not re.fullmatch(r"[a-f0-9]{40}", args.source_sha):
+        raise ValueError("source SHA must be 40 lowercase hexadecimal characters")
+    query = {"id": args.id, "expressions": [{"kind": k, "value": v} for k, v in sorted(expressions)],
+             "match": args.match or "all", "fields": sorted(fields),
+             "include_context": bool(args.include_context),
+             "filters": {k: sorted(v) for k, v in sorted(filters.items())},
+             "sort": sort, "direction": direction, "mode": "categories" if args.categories else "records",
+             "excerpt": bool(args.excerpt), "limit": limit, "source_sha": args.source_sha}
+    if len(json.dumps(query, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")) > SEARCH_MAX_QUERY:
+        raise ValueError("normalized search request exceeds 128 KiB")
+    return query, offset
+
+
+def search_standard(row, kind):
+    """Require standard field semantics without rejecting compatible host extensions."""
+    def string(value):
+        return isinstance(value, str)
+    def strings(value):
+        return isinstance(value, list) and all(isinstance(v, str) for v in value)
+    def require(condition, field):
+        if not condition:
+            raise ValueError("unsupported custom search structure: " + field)
+    search_identifier(row.get("id"), "IDEA" if kind == "idea" else "FEAT")
+    require(type(row.get("schema_version")) is int and row["schema_version"] == 1, "schema_version")
+    for field in ("title", "summary"):
+        require(string(row.get(field)), field)
+    idea = kind == "idea"
+    kinds = ({"feature", "research", "architecture", "process", "product", "other"}
+             if idea else {"capability", "integration", "workflow", "other"})
+    states = ({"captured", "triaged", "exploring", "decision_ready"} | DECISION_STATES
+              if idea else {"proposed", "planned", "in_progress", "implemented", "verified",
+                            "deprecated", "retired"})
+    for field, allowed in (("kind", kinds), ("lifecycle_status", states),
+                           ("implementation_status", SEARCH_FILTERS["implementation_status"] -
+                            (set() if idea else {"not_applicable"}))):
+        require(string(row.get(field)) and row[field] in allowed, field)
+    testing = row.get("testing")
+    require(isinstance(testing, dict), "testing")
+    require(string(testing.get("status")) and testing["status"] in SEARCH_FILTERS["testing_status"], "testing.status")
+    if "outcome" in testing:
+        require(string(testing["outcome"]) and testing["outcome"] in
+                SEARCH_FILTERS["testing_outcome"] - {"missing"}, "testing.outcome")
+    evidence = row.get("evidence")
+    require(isinstance(evidence, list) and all(isinstance(e, dict) and string(e.get("claim"))
+                                             for e in evidence), "evidence.claim")
+    for field in (("categories", "benefits", "risks", "related_ideas") if idea
+                  else ("acceptance_criteria", "idea_ids")):
+        require(strings(row.get(field)), field)
+    for field in (("categories", "related_ideas") if idea else ("idea_ids",)):
+        require(len(set(row[field])) == len(row[field]), field + " uniqueness")
+    if idea:
+        for field in ("importance", "complexity"):
+            require(string(row.get(field)) and row[field] in SEARCH_FILTERS[field] -
+                    {"not_applicable"}, field)
+        origin = row.get("origin")
+        require(isinstance(origin, dict) and string(origin.get("source")) and
+                string(origin.get("created_by")) and origin["created_by"] in
+                SEARCH_FILTERS["origin_created_by"] - {"not_applicable"}, "origin")
+        if "decision" in row:
+            require(isinstance(row["decision"], dict) and string(row["decision"].get("reason")), "decision.reason")
+    else:
+        require(row.get("release_membership") == "NOT_ASSERTED", "release_membership")
+
+
+def search_presence(value):
+    return "present" if value else "absent"
+
+
+def search_state(value, applicable=True):
+    if not applicable:
+        return {"state": "inapplicable", "value": None}
+    if value is None:
+        return {"state": "missing", "value": None}
+    return {"state": "unknown" if value == "unknown" else "known", "value": value}
+
+
+def search_preview(value, limit):
+    return value[:limit], len(value) > limit
+
+
+def search_lookups(ideas, features):
+    if ideas.keys() & features.keys():
+        raise ValueError("ambiguous search record identity")
+    groups = {key: {v: [] for v in SEARCH_RELATIONS.values()} for key in list(ideas) + list(features)}
+    for key, row in ideas.items():
+        search_standard(row, "idea")
+        for target in row["related_ideas"]:
+            groups[key]["referenced_ideas"].append(target)
+            groups[target]["referencing_ideas"].append(key)
+    for key, row in features.items():
+        search_standard(row, "feature")
+        for target in row["idea_ids"]:
+            groups[key]["originating_ideas"].append(target)
+            groups[target]["associated_features"].append(key)
+    return groups
+
+
+def search_metadata(row, kind, groups, context_path):
+    idea = kind == "idea"
+    values = {"record_type": kind, "kind": row["kind"],
+              "lifecycle_status": row["lifecycle_status"],
+              "implementation_status": row["implementation_status"],
+              "testing_status": row["testing"]["status"],
+              "testing_outcome": row["testing"].get("outcome", "missing"),
+              "importance": row["importance"] if idea else "not_applicable",
+              "complexity": row["complexity"] if idea else "not_applicable",
+              "category": row["categories"] if idea else [],
+              "category_presence": search_presence(row["categories"]) if idea else "not_applicable",
+              "origin_created_by": row["origin"]["created_by"] if idea else "not_applicable",
+              "decision_presence": search_presence("decision" in row) if idea else "not_applicable",
+              "evidence_presence": search_presence(row["evidence"]),
+              "context_presence": search_presence(context_path),
+              "associated_feature_presence": search_presence(groups["associated_features"]) if idea else "not_applicable"}
+    for field, group in SEARCH_RELATIONS.items():
+        values[field] = groups[group]
+    values["related_id"] = [target for group in groups.values() for target in group]
+    return values
+
+
+def search_fields(root, row, selected, context_path):
+    direct = {"id", "title", "summary", "categories", "benefits", "risks", "acceptance_criteria"}
+    idea = row["id"].startswith("IDEA-")
+    idea_only = {"categories", "benefits", "risks", "decision_reason", "origin_source"}
+    for field in selected:
+        if (not idea and field in idea_only) or (idea and field == "acceptance_criteria"):
+            continue
+        if field in direct:
+            raw = row.get(field, [])
+        elif field == "decision_reason":
+            raw = row.get("decision", {}).get("reason", [])
+        elif field == "origin_source":
+            raw = row.get("origin", {}).get("source", [])
+        elif field == "evidence_claims":
+            raw = [e["claim"] for e in row["evidence"]]
+        elif field == "context" and context_path:
+            # Existing validation establishes exact heading and first nonblank backlink.
+            lines = priority_bytes(root, root / context_path, MAX_DOSSIER_BYTES).decode("utf-8").split("\n")
+            first = next(i for i in range(1, len(lines)) if lines[i].strip())
+            raw = "\n".join(lines[first + 1:])
+        else:
+            raw = []
+        for value in raw if isinstance(raw, list) else [raw]:
+            yield field, search_normalize(value)
+
+
+def search_text_matches(root, row, query, context_path):
+    expressions = query["expressions"]
+    if not expressions:
+        return [], None, True
+    matches = [{"kind": e["kind"], "expression": e["value"], "fields": [], "tier": 7}
+               for e in expressions]
+    excerpt = None
+    excerpt_key = None
+    for field, value in search_fields(root, row, query["fields"], context_path):
+        for idx, item in enumerate(matches):
+            needle = item["expression"]
+            pos = value.find(needle)
+            if pos < 0:
+                continue
+            tier = (1 if field == "id" and needle == value else
+                    2 if field == "title" and needle == value else
+                    3 if field == "title" else 4 if field == "summary" else
+                    6 if field == "context" else 5)
+            if field not in item["fields"]:
+                item["fields"].append(field)
+            item["tier"] = min(item["tier"], tier)
+            if query["excerpt"]:
+                key = (tier, idx, field, value, pos)
+                if excerpt_key is None or key < excerpt_key:
+                    excerpt_key = key
+                    start = max(0, pos - 40)
+                    end = min(len(value), start + 160)
+                    excerpt = {"field": field, "expression": needle, "text": value[start:end],
+                               "normalized": True, "start": start, "truncated_before": start > 0,
+                               "truncated_after": end < len(value)}
+    found = [m for m in matches if m["fields"]]
+    passed = len(found) == len(expressions) if query["match"] == "all" else bool(found)
+    return found, excerpt, passed
+
+
+def search_filter_matches(values, filters):
+    matched = {}
+    for key, wanted in filters.items():
+        value = values[key]
+        actual = set(value if isinstance(value, list) else [value])
+        selected = sorted(actual.intersection(wanted))
+        if not selected:
+            return None
+        matched[key] = selected
+    return matched
+
+
+def search_distributions(ids, features):
+    result = {"count": len(ids)}
+    for key in ("lifecycle_status", "implementation_status", "testing_status", "testing_outcome"):
+        counts = {}
+        for ident in ids:
+            row = features[ident]
+            value = (row["testing"]["status"] if key == "testing_status" else
+                     row["testing"].get("outcome", "missing") if key == "testing_outcome" else row[key])
+            counts[value] = counts.get(value, 0) + 1
+        result[key] = counts
+    return result
+
+
+def search_record(row, kind, values, groups, context_path, found, matched, excerpt, features):
+    title, title_cut = search_preview(row["title"], 200)
+    summary, summary_cut = search_preview(row["summary"], 240)
+    idea = kind == "idea"
+    return {"id": row["id"], "record_type": kind, "kind": row["kind"],
+            "path": f"{kind}s/records/{row['id']}.json",
+            "title": title, "title_truncated": title_cut,
+            "summary": summary, "summary_truncated": summary_cut,
+            "lifecycle_status": row["lifecycle_status"],
+            "implementation_status": row["implementation_status"],
+            "testing_status": row["testing"]["status"],
+            "testing_outcome": search_state(row["testing"].get("outcome")),
+            "importance": search_state(row.get("importance"), idea),
+            "complexity": search_state(row.get("complexity"), idea),
+            "origin_created_by": search_state(row["origin"]["created_by"] if idea else None, idea),
+            **{k: values[k] for k in ("category_presence", "decision_presence", "evidence_presence",
+                                      "context_presence", "associated_feature_presence")},
+            "context_path": context_path, "text_matches": found, "filter_matches": matched,
+            "relationship_counts": {k: len(v) for k, v in groups.items()},
+            "associated_feature_facts": search_distributions(groups["associated_features"], features) if idea else None,
+            "excerpt": excerpt}
+
+
+def search_report(root, basis, ideas, features, refs, query, offset):
+    """Compute all matching IDs, then materialize only the selected result page."""
+    groups = search_lookups(ideas, features)
+    rows = {**ideas, **features}
+    for field in list(SEARCH_RELATIONS) + ["related_id"]:
+        for ident in query["filters"].get(field, []):
+            if ident not in rows:
+                raise ValueError("unknown relationship filter target: " + ident)
+    candidates = []
+    category_counts = {}
+    category_absent = category_inapplicable = 0
+    for ident, row in rows.items():
+        if query["id"] is not None and ident != query["id"]:
+            continue
+        kind = "idea" if ident in ideas else "feature"
+        path = f"context/{kind}s/{ident}.md"
+        context_path = path if path in refs else None
+        values = search_metadata(row, kind, groups[ident], context_path)
+        matched = search_filter_matches(values, query["filters"])
+        if matched is None:
+            continue
+        found, _, passed = search_text_matches(root, row, dict(query, excerpt=False), context_path)
+        if not passed:
+            continue
+        tiers = [m["tier"] for m in found]
+        candidates.append((ident, (-len(tiers), *(-tiers.count(i) for i in range(1, 7)))))
+        if query["mode"] == "categories":
+            if kind == "feature":
+                category_inapplicable += 1
+            elif not row["categories"]:
+                category_absent += 1
+            else:
+                for label in set(row["categories"]):
+                    category_counts[label] = category_counts.get(label, 0) + 1
+    category_summary = None
+    if query["mode"] == "categories":
+        labels = sorted(category_counts)
+        count = len(labels)
+        results = [{"category": label, "idea_count": category_counts[label]}
+                   for label in labels[offset:offset + query["limit"]]]
+        category_summary = {"total_categories": count, "matching_records": len(candidates),
+                            "absent": category_absent, "inapplicable": category_inapplicable}
+    else:
+        candidates.sort(key=lambda item: item[0])
+        sort = query["sort"]
+        reverse = query["direction"] == "desc"
+        if sort == "relevance":
+            candidates.sort(key=lambda item: item[1])
+        elif sort == "id":
+            candidates.sort(key=lambda item: item[0], reverse=reverse)
+        elif sort == "title":
+            candidates.sort(key=lambda item: search_normalize(rows[item[0]]["title"]), reverse=reverse)
+        else:
+            order = (["critical", "high", "medium", "low"] if sort == "importance" else
+                     ["trivial", "low", "medium", "high", "very_high"])
+            if reverse:
+                order.reverse()
+            order += ["unknown", "not_applicable"]
+            candidates.sort(key=lambda item: order.index(rows[item[0]].get(sort, "not_applicable")
+                                                        if item[0] in ideas else "not_applicable"))
+        count = len(candidates)
+        results = []
+        for ident, _ in candidates[offset:offset + query["limit"]]:
+            row = rows[ident]
+            kind = "idea" if ident in ideas else "feature"
+            path = f"context/{kind}s/{ident}.md"
+            context_path = path if path in refs else None
+            values = search_metadata(row, kind, groups[ident], context_path)
+            matched = search_filter_matches(values, query["filters"])
+            found, excerpt, passed = search_text_matches(root, row, query, context_path)
+            if not passed or matched is None:
+                raise ValueError("catalog changed during search; retry on stable snapshot")
+            results.append(search_record(row, kind, values, groups[ident], context_path,
+                                         found, matched, excerpt, features))
+    more = offset + len(results) < count
+    return {"schema_version": 1, "basis": basis, "query": query,
+            "query_digest": {"algorithm": SEARCH_QUERY_ALGORITHM, "digest": search_digest(query)},
+            "mode": query["mode"], "source_sha": query["source_sha"],
+            "catalog_counts": {"ideas": len(ideas), "features": len(features)},
+            "pagination": {"total_matches": count, "returned": len(results), "offset": offset,
+                           "limit": query["limit"], "has_more": more,
+                           "next_offset": offset + len(results) if more else None},
+            "results": results, "category_summary": category_summary, "diagnostics": [],
+            "authority": "Read-only recorded facts; no evidence authentication, source SHA verification, "
+                         "fulfillment, approval, implementation or release authority."}
+
+
+def search_plain(value):
+    # Encode punctuation that can form GFM autolinks; escape controls before table rendering.
+    value = "".join(ch if ord(ch) >= 32 and not 127 <= ord(ch) <= 159 and
+                    not 0x2028 <= ord(ch) <= 0x202e and not 0x2066 <= ord(ch) <= 0x2069
+                    else "\\u%04x" % ord(ch) for ch in str(value))
+    return cell(value).replace(":", "&#58;").replace("@", "&#64;").replace(".", "&#46;").replace("/", "&#47;")
+
+
+def search_markdown(report):
+    page = report["pagination"]
+    out = ["# Catalog search (derived)", "", "> " + report["authority"],
+           "> Links resolve from the catalog root; retain only with authorization.", "",
+           f"Matches: {page['total_matches']}; returned: {page['returned']}; offset: {page['offset']}; limit: {page['limit']}.",
+           f"Catalog basis: {report['basis']['digest']}",
+           f"Query digest: {report['query_digest']['digest']}", ""]
+    if report["mode"] == "categories":
+        out += ["| Category | Matching ideas |", "| --- | ---: |"]
+        for row in report["results"]:
+            out.append(f"| {search_plain(row['category'])} | {row['idea_count']} |")
+    else:
+        out += ["| ID | Title preview | Lifecycle | Implementation | Testing |",
+                "| --- | --- | --- | --- | --- |"]
+        for row in report["results"]:
+            ident = row["id"]
+            out.append(f"| [{ident}]({row['path']}) | {search_plain(row['title'])} | "
+                       f"{search_plain(row['lifecycle_status'])} | {search_plain(row['implementation_status'])} | "
+                       f"{search_plain(row['testing_status'])} |")
+        for row in report["results"]:
+            out += ["", "### " + row["id"], "", "Summary: " + search_plain(row["summary"])]
+            if row["context_path"]:
+                out.append(f" [Context dossier]({row['context_path']})")
+            for match in row["text_matches"]:
+                out.append(f"- {search_plain(match['expression'])}: {search_plain(', '.join(match['fields']))}; tier {match['tier']}")
+            for field, values in row["filter_matches"].items():
+                out.append(f"- {search_plain(field)}: {search_plain(', '.join(values))}")
+    out += ["", "No matching results." if not report["results"] else "Complete structured report (inert data):", ""]
+    out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
+    return "\n".join(out) + "\n"
+
+
+def search(root, args, parser):
+    try:
+        query, offset = search_request(args)
+    except (ValueError, UnicodeError) as exc:
+        parser.error(ascii(str(exc)))
+    try:
+        basis, ideas, features, refs = priority_catalog(root)
+        if args.expect_basis is not None and args.expect_basis != basis["digest"]:
+            raise ValueError("catalog basis changed; restart search")
+        if args.expect_query is not None and args.expect_query != search_digest(query):
+            raise ValueError("query digest changed; restart search")
+        report = search_report(root, basis, ideas, features, refs, query, offset)
+        result = (json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
+                  if args.format == "json" else search_markdown(report))
+        encoded = result.encode("utf-8")
+        if len(encoded) > SEARCH_MAX_OUTPUT:
+            raise ValueError("search response exceeds 4 MiB; use smaller page or narrower query")
+    except (ValueError, OSError, RecursionError, UnicodeError, TypeError, KeyError) as exc:
+        print("FAIL:", ascii(str(exc)), file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture"])
+    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search"])
     parser.add_argument("--root", type=Path, default=ROOT,
                         help="Existing host-local library root (no writes for check)")
     parser.add_argument("--expect-empty", action="store_true",
@@ -1761,7 +2265,31 @@ if __name__ == "__main__":
     parser.add_argument("--context", action="store_true",
                         help="Opt in to read-only dossier validation with check")
     parser.add_argument("--basis", action="store_true", help="Current prioritization catalog fingerprint")
+    parser.add_argument("--term", action="append")
+    parser.add_argument("--phrase", action="append")
+    parser.add_argument("--match", choices=["all", "any"])
+    parser.add_argument("--field", action="append", choices=SEARCH_FIELDS)
+    parser.add_argument("--include-context", action="store_true")
+    parser.add_argument("--filter", action="append")
+    parser.add_argument("--sort", choices=sorted(SEARCH_SORTS))
+    parser.add_argument("--direction", choices=["asc", "desc"])
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--offset", type=int)
+    parser.add_argument("--categories", action="store_true")
+    parser.add_argument("--excerpt", action="store_true")
+    parser.add_argument("--source-sha")
+    parser.add_argument("--expect-basis")
+    parser.add_argument("--expect-query")
     args = parser.parse_args()
+    if args.action == "search":
+        if args.context or args.title is not None or args.expect_empty or args.basis:
+            parser.error("search does not accept --context, --title, --expect-empty or --basis")
+        raise SystemExit(search(args.root.absolute(), args, parser))
+    if (any(getattr(args, name) is not None for name in
+            ("term", "phrase", "match", "field", "filter", "sort", "direction", "limit",
+             "offset", "source_sha", "expect_basis", "expect_query")) or
+            args.include_context or args.categories or args.excerpt):
+        parser.error("search arguments require search")
     if args.action == "capture":
         if args.context or args.title is not None or args.id is not None or args.expect_empty or args.basis:
             parser.error("capture accepts only --root and --format")

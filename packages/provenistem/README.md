@@ -168,3 +168,16 @@ The report separates importance from weighted implementation priority and curren
 ## Optional conversation-to-catalog capture
 
 A human or LLM may turn explicitly selected project discussions into reviewable proposals, following the agent guide's capture v1 procedure. This is not transcript ingestion, autonomous semantic matching, a write engine or implementation authorization. Manual review needs no Python. The optional existing helper evaluates the host-owned capture/proposal.json document using the existing catalog fingerprint, strict operation boundaries and retained-candidate checks. Run python tools/library.py capture (Markdown default) or add --format json; --root selects the catalog. The existing prioritize --basis action computes the basis. Nothing is created or modified, and no model or external source is contacted. A current structural report is advisory, not approval. Preserve confidential material outside shared packets. See LIBRARY-AGENT-GUIDE.md for the exact contract.
+
+
+## Optional advanced catalog search and filtering
+
+Discover existing project knowledge manually or with the optional read-only search action. Humans and LLMs formulate explicit criteria; the helper performs deterministic literal matching, not semantic interpretation or automatic duplicate detection.
+
+    python tools/library.py search --term workflow
+    python tools/library.py search --filter record_type=idea --filter importance=high --filter importance=critical
+    python tools/library.py search --filter record_type=feature --filter implementation_status=implemented --filter testing_status=untested --format json
+    python tools/library.py search --phrase "alternative approach" --include-context --field context --excerpt
+    python tools/library.py search --categories
+
+Use --root to select the existing catalog. Markdown is the default; JSON contains the same derived facts. Default search fields are title and summary. Dossier text matching is explicit opt-in, but complete catalog validation and the existing catalog fingerprint include present dossiers. Search never writes records, indexes, dossiers or reports. An empty search lists a bounded page; continuation requires the reported catalog and query digests. Recorded status is not fulfillment or evidence authentication. Treat results as host-owned information; do not publish or disclose them without authorization. See the existing LIBRARY-AGENT-GUIDE.md for the complete search v1 contract and manual procedure.

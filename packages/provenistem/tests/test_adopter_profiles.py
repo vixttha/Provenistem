@@ -562,5 +562,32 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual((self.host / "capture/proposal.json").read_bytes(), b"synthetic host")
 
 
+
+    def test_search_uses_existing_profiles_and_ignores_host_packets(self):
+        self.put("ideas", self.example("idea"))
+        for namespace, filename in (("capture", "proposal.json"), ("prioritization", "assessments.json")):
+            folder = self.host / namespace
+            folder.mkdir()
+            (folder / filename).write_text("SYNTHETIC HOST-OWNED NOT A SEARCH SOURCE", encoding="utf-8")
+        before = {p.relative_to(self.host): p.read_bytes()
+                  for p in self.host.rglob("*") if p.is_file()}
+        args = library.argparse.Namespace(term=["synthetic"], phrase=None, field=None, filter=None, id=None,
+                                         sort=None, direction=None, categories=False, excerpt=False,
+                                         include_context=False, limit=None, offset=None, expect_basis=None,
+                                         expect_query=None, source_sha=None, match=None, format="json")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.search(self.host, args, library.argparse.ArgumentParser()), 0)
+        self.assertEqual(json.loads(output.getvalue())["results"], [])
+        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+            files = adopter.candidates(ROOT, profile)
+            self.assertEqual(len(files), count)
+            self.assertFalse(any("search" in p.parts for p in files))
+            self.assertEqual("tools/library.py" in {p.as_posix() for p in files}, profile != "basic")
+            self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
+        self.assertEqual({p.relative_to(self.host): p.read_bytes()
+                          for p in self.host.rglob("*") if p.is_file()}, before)
+
+
 if __name__ == "__main__":
     unittest.main()
