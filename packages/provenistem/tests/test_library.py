@@ -729,6 +729,35 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(result["ready_recommendations"], [])
         self.assertTrue(all(r["reasons"] == ["unassessed"] for r in result["records"]))
 
+    def test_priority_review_timestamp_calendar_and_time(self):
+        doc = self.priority_fixture(1)
+        row = doc["assessments"][0]
+        for value in ("2026-01-01T00:00:00Z", "2024-02-29T23:59:59Z",
+                      "2000-02-29T00:00:00Z", "0001-01-01T00:00:00Z",
+                      "9999-12-31T23:59:59Z"):
+            with self.subTest(valid=value):
+                row["review"]["reviewed_at"] = value
+                self.assertEqual(self.priority_result(doc)["ready_recommendations"],
+                                 [row["idea_id"]])
+        for value in ("2026-02-30T25:61:61Z", "2026-02-29T00:00:00Z",
+                      "1900-02-29T00:00:00Z", "2026-04-31T00:00:00Z",
+                      "0000-01-01T00:00:00Z", "2026-00-01T00:00:00Z",
+                      "2026-13-01T00:00:00Z", "2026-01-00T00:00:00Z",
+                      "2026-01-32T00:00:00Z", "2026-01-01T24:00:00Z",
+                      "2026-01-01T00:60:00Z", "2026-01-01T00:00:60Z",
+                      "2026-01-01T00:00:00+00:00", "2026-01-01T00:00:00.0Z",
+                      "\u0662\u0660\u0662\u0666-01-01T00:00:00Z", None, 2026):
+            with self.subTest(invalid=value):
+                row["review"]["reviewed_at"] = value
+                self.priority_write(doc)
+                before = self.navigation_snapshot()
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    self.assertEqual(library.prioritize(self.root, output_format="json"), 1)
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertIn("invalid review metadata", stderr.getvalue())
+                self.assertEqual(before, self.navigation_snapshot())
+
     def test_priority_exact_scoring_and_ties(self):
         doc = self.priority_fixture()
         a, b, c = doc["assessments"]

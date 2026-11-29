@@ -945,6 +945,21 @@ def priority_strings(value, unique=False):
         raise ValueError("invalid priority string list")
 
 
+def priority_review_timestamp(value):
+    """Validate the exact UTC second format and Gregorian calendar values."""
+    if not isinstance(value, str) or not re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value):
+        return False
+    year, month, day, hour, minute, second = map(int, (
+        value[:4], value[5:7], value[8:10], value[11:13], value[14:16], value[17:19]))
+    if not (1 <= year <= 9999 and 1 <= month <= 12 and
+            0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59):
+        return False
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    return 1 <= day <= days[month - 1]
+
+
 def priority_load(root, ideas, refs, current_basis):
     path = root / "prioritization/assessments.json"
     if not priority_path(root, path, optional=True):
@@ -1010,8 +1025,7 @@ def priority_load(root, ideas, refs, current_basis):
             priority_object(row.get("review"), ("reviewed_by", "reviewed_at", "reason"))
             review = row["review"]
             if (review["reviewed_by"] not in ("owner", "maintainer", "authorized_human") or
-                    not isinstance(review["reviewed_at"], str) or
-                    not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", review["reviewed_at"]) or
+                    not priority_review_timestamp(review["reviewed_at"]) or
                     not priority_text(review["reason"]) or
                     f"ideas/records/{ident}.json" not in row["source_references"]):
                 raise ValueError("invalid review metadata or missing canonical source")
