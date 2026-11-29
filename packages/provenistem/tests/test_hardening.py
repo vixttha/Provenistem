@@ -384,5 +384,72 @@ class HardeningTests(unittest.TestCase):
         self.capture_bad(json.dumps(doc).encode())
 
 
+
+    def test_capture_malformed_intrinsic_payloads_fail_for_all_review_and_basis_states(self):
+        import contextlib
+        import io
+
+        self.write("ideas", self.example("idea"))
+        self.write("features", self.example("feature"))
+        for op, kind, fields in (
+            ("refine_record", "idea", {"summary": []}),
+            ("refine_record", "idea", {"title": "x"}),
+            ("refine_record", "idea", {"categories": []}),
+            ("refine_record", "idea", {"categories": ["same", "same"]}),
+            ("refine_record", "idea", {"benefits": [1]}),
+            ("refine_record", "feature", {"acceptance_criteria": "not a list"}),
+            ("refine_record", "feature", {"acceptance_criteria": []}),
+            ("create_idea", "idea", {"kind": "invalid"}),
+            ("create_idea", "idea", {"origin": {"created_by": "human"}}),
+            ("create_idea", "idea", {"origin": {"created_by": "unknown", "source": "Synthetic"}}),
+            ("create_idea", "idea", {"related_ideas": ["IDEA-000002"]}),
+            ("create_feature", "feature", {"title": []}),
+            ("create_feature", "feature", {"idea_ids": [1]}),
+        ):
+            for review in ("pending", "reject", "defer", "retain"):
+                for stale in (False, True):
+                    with self.subTest(op=op, kind=kind, fields=fields, review=review, stale=stale):
+                        doc = self.capture_doc()
+                        row = self.capture_row()
+                        row["review_state"] = review
+                        if stale:
+                            doc["basis"]["digest"] = "0" * 64
+                        if op == "refine_record":
+                            target = "IDEA-000001" if kind == "idea" else "FEAT-000001"
+                            row.update(operation=op, target_id=target, match_disposition="refinement",
+                                       candidate_ids=[target], payload={"fields": fields})
+                        else:
+                            record = self.example(kind)
+                            record["id"] = "IDEA-000002" if kind == "idea" else "FEAT-000002"
+                            record.update(fields)
+                            row.update(operation=op, target_id=record["id"], payload={"record": record})
+                        doc["items"] = [row]
+                        output = io.StringIO()
+                        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                            self.capture_bad(json.dumps(doc).encode())
+                        self.assertEqual(output.getvalue(), "")
+
+    def test_capture_proposal_link_limit_is_still_enforced(self):
+        links = [f"IDEA-{i:06d}" for i in range(2, 259)]
+        for op in ("create_idea", "create_feature", "add_relationships"):
+            for count in (256, 257):
+                with self.subTest(op=op, count=count):
+                    row = self.capture_row()
+                    if op == "add_relationships":
+                        row.update(operation=op, match_disposition="refinement",
+                                   candidate_ids=["IDEA-000001"], payload={"idea_ids": links[:count]})
+                    elif op == "create_feature":
+                        record = self.example("feature")
+                        record["idea_ids"] = links[:count]
+                        row.update(operation=op, target_id=record["id"], payload={"record": record})
+                    else:
+                        row["payload"]["record"]["related_ideas"] = links[:count]
+                    if count == 256:
+                        library.capture_validate_items([row], {"S000001"})
+                    else:
+                        with self.assertRaises(ValueError):
+                            library.capture_validate_items([row], {"S000001"})
+
+
 if __name__ == "__main__":
     unittest.main()

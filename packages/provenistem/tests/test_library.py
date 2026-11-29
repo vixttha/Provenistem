@@ -1057,5 +1057,54 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertIn(b"Conversation capture", subprocess.run(args, capture_output=True, check=True).stdout)
 
 
+
+    def test_capture_projected_links_preserve_canonical_capacity(self):
+        # Both canonical kinds already have 256 links. The proposal adds one,
+        # then refines a record that already contains 257 links.
+        links = [f"IDEA-{i:06d}" for i in range(2, 259)]
+        for ident in links:
+            row = example("idea")
+            row["id"] = ident
+            self.write("ideas", row)
+        idea, feature = example("idea"), example("feature")
+        idea["related_ideas"] = links[:256]
+        feature["idea_ids"] = links[:256]
+        for section, row in (("ideas", idea), ("features", feature)):
+            self.write(section, row)
+        self.assertEqual(library.validate(self.root)[0], [])
+        for section, row, key in (("ideas", idea, "related_ideas"),
+                                  ("features", feature, "idea_ids")):
+            with self.subTest(section=section):
+                doc = self.capture_document()
+                common = {"disposition": "refinement", "candidates": [row["id"]],
+                          "classification": "relationship"}
+                doc["items"] = [self.capture_item(1, "add_relationships", row["id"],
+                                {"idea_ids": links[256:]}, **common)]
+                result = self.capture_result(doc)
+                self.assertEqual(result["diagnostics"], [])
+                self.assertEqual(result["items"][0]["proposed_change"]["after"][key], links)
+                row[key] = links[:]
+                self.write(section, row)
+                doc = self.capture_document()
+                doc["items"] = [self.capture_item(1, "refine_record", row["id"],
+                                {"fields": {"summary": "A valid descriptive refinement."}}, **common)]
+                self.assertEqual(self.capture_result(doc)["diagnostics"], [])
+                self.assertEqual(library.validate(self.root)[0], [])
+
+    def test_capture_nonretained_contextual_findings_remain_advisory(self):
+        doc = self.capture_document()
+        item = self.capture_item(1, "refine_record", "IDEA-000001",
+                                 {"fields": {"summary": "A valid descriptive refinement."}},
+                                 disposition="refinement", candidates=["IDEA-000001"],
+                                 review="pending", classification="idea_refinement")
+        doc["items"] = [item]
+        for review in ("pending", "reject", "defer", "retain"):
+            item["review_state"] = review
+            report = self.capture_result(doc, expected=int(review == "retain"))
+            self.assertEqual(report["freshness"], "current")
+            self.assertEqual(len(report["diagnostics"]), 1)
+            self.assertEqual(report["diagnostics"][0]["blocking"], review == "retain")
+
+
 if __name__ == "__main__":
     unittest.main()

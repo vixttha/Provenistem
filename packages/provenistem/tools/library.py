@@ -1370,6 +1370,50 @@ def capture_section(ident):
     return "ideas" if ident.startswith("IDEA-") else "features"
 
 
+def capture_intrinsic_fields(fields, section):
+    """Check fixed v1 descriptive payload shape before contextual selection.
+
+    Host schema extensions are checked against the projected record later.
+    The portable v1 payload contract does not change with catalog freshness.
+    """
+    for key, value in fields.items():
+        if key in {"title", "summary"}:
+            capture_text(value)
+            if len(value) < (3 if key == "title" else 10):
+                raise ValueError("capture descriptive text too short: " + key)
+        elif key in {"categories", "benefits", "risks", "acceptance_criteria"}:
+            if not isinstance(value, list):
+                raise ValueError("expected capture descriptive list: " + key)
+            if key in {"categories", "acceptance_criteria"} and not value:
+                raise ValueError("empty capture descriptive list: " + key)
+            for entry in value:
+                capture_text(entry)
+            if key == "categories" and len(set(value)) != len(value):
+                raise ValueError("duplicate capture category")
+        else:
+            raise ValueError("unsupported capture descriptive field: " + key)
+
+
+def capture_intrinsic_creation(record, section):
+    capture_intrinsic_fields({k: record[k] for k in CAPTURE_DESCRIPTIVE[section]}, section)
+    if section == "ideas":
+        capture_enum(record["kind"], {"feature", "research", "architecture", "process", "product", "other"})
+        origin = record["origin"]
+        capture_object(origin, {"created_by", "source"})
+        capture_enum(origin["created_by"], {"human", "assistant", "joint", "imported"})
+        capture_text(origin["source"])
+    else:
+        capture_enum(record["kind"], {"capability", "integration", "workflow", "other"})
+    # Creation links are part of the proposal itself and retain its limit.
+    links = record["related_ideas" if section == "ideas" else "idea_ids"]
+    capture_list(links, r"IDEA-[0-9]{6}")
+    if record["id"] in links:
+        raise ValueError("capture self relationship")
+    raw = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if len(raw) > MAX_RECORD_BYTES:
+        raise ValueError("oversized proposed capture record")
+
+
 def capture_validate_items(items, sources):
     if not isinstance(items, list) or len(items) > CAPTURE_MAX_ITEMS:
         raise ValueError("invalid capture item count")
@@ -1444,12 +1488,14 @@ def capture_validate_items(items, sources):
                     raise ValueError("nonconservative capture ratings")
             elif record["release_membership"] != "NOT_ASSERTED":
                 raise ValueError("capture release assertion forbidden")
+            capture_intrinsic_creation(record, section)
         elif op == "refine_record":
             capture_object(payload, {"fields"})
             fields = payload["fields"]
             if not isinstance(fields, dict) or not fields or not set(fields) <= CAPTURE_DESCRIPTIVE[section]:
                 raise ValueError("protected or empty capture refinement")
             capture_payload_text(fields)
+            capture_intrinsic_fields(fields, section)
         elif op == "add_relationships":
             capture_object(payload, {"idea_ids"})
             capture_list(payload["idea_ids"], r"IDEA-[0-9]{6}", nonempty=True)
@@ -1494,7 +1540,14 @@ def capture_record_check(record, schema, section):
     if len(raw) > MAX_RECORD_BYTES:
         raise ValueError("oversized projected capture record")
     links = record["related_ideas" if section == "ideas" else "idea_ids"]
-    capture_list(links, r"IDEA-[0-9]{6}")
+    # Canonical projections are constrained by their schema and byte limit,
+    # not by the per-proposal list cap. Existing links are not new inputs.
+    if not isinstance(links, list):
+        raise ValueError("invalid projected capture relationships")
+    for link in links:
+        capture_id(link, r"IDEA-[0-9]{6}")
+    if len(set(links)) != len(links):
+        raise ValueError("duplicate projected capture relationship")
     if record["id"] in links:
         raise ValueError("capture self relationship")
     return links
