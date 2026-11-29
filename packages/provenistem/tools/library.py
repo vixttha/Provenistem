@@ -939,7 +939,7 @@ def priority_strings(value, unique=False):
 def priority_load(root, ideas, refs, current_basis):
     path = root / "prioritization/assessments.json"
     if not priority_path(root, path, optional=True):
-        return {}, dict(PRIORITY_WEIGHTS), "absent"
+        return {}, dict(PRIORITY_WEIGHTS), "absent", None
     data = parse_json(priority_bytes(root, path, PRIORITY_MAX_BYTES).decode("utf-8"))
     if not within_depth(data) or not valid_unicode(data):
         raise ValueError("invalid priority JSON depth or Unicode")
@@ -1009,7 +1009,7 @@ def priority_load(root, ideas, refs, current_basis):
         elif "review" in row:
             raise ValueError("draft assessment contains review metadata")
         out[ident] = row
-    return out, {k: weights[k] for k in PRIORITY_WEIGHTS}, freshness
+    return out, {k: weights[k] for k in PRIORITY_WEIGHTS}, freshness, basis
 
 
 def priority_score(row, weights):
@@ -1032,16 +1032,20 @@ def priority_fulfillment(ident, row, idea, features):
     sources = set(row["source_references"])
     if idea["implementation_status"] == "implemented" and idea["evidence"]:
         return True
-    return any(ident in feature["idea_ids"] and
-               f"features/records/{fid}.json" in sources and
-               feature["lifecycle_status"] == "verified" and
-               feature["implementation_status"] == "implemented" and
-               feature["testing"]["status"] == "tested" and
-               feature["testing"].get("outcome") == "pass" and feature["evidence"]
-               for fid, feature in features.items())
+    for ref in sorted(sources):
+        if not ref.startswith("features/records/") or not ref.endswith(".json"):
+            continue
+        feature = features.get(ref[len("features/records/"):-len(".json")])
+        if (feature and ident in feature["idea_ids"] and
+                feature["lifecycle_status"] == "verified" and
+                feature["implementation_status"] == "implemented" and
+                feature["testing"]["status"] == "tested" and
+                feature["testing"].get("outcome") == "pass" and feature["evidence"]):
+            return True
+    return False
 
 
-def priority_report(basis, ideas, features, assessments, weights, freshness):
+def priority_report(basis, ideas, features, assessments, weights, freshness, assessment_basis=None):
     """One result for both renderers. Kahn processing blocks cyclic residuals."""
     ids = sorted(ideas)
     # Stale dependencies may refer to removed ideas; do not count them as edges.
@@ -1105,12 +1109,15 @@ def priority_report(basis, ideas, features, assessments, weights, freshness):
                 reasons.append("unfulfilled prerequisite: " + target)
             if ident in residual:
                 reasons.append("dependency cycle or dependent on cycle")
+        differences = {k: {"canonical": idea[k], "assessed": row[k]}
+                       for k in ("importance", "complexity") if row and idea[k] != row[k]}
         records.append({"idea_id": ident, "title": idea["title"],
                         "canonical_importance": idea["importance"],
                         "canonical_complexity": idea["complexity"],
                         "canonical_lifecycle": idea["lifecycle_status"],
                         "canonical_implementation": idea["implementation_status"],
                         "assessment": row, "freshness": freshness if row else "absent",
+                        "rating_differences": differences,
                         "score_numerator": score, "score": priority_score_text(score),
                         "fulfilled": ident in fulfilled, "eligible": not reasons,
                         "reasons": reasons})
@@ -1123,7 +1130,8 @@ def priority_report(basis, ideas, features, assessments, weights, freshness):
     scored = sorted((r for r in current if r["score_numerator"] is not None), key=key)
     important = sorted((r for r in current if r["assessment"]["importance"] != "unknown"),
                        key=lambda r: (-PRIORITY_SCALES["importance"][r["assessment"]["importance"]], r["idea_id"]))
-    return {"schema_version": 1, "basis": basis, "freshness": freshness, "weights": weights,
+    return {"schema_version": 1, "basis": basis, "assessment_basis": assessment_basis,
+            "freshness": freshness, "weights": weights,
             "idea_count": len(ids), "records": records,
             "importance_ranking": [r["idea_id"] for r in important],
             "implementation_priority": [r["idea_id"] for r in scored],
@@ -1138,7 +1146,10 @@ def priority_markdown(report):
                             f"\\x{ord(ch):02x}" for ch in str(value)))
     out = ["# Idea prioritization (derived)", "",
            "> Decision support only; review and evidence claims are not authenticated.",
-           "", "Basis: " + report["basis"]["digest"],
+           "", "Current basis: " + report["basis"]["digest"],
+           "Assessment basis: " + (report["assessment_basis"]["digest"]
+                                   if report["assessment_basis"] else "absent"),
+           "Assessment source SHA (claimed): " + ((report["assessment_basis"] or {}).get("source_sha", "not supplied")),
            "Freshness: " + report["freshness"],
            "Weights: " + ", ".join(f"{k}={v}" for k, v in report["weights"].items()),
            f"Canonical ideas: {report['idea_count']}", ""]
@@ -1168,6 +1179,7 @@ def priority_markdown(report):
             out.append("| " + " | ".join(plain(x) for x in (k, value, a["reasoning"][k])) + " |")
         out.extend(["", "Canonical importance / complexity: " +
                     plain(r["canonical_importance"]) + " / " + plain(r["canonical_complexity"]),
+                    "Rating differences: " + plain(", ".join(sorted(r["rating_differences"])) or "none"),
                     "Source references: " + plain(", ".join(a["source_references"])),
                     "External blockers: " + plain(", ".join(a["external_blockers"]) or "none"),
                     "Material risk unresolved: " + str(a["unresolved_material_risk"]),
@@ -1183,8 +1195,8 @@ def prioritize(root, basis_only=False, output_format="markdown"):
         if basis_only:
             result = json.dumps(basis, ensure_ascii=True, indent=2) + "\n"
         else:
-            rows, weights, freshness = priority_load(root, ideas, refs, basis)
-            report = priority_report(basis, ideas, features, rows, weights, freshness)
+            rows, weights, freshness, assessment_basis = priority_load(root, ideas, refs, basis)
+            report = priority_report(basis, ideas, features, rows, weights, freshness, assessment_basis)
             if output_format == "json":
                 result = json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
             elif output_format == "markdown":

@@ -841,6 +841,29 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertIn("conflicting active disposition", result["records"][0]["reasons"])
         self.assertEqual(result["ready_recommendations"], [c["idea_id"]])
 
+    def test_priority_original_basis_and_rating_differences(self):
+        doc = self.priority_fixture(1)
+        doc["basis"]["source_sha"] = "a" * 40
+        result = self.priority_result(doc)
+        self.assertEqual(result["assessment_basis"], doc["basis"])
+        row = result["records"][0]
+        self.assertEqual(row["rating_differences"], {
+            k: {"canonical": row["canonical_" + k], "assessed": row["assessment"][k]}
+            for k in ("importance", "complexity")
+            if row["canonical_" + k] != row["assessment"][k]})
+        p = self.root / "ideas/records/IDEA-000001.json"
+        idea = json.loads(p.read_text(encoding="utf-8"))
+        idea["summary"] += " Changed."
+        self.write("ideas", idea)
+        stale = self.priority_result()
+        self.assertEqual(stale["assessment_basis"], doc["basis"])
+        self.assertNotEqual(stale["basis"]["digest"], doc["basis"]["digest"])
+        self.assertEqual(stale["ready_recommendations"], [])
+        markdown = self.priority_result(fmt="markdown")
+        self.assertIn(doc["basis"]["digest"], markdown)
+        self.assertIn("a" * 40, markdown)
+        self.assertIn("Rating differences:", markdown)
+
     def test_priority_cli_basis_and_option_boundaries(self):
         self.priority_fixture()
         args = [sys.executable, "-B", str(ROOT / "tools/library.py"), "prioritize",
