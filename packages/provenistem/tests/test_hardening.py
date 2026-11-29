@@ -558,5 +558,19 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(library.search_report(self.root, basis, ideas, features, refs, query, 0)["results"], [])
 
 
+
+    def test_search_incompatible_custom_schema_reports_clean_diagnostic(self):
+        path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        schema["properties"]["testing"] = {"type": "string"}
+        path.write_text(json.dumps(schema), encoding="utf-8")
+        row = self.example("idea")
+        row["testing"] = "incompatible host extension"
+        self.write("ideas", row)
+        diagnostic = self.search_negative_cli("--id", row["id"])
+        self.assertIn("unsupported custom catalog structure", diagnostic)
+        self.assertNotIn("Traceback", diagnostic)
+
+
 if __name__ == "__main__":
     unittest.main()

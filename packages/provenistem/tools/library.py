@@ -2074,7 +2074,7 @@ def search_distributions(ids, features):
     return result
 
 
-def search_record(row, kind, values, groups, context_path, found, matched, excerpt, features):
+def search_record(row, kind, values, groups, context_path, found, matched, excerpt, features, exact_id_match):
     title, title_cut = search_preview(row["title"], 200)
     summary, summary_cut = search_preview(row["summary"], 240)
     idea = kind == "idea"
@@ -2091,7 +2091,8 @@ def search_record(row, kind, values, groups, context_path, found, matched, excer
             "origin_created_by": search_state(row["origin"]["created_by"] if idea else None, idea),
             **{k: values[k] for k in ("category_presence", "decision_presence", "evidence_presence",
                                       "context_presence", "associated_feature_presence")},
-            "context_path": context_path, "text_matches": found, "filter_matches": matched,
+            "context_path": context_path, "exact_id_match": exact_id_match,
+            "text_matches": found, "filter_matches": matched,
             "relationship_counts": {k: len(v) for k, v in groups.items()},
             "associated_feature_facts": search_distributions(groups["associated_features"], features) if idea else None,
             "excerpt": excerpt}
@@ -2170,7 +2171,7 @@ def search_report(root, basis, ideas, features, refs, query, offset):
             if not passed or matched is None:
                 raise ValueError("catalog changed during search; retry on stable snapshot")
             results.append(search_record(row, kind, values, groups[ident], context_path,
-                                         found, matched, excerpt, features))
+                                         found, matched, excerpt, features, query["id"] is not None))
     more = offset + len(results) < count
     return {"schema_version": 1, "basis": basis, "query": query,
             "query_digest": {"algorithm": SEARCH_QUERY_ALGORITHM, "digest": search_digest(query)},
@@ -2215,6 +2216,8 @@ def search_markdown(report):
             out += ["", "### " + row["id"], "", "Summary: " + search_plain(row["summary"])]
             if row["context_path"]:
                 out.append(f" [Context dossier]({row['context_path']})")
+            if row["exact_id_match"]:
+                out.append("- Exact canonical ID matched.")
             for match in row["text_matches"]:
                 out.append(f"- {search_plain(match['expression'])}: {search_plain(', '.join(match['fields']))}; tier {match['tier']}")
             for field, values in row["filter_matches"].items():
@@ -2230,7 +2233,12 @@ def search(root, args, parser):
     except (ValueError, UnicodeError) as exc:
         parser.error(ascii(str(exc)))
     try:
-        basis, ideas, features, refs = priority_catalog(root)
+        try:
+            basis, ideas, features, refs = priority_catalog(root)
+        except AttributeError as exc:
+            # Host-customized schemas may permit incompatible types before
+            # the legacy semantic validator reaches our standard-field checks.
+            raise ValueError("unsupported custom catalog structure; search requires standard v1 field semantics") from exc
         if args.expect_basis is not None and args.expect_basis != basis["digest"]:
             raise ValueError("catalog basis changed; restart search")
         if args.expect_query is not None and args.expect_query != search_digest(query):
@@ -2259,9 +2267,9 @@ if __name__ == "__main__":
     parser.add_argument("--expect-empty", action="store_true",
                         help="Check that a starter has zero canonical records")
     parser.add_argument("--title", help="Literal candidate query for reconcile only")
-    parser.add_argument("--id", help="Exact record ID for relationships only")
+    parser.add_argument("--id", help="Exact record ID for relationships or search")
     parser.add_argument("--format", choices=["markdown", "json"],
-                        help="Relationship or prioritization output format (default: markdown)")
+                        help="Relationship, prioritization, capture or search format (default: markdown)")
     parser.add_argument("--context", action="store_true",
                         help="Opt in to read-only dossier validation with check")
     parser.add_argument("--basis", action="store_true", help="Current prioritization catalog fingerprint")
