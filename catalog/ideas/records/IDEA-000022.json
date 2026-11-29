@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000022",
+  "title": "Intelligent idea prioritization",
+  "summary": "Recommend which project ideas matter most and in which order they should be implemented. Owner selects hybrid evaluation: combine LLM contextual understanding, human review and deterministic mechanical scoring; distinguish importance from readiness and implementation order, respect explicit prerequisites, and explain uncertainty.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "human",
+    "source": "Owner request during v0.0.2.11 planning, 2026-11-28: rank ideas by importance and recommended implementation order; hybrid approach selected. No implementation authorization."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "prioritization",
+    "planning",
+    "context"
+  ],
+  "benefits": [
+    "Help humans and LLMs decide what to build next using explainable, context-aware assessments rather than titles alone.",
+    "Use deterministic ranking for the same reviewed inputs and make owner overrides and missing information visible."
+  ],
+  "risks": [
+    "Do not equate a related-idea link with a dependency, missing input with zero, importance with readiness, or a score with implementation authority.",
+    "Avoid opaque scoring, fabricated evidence, autonomous scheduling, changes to canonical status without authorization, model/provider dependency, and duplication of VIB governance.",
+    "Scoring dimensions, weights, dependency representation, confidence and ranking output require a separate design approval; no future version assigned."
+  ],
+  "related_ideas": [
+    "IDEA-000021",
+    "IDEA-000017",
+    "IDEA-000018",
+    "IDEA-000013",
+    "IDEA-000012"
+  ],
+  "evidence": []
+}

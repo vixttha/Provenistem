@@ -30,6 +30,7 @@ This branch uses the Provenistem v0.0.2 starter to track the Provenistem project
 | [IDEA-000019](ideas/records/IDEA-000019.json) | Feature traceability matrix |
 | [IDEA-000020](ideas/records/IDEA-000020.json) | Portable catalog export |
 | [IDEA-000021](ideas/records/IDEA-000021.json) | Dedicated contextual dossiers for ideas and features |
+| [IDEA-000022](ideas/records/IDEA-000022.json) | Intelligent idea prioritization |
 
 ## Features
 

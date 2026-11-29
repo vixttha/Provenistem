@@ -25,3 +25,4 @@
 | IDEA-000019 | Feature traceability matrix | captured | not\_planned |
 | IDEA-000020 | Portable catalog export | captured | not\_planned |
 | IDEA-000021 | Dedicated contextual dossiers for ideas and features | captured | not\_planned |
+| IDEA-000022 | Intelligent idea prioritization | captured | not\_planned |
