@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import stat
+import sys
 import tempfile
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -572,15 +573,127 @@ def reconcile(root, title):
     return 0
 
 
+def relationship_report(ideas, features, ident=None):
+    """Derive direct relationships once from validated canonical records."""
+    if ideas.keys() & features.keys():
+        raise ValueError("ambiguous record ID across Ideas and Features")
+    records = {}
+    for section, rows in (("ideas", ideas), ("features", features)):
+        for key, row in sorted(rows.items()):
+            # Reuse the existing portable filename policy for both representations.
+            record_link(key)
+            records[key] = {
+                "id": key, "kind": "idea" if section == "ideas" else "feature",
+                "title": row["title"], "path": f"{section}/records/{key}.json",
+                "lifecycle_status": row["lifecycle_status"],
+                "implementation_status": row["implementation_status"],
+                "testing_status": row["testing"]["status"],
+            }
+    if ident is not None and ident not in records:
+        raise ValueError(f"unknown record ID: {ident!r}")
+    groups = {key: {"originating_ideas": [], "associated_features": [],
+                    "referenced_ideas": [], "referencing_ideas": []}
+              for key in records}
+    for key, row in sorted(ideas.items()):
+        for target in sorted(row.get("related_ideas", [])):
+            groups[key]["referenced_ideas"].append(records[target])
+            groups[target]["referencing_ideas"].append(records[key])
+    for key, row in sorted(features.items()):
+        for target in sorted(row.get("idea_ids", [])):
+            groups[key]["originating_ideas"].append(records[target])
+            groups[target]["associated_features"].append(records[key])
+    keys = sorted(records) if ident is None else [ident]
+    return {
+        "schema_version": 1,
+        "scope": "direct declared relationships only; recorded status, not verified authority",
+        "record_id": ident,
+        "records": [
+            {**records[key], **groups[key]} for key in keys
+        ],
+    }
+
+
+def relationship_markdown(report):
+    """Render catalog-root-relative links from the same structured result."""
+    labels = (("originating_ideas", "Originating ideas (feature idea_ids)"),
+              ("associated_features", "Associated features (reverse idea_ids)"),
+              ("referenced_ideas", "Referenced ideas (related_ideas)"),
+              ("referencing_ideas", "Referencing ideas (reverse related_ideas)"))
+
+    def plain(value):
+        # Keep control characters visible as data, never Markdown syntax.
+        return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127
+                            else f"\\x{ord(ch):02x}" for ch in value))
+
+    def line(row):
+        link = f"[{plain(row['id'])}]({row['path']})"
+        return ("| " + " | ".join([link, plain(row["title"]), plain(row["kind"]),
+                plain(row["lifecycle_status"]), plain(row["implementation_status"]),
+                plain(row["testing_status"])]) + " |")
+
+    header = ["| ID | Title | Kind | Lifecycle | Implementation | Testing |",
+              "| --- | --- | --- | --- | --- | --- |"]
+    out = ["# Relationships (derived)", "",
+           "> Direct declared relationships only; recorded status, not verified authority.",
+           "> Links resolve from the catalog root. Regenerate after record changes.", ""]
+    if not report["records"]:
+        out.extend(["No canonical records.", ""])
+    for row in report["records"]:
+        out.extend(["## " + plain(row["id"]), "", *header, line(row), ""])
+        for field, label in labels:
+            out.extend(["### " + label, ""])
+            if row[field]:
+                out.extend([*header, *(line(item) for item in row[field]), ""])
+            else:
+                out.extend(["None.", ""])
+    return "\n".join(out)
+
+
+def relationships(root, ident=None, output_format="markdown"):
+    """Optional read-only renderer; stdout only, never mutates a catalog."""
+    problems, ideas, features = validate(root)
+    if problems:
+        for problem in problems:
+            print("FAIL:", ascii(problem), file=sys.stderr)
+        return 1
+    try:
+        report = relationship_report(ideas, features, ident)
+        if output_format == "json":
+            result = json.dumps(report, ensure_ascii=True, indent=2) + "\n"
+        elif output_format == "markdown":
+            result = relationship_markdown(report)
+        else:
+            raise ValueError("unknown relationship output format")
+        encoded = result.encode("utf-8", errors="strict")
+    except (ValueError, UnicodeError) as exc:
+        print("FAIL:", ascii(str(exc)), file=sys.stderr)
+        return 1
+    # Explicit UTF-8 LF bytes on both public runner platforms; StringIO for callers.
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "build", "reconcile"])
+    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships"])
     parser.add_argument("--root", type=Path, default=ROOT,
                         help="Existing host-local library root (no writes for check)")
     parser.add_argument("--expect-empty", action="store_true",
                         help="Check that a starter has zero canonical records")
     parser.add_argument("--title", help="Literal candidate query for reconcile only")
+    parser.add_argument("--id", help="Exact record ID for relationships only")
+    parser.add_argument("--format", choices=["markdown", "json"],
+                        help="Relationships output format (default: markdown)")
     args = parser.parse_args()
+    if args.action == "relationships":
+        if args.title is not None or args.expect_empty:
+            parser.error("relationships does not accept --title or --expect-empty")
+        raise SystemExit(relationships(args.root.absolute(), args.id, args.format or "markdown"))
+    if args.id is not None or args.format is not None:
+        parser.error("--id and --format require relationships")
     if args.action == "reconcile":
         if args.title is None or args.expect_empty:
             parser.error("reconcile requires --title and does not accept --expect-empty")

@@ -202,6 +202,152 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(library.run(self.root, "build"), 0)
         self.assertEqual(self.navigation_snapshot(), before)
 
+    def relationship_fixture(self):
+        first = example("idea")
+        second = {**example("idea"), "id": "IDEA-000002", "related_ideas": [first["id"]]}
+        first["related_ideas"] = [second["id"]]
+        isolated = {**example("idea"), "id": "IDEA-000003", "related_ideas": []}
+        for row in (first, second, isolated):
+            self.write("ideas", row)
+        for number, ids in ((1, [second["id"], first["id"]]), (2, [first["id"]]), (3, [])):
+            self.write("features", {**example("feature"),
+                       "id": f"FEAT-{number:06d}", "idea_ids": ids})
+
+    def relationship_query(self, *args):
+        return subprocess.run([sys.executable, str(ROOT / "tools/library.py"),
+                               "relationships", "--root", str(self.root), *args],
+                              capture_output=True)
+
+    def test_relationship_direct_reverse_and_cycle(self):
+        self.relationship_fixture()
+        before = self.navigation_snapshot()
+        result = self.relationship_query("--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = {r["id"]: r for r in json.loads(result.stdout)["records"]}
+        def ids(key, field):
+            return [r["id"] for r in rows[key][field]]
+        self.assertEqual(list(rows), ["FEAT-000001", "FEAT-000002", "FEAT-000003",
+                                     "IDEA-000001", "IDEA-000002", "IDEA-000003"])
+        self.assertEqual(ids("IDEA-000001", "associated_features"), ["FEAT-000001", "FEAT-000002"])
+        self.assertEqual(ids("IDEA-000002", "associated_features"), ["FEAT-000001"])
+        self.assertEqual(ids("FEAT-000001", "originating_ideas"), ["IDEA-000001", "IDEA-000002"])
+        self.assertEqual(ids("IDEA-000001", "referenced_ideas"), ["IDEA-000002"])
+        self.assertEqual(ids("IDEA-000001", "referencing_ideas"), ["IDEA-000002"])
+        for key in ("IDEA-000003", "FEAT-000003"):
+            for field in ("originating_ideas", "associated_features", "referenced_ideas", "referencing_ideas"):
+                self.assertEqual(ids(key, field), [])
+        self.assertEqual(self.navigation_snapshot(), before)
+
+    def test_relationship_exact_selection_and_direction(self):
+        self.relationship_fixture()
+        row = example("idea")
+        row["related_ideas"] = []
+        self.write("ideas", row)
+        result = self.relationship_query("--id", row["id"], "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["record_id"], row["id"])
+        self.assertEqual(len(report["records"]), 1)
+        selected = report["records"][0]
+        self.assertEqual(selected["referenced_ideas"], [])
+        self.assertEqual([r["id"] for r in selected["referencing_ideas"]], ["IDEA-000002"])
+        self.assertEqual(selected["associated_features"][0]["testing_status"], "untested")
+        self.assertEqual(selected["associated_features"][0]["kind"], "feature")
+
+    def test_relationship_markdown_and_json_parity(self):
+        self.relationship_fixture()
+        before = self.navigation_snapshot()
+        query = ["--id", "IDEA-000001"]
+        result = self.relationship_query(*query, "--format", "json")
+        md = self.relationship_query(*query, "--format", "markdown")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(md.returncode, 0, md.stderr)
+        row = json.loads(result.stdout)["records"][0]
+        data = [row] + [item for key in ("originating_ideas", "associated_features",
+                "referenced_ideas", "referencing_ideas") for item in row[key]]
+        for item in data:
+            self.assertTrue((self.root / item["path"]).is_file())
+            self.assertIn(f"[{item['id']}]({item['path']})".encode(), md.stdout)
+        self.assertNotIn(b"FEAT-000003", md.stdout)
+        self.assertNotIn(b"\r", md.stdout)
+        self.assertNotIn(b"\r", result.stdout)
+        self.assertEqual(md.stdout, self.relationship_query(*query).stdout)
+        self.assertEqual(result.stdout, self.relationship_query(*query, "--format", "json").stdout)
+        self.assertEqual(self.navigation_snapshot(), before)
+
+    def test_relationship_empty_and_unknown_id(self):
+        before = self.navigation_snapshot()
+        empty = self.relationship_query("--format", "json")
+        self.assertEqual(empty.returncode, 0, empty.stderr)
+        self.assertEqual(json.loads(empty.stdout)["records"], [])
+        self.assertIn(b"No canonical records", self.relationship_query().stdout)
+        unknown = self.relationship_query("--id", "IDEA-999999", "--format", "json")
+        self.assertNotEqual(unknown.returncode, 0)
+        self.assertEqual(unknown.stdout, b"")
+        self.assertIn(b"unknown record ID", unknown.stderr)
+        self.assertEqual(self.navigation_snapshot(), before)
+
+    def test_relationship_invalid_reference_and_legacy_unsafe_id(self):
+        self.write("features", {**example("feature"), "idea_ids": ["IDEA-999999"]})
+        result = self.relationship_query("--format", "json")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"unresolved idea", result.stderr)
+        (self.root / "features/records/FEAT-000001.json").unlink()
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schema["properties"]["id"]["pattern"] = "^CUSTOM-.+$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = {**example("idea"), "id": "CUSTOM-a#b"}
+        self.write("ideas", row)
+        (self.root / "ideas/INDEX.md").write_bytes(
+            library.index("ideas", {row["id"]: row}, linked=False).encode("utf-8"))
+        before = self.navigation_snapshot()
+        self.assertEqual(library.run(self.root, "check"), 0)
+        for fmt in ("json", "markdown"):
+            result = self.relationship_query("--format", fmt)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, b"")
+            self.assertIn(b"unsafe record ID", result.stderr)
+        self.assertEqual(self.navigation_snapshot(), before)
+
+    def test_relationship_markdown_escapes_record_text(self):
+        row = {**example("idea"), "title": "Text | [evil](https://invalid.example) <script> café"}
+        self.write("ideas", row)
+        result = self.relationship_query()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        md = result.stdout.decode("utf-8")
+        self.assertIn("&#124;", md)
+        self.assertIn("&lt;script&gt;", md)
+        self.assertNotIn("[evil](https://invalid.example)", md)
+        self.assertIn("café", md)
+        raw = self.relationship_query("--format", "json")
+        self.assertEqual(json.loads(raw.stdout)["records"][0]["title"], row["title"])
+
+    def test_relationship_custom_id_collision_is_not_silently_combined(self):
+        schema_path = self.root / "features/schema/v1/feature.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schema["properties"]["id"]["pattern"] = "^IDEA-[0-9]{6}$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        idea = example("idea")
+        self.write("ideas", idea)
+        self.write("features", {**example("feature"), "id": idea["id"], "idea_ids": [idea["id"]]})
+        before = self.navigation_snapshot()
+        result = self.relationship_query("--format", "json")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"ambiguous record ID", result.stderr)
+        self.assertEqual(result.stdout, b"")
+        self.assertEqual(self.navigation_snapshot(), before)
+
+    def test_relationship_cli_options_do_not_change_existing_commands(self):
+        for action in ("check", "build", "reconcile"):
+            for extra in (["--id", "IDEA-000001"], ["--format", "json"]):
+                cmd = [sys.executable, str(ROOT / "tools/library.py"), action,
+                       "--root", str(self.root), *extra]
+                self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+        for extra in (["--title", "x"], ["--expect-empty"]):
+            self.assertNotEqual(self.relationship_query(*extra).returncode, 0)
+
     def test_current_library_is_valid_even_when_populated(self):
         self.assertEqual(library.run(ROOT, "check"), 0)
 
