@@ -2,11 +2,11 @@
   "schema_version": 1,
   "id": "IDEA-000022",
   "title": "Intelligent idea prioritization",
-  "summary": "Recommend which project ideas matter most and in which order they should be implemented. Explore a recommended hybrid evaluation: combine LLM contextual understanding, human review and deterministic mechanical scoring; distinguish importance from readiness and implementation order, respect explicit prerequisites, and explain uncertainty.",
+  "summary": "Recommend which project ideas matter most and in which order they should be implemented. Owner selects hybrid evaluation: combine LLM contextual understanding, human review and deterministic mechanical scoring; distinguish importance from readiness and implementation order, respect explicit prerequisites, and explain uncertainty.",
   "kind": "feature",
   "origin": {
     "created_by": "human",
-    "source": "Owner request during v0.0.2.11 planning, 2026-11-28: rank ideas by importance and recommended implementation order; hybrid approach recommended for later design, not selected by the owner. No implementation authorization."
+    "source": "Owner request during v0.0.2.11 planning, 2026-11-28: rank ideas by importance and recommended implementation order; hybrid approach selected by the owner. Decision restored on 2026-11-29 at owner request; original record 32de3e356214c48b942aec1518e35a9440c1c09c, conflicting revision 01e752970d79e27fda66323dfe48fb5de42c6f4c; see issue #38 final acceptance receipt. No implementation authorization."
   },
   "lifecycle_status": "captured",
   "implementation_status": "not_planned",
