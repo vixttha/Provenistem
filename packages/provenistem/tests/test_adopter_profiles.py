@@ -527,5 +527,23 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(adopter.plan(ROOT, self.host), before)
         self.assertEqual(path.read_bytes(), b"SYNTHETIC UNRELATED HOST FILE")
 
+
+    def test_priority_host_input_isolation_all_profiles(self):
+        source = self.root / "source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
+        for base in (source, self.host):
+            folder = base / "prioritization"
+            folder.mkdir()
+            (folder / "assessments.json").write_bytes(b"SYNTHETIC HOST-OWNED DATA")
+        for profile in adopter.PROFILES:
+            result = adopter.plan(source, self.host, profile)
+            self.assertFalse(result["writes"])
+            self.assertFalse(any(e["path"].startswith("prioritization")
+                                 for e in result["entries"]))
+        for base in (source, self.host):
+            self.assertEqual((base / "prioritization/assessments.json").read_bytes(),
+                             b"SYNTHETIC HOST-OWNED DATA")
+
+
 if __name__ == "__main__":
     unittest.main()

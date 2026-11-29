@@ -681,5 +681,175 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertNotIn("Governance-Branch", json.dumps(example("idea")))
 
 
+
+    def priority_fixture(self, count=3):
+        for i in range(1, count + 1):
+            row = example("idea")
+            row["id"] = f"IDEA-{i:06d}"
+            row["related_ideas"] = []
+            self.write("ideas", row)
+        basis, ideas, features, refs = library.priority_catalog(self.root)
+        rows = []
+        for ident in sorted(ideas):
+            rows.append({
+                "idea_id": ident, "assessment_status": "reviewed",
+                "disposition": "active", "importance": "high", "urgency": "moderate",
+                "foundational_value": "major", "complexity": "medium", "risk": "low",
+                "readiness": "ready", "confidence": "high", "prerequisites": [],
+                "external_blockers": [], "unresolved_material_risk": False,
+                "reasoning": {k: "Synthetic rationale." for k in library.PRIORITY_REASON_KEYS},
+                "source_references": [f"ideas/records/{ident}.json"],
+                "review": {"reviewed_by": "owner", "reviewed_at": "2026-01-01T00:00:00Z",
+                           "reason": "Synthetic review."},
+            })
+        return {"schema_version": 1, "basis": basis, "weights": dict(library.PRIORITY_WEIGHTS),
+                "assessments": rows}
+
+    def priority_write(self, doc):
+        folder = self.root / "prioritization"
+        folder.mkdir(exist_ok=True)
+        (folder / "assessments.json").write_text(json.dumps(doc), encoding="utf-8")
+
+    def priority_result(self, doc=None, fmt="json"):
+        if doc is not None:
+            self.priority_write(doc)
+        before = self.navigation_snapshot()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.prioritize(self.root, output_format=fmt), 0)
+        self.assertEqual(before, self.navigation_snapshot())
+        return json.loads(output.getvalue()) if fmt == "json" else output.getvalue()
+
+    def test_priority_blank_and_absent(self):
+        self.assertEqual(self.priority_result()["idea_count"], 0)
+        self.priority_fixture()
+        result = self.priority_result()
+        self.assertEqual(result["idea_count"], 3)
+        self.assertEqual(result["freshness"], "absent")
+        self.assertEqual(result["ready_recommendations"], [])
+        self.assertTrue(all(r["reasons"] == ["unassessed"] for r in result["records"]))
+
+    def test_priority_exact_scoring_and_ties(self):
+        doc = self.priority_fixture()
+        a, b, c = doc["assessments"]
+        a.update(importance="critical", urgency="immediate", foundational_value="transformative",
+                 complexity="trivial")
+        c.update(importance="low", urgency="none", foundational_value="none", complexity="very_high")
+        result = self.priority_result(doc)
+        self.assertEqual([r["score"] for r in result["records"]], ["100", "67", "12"])
+        self.assertEqual(result["ready_recommendations"], [a["idea_id"], b["idea_id"], c["idea_id"]])
+        doc["assessments"].reverse()
+        self.assertEqual(result, self.priority_result(doc))
+        b.update(importance="critical", urgency="immediate", foundational_value="transformative",
+                 complexity="trivial")
+        self.assertEqual(self.priority_result(doc)["ready_recommendations"][:2], [a["idea_id"], b["idea_id"]])
+        doc["weights"] = {"importance": 1, "urgency": 0, "foundational_value": 0, "relative_ease": 99}
+        self.assertEqual(self.priority_result(doc)["records"][2]["score"], "0.25")
+        c["urgency"] = "unknown"
+        self.assertIsNone(self.priority_result(doc)["records"][2]["score"])
+
+    def test_priority_readiness_risk_confidence_and_draft(self):
+        doc = self.priority_fixture(5)
+        a, b, c, d, e = doc["assessments"]
+        a["readiness"] = "not_ready"
+        b["risk"] = "unknown"
+        c["confidence"] = "low"
+        d["assessment_status"] = "draft"
+        del d["review"]
+        result = self.priority_result(doc)
+        self.assertEqual(result["ready_recommendations"], [e["idea_id"]])
+        self.assertEqual(len(result["implementation_priority"]), 4)
+        self.assertEqual(len(result["importance_ranking"]), 4)
+        markdown = self.priority_result(fmt="markdown")
+        for ident in [r["idea_id"] for r in result["records"]]:
+            self.assertIn(ident, markdown)
+        self.assertIn("draft assessment", markdown)
+        self.assertIn("unresolved or unknown risk", markdown)
+
+    def test_priority_cycles_and_independent_candidates(self):
+        doc = self.priority_fixture(4)
+        a, b, c, d = doc["assessments"]
+        a["prerequisites"] = [b["idea_id"]]
+        b["prerequisites"] = [a["idea_id"]]
+        c["prerequisites"] = [a["idea_id"]]
+        result = self.priority_result(doc)
+        self.assertEqual(result["ready_recommendations"], [d["idea_id"]])
+        self.assertTrue(all("dependency cycle or dependent on cycle" in r["reasons"]
+                            for r in result["records"][:3]))
+
+    def test_priority_fulfillment_requires_review_and_evidence(self):
+        doc = self.priority_fixture()
+        a, b, c = doc["assessments"]
+        b["prerequisites"] = [a["idea_id"]]
+        c["prerequisites"] = [b["idea_id"]]
+        a["disposition"] = "fulfilled"
+        result = self.priority_result(doc)
+        self.assertEqual(result["ready_recommendations"], [])
+        self.assertIn("fulfillment not established", result["records"][0]["reasons"])
+        feature = example("feature")
+        feature.update(lifecycle_status="verified", implementation_status="implemented",
+                       idea_ids=[a["idea_id"]],
+                       testing={"status": "tested", "outcome": "pass", "refs": ["fixture"]},
+                       evidence=[{"kind": "test", "claim": "Synthetic evidence",
+                                  "source_sha": "a"*40, "source_path": "src/example.py",
+                                  "receipt": "fixture"}])
+        self.write("features", feature)
+        doc["basis"] = library.priority_catalog(self.root)[0]
+        a["source_references"].append(f"features/records/{feature['id']}.json")
+        result = self.priority_result(doc)
+        self.assertTrue(result["records"][0]["fulfilled"])
+        self.assertEqual(result["ready_recommendations"], [b["idea_id"]])
+        self.assertFalse(result["records"][2]["eligible"])
+
+    def test_priority_basis_newline_and_derived_exclusions(self):
+        doc = self.priority_fixture()
+        before = doc["basis"]
+        self.priority_write(doc)
+        index = self.root / "ideas/INDEX.md"
+        index.write_text("derived", encoding="utf-8")
+        self.assertEqual(library.priority_catalog(self.root)[0], before)
+        p = self.root / "ideas/records/IDEA-000001.json"
+        p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.assertEqual(library.priority_catalog(self.root)[0], before)
+        d = self.root / "context/ideas"
+        d.mkdir(parents=True)
+        (d / "IDEA-000001.md").write_text(
+            "# IDEA-000001 — Context\n\n[Canonical record](../../ideas/records/IDEA-000001.json)\n\nSynthetic context.\n",
+            encoding="utf-8")
+        self.assertNotEqual(library.priority_catalog(self.root)[0], before)
+        stale = self.priority_result()
+        self.assertEqual(stale["freshness"], "stale")
+        self.assertEqual(stale["ready_recommendations"], [])
+        self.assertEqual(stale["implementation_priority"], [])
+
+    def test_priority_related_ideas_not_dependencies_and_canonical_exclusion(self):
+        doc = self.priority_fixture()
+        a, b, c = doc["assessments"]
+        p = self.root / "ideas/records/IDEA-000001.json"
+        row = json.loads(p.read_text(encoding="utf-8"))
+        row["related_ideas"] = [b["idea_id"]]
+        self.write("ideas", row)
+        doc["basis"] = library.priority_catalog(self.root)[0]
+        b["external_blockers"] = ["Synthetic external blocker"]
+        result = self.priority_result(doc)
+        self.assertEqual(result["ready_recommendations"], [a["idea_id"], c["idea_id"]])
+        row.update(lifecycle_status="parked", decision={"decided_by": "owner",
+                   "decided_at": "2026-01-01T00:00:00Z", "reason": "Synthetic decision."})
+        self.write("ideas", row)
+        doc["basis"] = library.priority_catalog(self.root)[0]
+        result = self.priority_result(doc)
+        self.assertIn("conflicting active disposition", result["records"][0]["reasons"])
+        self.assertEqual(result["ready_recommendations"], [c["idea_id"]])
+
+    def test_priority_cli_basis_and_option_boundaries(self):
+        self.priority_fixture()
+        args = [sys.executable, "-B", str(ROOT / "tools/library.py"), "prioritize",
+                "--root", str(self.root)]
+        result = subprocess.run(args + ["--basis"], capture_output=True, check=True)
+        self.assertEqual(json.loads(result.stdout), library.priority_catalog(self.root)[0])
+        for flags in (["--basis", "--format", "json"], ["--context"], ["--title", "x"], ["--id", "IDEA-000001"]):
+            self.assertNotEqual(subprocess.run(args + flags, capture_output=True).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
