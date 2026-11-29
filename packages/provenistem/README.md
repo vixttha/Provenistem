@@ -150,3 +150,16 @@ Replace the example placeholder with a single Markdown line: write `[Canonical r
 Optional structural check: `python tools/library.py check --context`. It adds read-only checks to ordinary validation only when requested. The context root and two flat section directories are optional. A present orientation file must be a regular unlinked file; unrelated context-root content is not traversed. Dossiers must be safe portable IDs with exact case, valid UTF-8 without BOM or NUL, LF or CRLF (no bare CR), at most 256 KiB, with at most 10,000 entries per section. Orphan, mismatched, linked (including junctions or hard-linked files), case-colliding or wrong-type entries fail with diagnostics. The fixed backlink is checked structurally; other links are not fetched. No semantic assessment or concurrent filesystem security guarantee. Existing commands and output formats remain unchanged without the explicit flag.
 
 The optional context root is host-owned, not part of the portable source inventory. Do not copy another host's dossiers or blindly copy the entire host tree. Read the [adoption guide](docs/ADOPTION.md) for upgrade boundaries.
+
+
+## Optional intelligent idea prioritization
+
+Propose assessments using the human/LLM procedure in [the reader guide](LIBRARY-AGENT-GUIDE.md), review them explicitly, then optionally run the existing helper from the catalog root:
+
+    python tools/library.py prioritize --basis
+    python tools/library.py prioritize --format markdown
+    python tools/library.py prioritize --format json
+
+The default report is Markdown; basis output is JSON. --root selects an existing catalog; --basis cannot be combined with --format. No files are created. The optional host-owned file is prioritization/assessments.json. A missing file is valid and produces unassessed ideas. Never put actual host assessments in a neutral starter. Python is optional; read and review records manually without it.
+
+The report separates importance from weighted implementation priority and current eligible recommendations. Draft, stale, blocked, excluded and unassessed ideas remain visible. No recommendation authorizes work, scheduling, merging or releases. The evaluator does not contact a model, authenticate reviewers or fetch evidence. It processes declared prerequisites only, not related-idea links.

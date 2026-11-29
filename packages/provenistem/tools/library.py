@@ -4,6 +4,7 @@
 Not a JSON-Schema compliance engine; does not authenticate evidence or approve releases.
 """
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -806,9 +807,439 @@ def relationships(root, ident=None, output_format="markdown"):
     return 0
 
 
+
+# Optional prioritization v1. No catalog writes or external evidence retrieval.
+PRIORITY_ALGORITHM = "provenistem-catalog-sha256-v1"
+PRIORITY_MAX_BYTES = 16 * 1024 * 1024
+PRIORITY_WEIGHTS = {"importance": 48, "urgency": 20, "foundational_value": 20,
+                    "relative_ease": 12}
+PRIORITY_SCALES = {
+    "importance": {"critical": 4, "high": 3, "medium": 2, "low": 1},
+    "urgency": {"immediate": 4, "near-term": 3, "moderate": 2, "low": 1, "none": 0},
+    "foundational_value": {"transformative": 4, "major": 3, "moderate": 2,
+                           "limited": 1, "none": 0},
+    "complexity": {"trivial": 4, "low": 3, "medium": 2, "high": 1, "very_high": 0},
+}
+PRIORITY_ENUMS = {
+    "risk": ("critical", "high", "moderate", "low", "unknown"),
+    "readiness": ("ready", "not_ready", "unknown"),
+    "confidence": ("high", "medium", "low", "unknown"),
+    "disposition": ("active", "fulfilled", "in_progress", "deferred", "unresolved"),
+}
+PRIORITY_EXCLUDED = {"parked", "rejected", "superseded", "duplicate", "retired"}
+PRIORITY_REASON_KEYS = set(PRIORITY_SCALES) | set(PRIORITY_ENUMS) | {"dependencies"}
+
+
+def priority_path(root, path, directory=False, optional=False):
+    """Preflight every component, including Windows reparse points."""
+    parts = [root]
+    for part in path.relative_to(root).parts:
+        parts.append(parts[-1] / part)
+    for i, candidate in enumerate(parts):
+        try:
+            info = candidate.lstat()
+        except FileNotFoundError:
+            if optional:
+                return False
+            raise ValueError(f"missing priority input: {path.relative_to(root)}")
+        want_dir = i < len(parts) - 1 or directory
+        expected = stat.S_ISDIR if want_dir else stat.S_ISREG
+        if (stat.S_ISLNK(info.st_mode) or not expected(info.st_mode) or
+                getattr(info, "st_file_attributes", 0) &
+                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0) or
+                (not want_dir and info.st_nlink > 1)):
+            raise ValueError(f"linked or wrong-type priority input: {candidate.relative_to(root)}")
+    return True
+
+
+def priority_bytes(root, path, limit):
+    priority_path(root, path)
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError(f"oversized priority input: {path.relative_to(root)}")
+    text = raw.decode("utf-8", errors="strict").replace("\r\n", "\n")
+    if text.startswith("\ufeff") or "\x00" in text or "\r" in text:
+        raise ValueError(f"invalid text in priority input: {path.relative_to(root)}")
+    return text.encode("utf-8")
+
+
+def priority_entries(root, folder):
+    priority_path(root, folder, directory=True)
+    entries = []
+    for path in folder.iterdir():
+        if len(entries) >= MAX_RECORD_FILES:
+            raise ValueError(f"too many priority inputs: {folder.relative_to(root)}")
+        entries.append(path)
+    if len({p.name.casefold() for p in entries}) != len(entries):
+        raise ValueError(f"case-colliding priority inputs: {folder.relative_to(root)}")
+    return entries
+
+
+def priority_catalog(root):
+    """Validate and fingerprint a stable host snapshot; not an atomic FS boundary."""
+    # Check lexical ancestors before any catalog read. Do not resolve the
+    # supplied root first: resolution would conceal a pre-existing link.
+    for ancestor in reversed(root.absolute().parents):
+        info = ancestor.lstat()
+        if (not stat.S_ISDIR(info.st_mode) or
+                stat.S_ISLNK(info.st_mode) or
+                getattr(info, "st_file_attributes", 0) &
+                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+            raise ValueError("linked or wrong-type ancestor of priority catalog root")
+    files = {}
+    for section, singular in (("ideas", "idea"), ("features", "feature")):
+        schema = root / section / "schema/v1" / (singular + ".schema.json")
+        files[schema] = MAX_RECORD_BYTES
+        for path in priority_entries(root, root / section / "records"):
+            priority_path(root, path)
+            if path.name != ".gitkeep":
+                if path.suffix != ".json":
+                    raise ValueError("unexpected canonical record entry")
+                files[path] = MAX_RECORD_BYTES
+    context = root / "context"
+    if priority_path(root, context, directory=True, optional=True):
+        priority_path(root, context / "README.md", optional=True)
+        for section in ("ideas", "features"):
+            folder = context / section
+            if priority_path(root, folder, directory=True, optional=True):
+                for path in priority_entries(root, folder):
+                    files[path] = MAX_DOSSIER_BYTES
+    # Check bounded regular inputs before the legacy validator reads them.
+    for path, limit in files.items():
+        priority_bytes(root, path, limit)
+    problems, ideas, features = validate(root)
+    if not problems:
+        problems = validate_context(root, ideas, features)
+    if problems:
+        raise ValueError("; ".join(problems))
+    for ident in list(ideas) + list(features):
+        record_link(ident)
+    digest = hashlib.sha256()
+    digest.update(PRIORITY_ALGORITHM.encode("ascii") + b"\0")
+    refs = set()
+    for path, limit in sorted(files.items(), key=lambda item: item[0].relative_to(root).as_posix()):
+        rel = path.relative_to(root).as_posix()
+        name = rel.encode("utf-8")
+        raw = priority_bytes(root, path, limit)
+        for part in (name, raw):
+            digest.update(len(part).to_bytes(8, "big"))
+            digest.update(part)
+        refs.add(rel)
+    return {"algorithm": PRIORITY_ALGORITHM, "digest": digest.hexdigest()}, ideas, features, refs
+
+
+def priority_object(value, required, optional=()):
+    if (not isinstance(value, dict) or not set(required) <= value.keys() or
+            not value.keys() <= set(required) | set(optional)):
+        raise ValueError("invalid priority object fields")
+
+
+def priority_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def priority_strings(value, unique=False):
+    if (not isinstance(value, list) or not all(priority_text(v) for v in value) or
+            (unique and len(set(value)) != len(value))):
+        raise ValueError("invalid priority string list")
+
+
+def priority_review_timestamp(value):
+    """Validate the exact UTC second format and Gregorian calendar values."""
+    if not isinstance(value, str) or not re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value):
+        return False
+    year, month, day, hour, minute, second = map(int, (
+        value[:4], value[5:7], value[8:10], value[11:13], value[14:16], value[17:19]))
+    if not (1 <= year <= 9999 and 1 <= month <= 12 and
+            0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59):
+        return False
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    return 1 <= day <= days[month - 1]
+
+
+def priority_load(root, ideas, refs, current_basis):
+    path = root / "prioritization/assessments.json"
+    if not priority_path(root, path, optional=True):
+        return {}, dict(PRIORITY_WEIGHTS), "absent", None
+    data = parse_json(priority_bytes(root, path, PRIORITY_MAX_BYTES).decode("utf-8"))
+    if not within_depth(data) or not valid_unicode(data):
+        raise ValueError("invalid priority JSON depth or Unicode")
+    priority_object(data, ("schema_version", "basis", "weights", "assessments"))
+    if type(data["schema_version"]) is not int or data["schema_version"] != 1:
+        raise ValueError("unsupported priority schema version")
+    basis = data["basis"]
+    priority_object(basis, ("algorithm", "digest"), ("source_sha",))
+    if (basis["algorithm"] != PRIORITY_ALGORITHM or
+            not isinstance(basis["digest"], str) or not re.fullmatch(r"[0-9a-f]{64}", basis["digest"]) or
+            ("source_sha" in basis and (not isinstance(basis["source_sha"], str) or
+             not re.fullmatch(r"[0-9a-f]{40}", basis["source_sha"])))):
+        raise ValueError("invalid priority basis")
+    freshness = "current" if basis["digest"] == current_basis["digest"] else "stale"
+    weights = data["weights"]
+    priority_object(weights, PRIORITY_WEIGHTS)
+    if any(type(v) is not int or not 0 <= v <= 100 for v in weights.values()) or sum(weights.values()) != 100:
+        raise ValueError("invalid priority weights")
+    rows = data["assessments"]
+    if not isinstance(rows, list) or len(rows) > MAX_RECORD_FILES:
+        raise ValueError("invalid priority assessment count")
+    out = {}
+    required = (PRIORITY_REASON_KEYS - {"dependencies"}) | {
+        "idea_id", "assessment_status", "prerequisites", "external_blockers",
+        "unresolved_material_risk", "reasoning", "source_references"}
+    for row in rows:
+        priority_object(row, required, ("review",))
+        ident = row["idea_id"]
+        if not isinstance(ident, str) or ident in out:
+            raise ValueError("invalid or duplicate assessment ID")
+        record_link(ident)
+        # A formerly valid assessment can outlive a removed idea. Retain stale
+        # orphan rows as diagnostics; a current orphan is malformed.
+        if ident not in ideas and freshness != "stale":
+            raise ValueError("unknown assessment ID")
+        for field, scale in PRIORITY_SCALES.items():
+            if not isinstance(row[field], str) or row[field] not in set(scale) | {"unknown"}:
+                raise ValueError(f"invalid priority dimension: {field}")
+        for field, values in PRIORITY_ENUMS.items():
+            if row[field] not in values:
+                raise ValueError(f"invalid priority dimension: {field}")
+        if row["assessment_status"] not in ("draft", "reviewed"):
+            raise ValueError("invalid assessment status")
+        if type(row["unresolved_material_risk"]) is not bool:
+            raise ValueError("invalid material risk flag")
+        priority_object(row["reasoning"], PRIORITY_REASON_KEYS)
+        if not all(priority_text(v) for v in row["reasoning"].values()):
+            raise ValueError("missing assessment rationale")
+        for field in ("prerequisites", "external_blockers", "source_references"):
+            priority_strings(row[field], unique=True)
+        for target in row["prerequisites"]:
+            record_link(target)
+            if target == ident or (target not in ideas and freshness != "stale"):
+                raise ValueError("invalid prerequisite ID")
+        for ref in row["source_references"]:
+            if not safe_repo_path(ref) or (ref not in refs and freshness != "stale"):
+                raise ValueError("invalid assessment source reference")
+        if row["assessment_status"] == "reviewed":
+            priority_object(row.get("review"), ("reviewed_by", "reviewed_at", "reason"))
+            review = row["review"]
+            if (review["reviewed_by"] not in ("owner", "maintainer", "authorized_human") or
+                    not priority_review_timestamp(review["reviewed_at"]) or
+                    not priority_text(review["reason"]) or
+                    f"ideas/records/{ident}.json" not in row["source_references"]):
+                raise ValueError("invalid review metadata or missing canonical source")
+        elif "review" in row:
+            raise ValueError("draft assessment contains review metadata")
+        out[ident] = row
+    return out, {k: weights[k] for k in PRIORITY_WEIGHTS}, freshness, basis
+
+
+def priority_score(row, weights):
+    values = [PRIORITY_SCALES[k].get(row[k]) for k in PRIORITY_SCALES]
+    if None in values:
+        return None
+    return sum(v * weights[k] for v, k in zip(values, PRIORITY_WEIGHTS))
+
+
+def priority_score_text(numerator):
+    if numerator is None:
+        return None
+    return str(numerator // 4) + ("", ".25", ".5", ".75")[numerator % 4]
+
+
+def priority_fulfillment(ident, row, idea, features):
+    if (idea["lifecycle_status"] in PRIORITY_EXCLUDED or
+            idea["implementation_status"] in ("in_progress", "removed", "not_applicable")):
+        return False
+    sources = set(row["source_references"])
+    if idea["implementation_status"] == "implemented" and idea["evidence"]:
+        return True
+    for ref in sorted(sources):
+        if not ref.startswith("features/records/") or not ref.endswith(".json"):
+            continue
+        feature = features.get(ref[len("features/records/"):-len(".json")])
+        if (feature and ident in feature["idea_ids"] and
+                feature["lifecycle_status"] == "verified" and
+                feature["implementation_status"] == "implemented" and
+                feature["testing"]["status"] == "tested" and
+                feature["testing"].get("outcome") == "pass" and feature["evidence"]):
+            return True
+    return False
+
+
+def priority_report(basis, ideas, features, assessments, weights, freshness, assessment_basis=None):
+    """One result for both renderers. Kahn processing blocks cyclic residuals."""
+    ids = sorted(ideas)
+    # Stale dependencies may refer to removed ideas; do not count them as edges.
+    edges = {i: [p for p in assessments.get(i, {}).get("prerequisites", []) if p in ideas]
+             for i in ids}
+    reverse = {i: [] for i in ids}
+    degrees = {i: len(edges[i]) for i in ids}
+    for i in ids:
+        for p in edges[i]:
+            reverse[p].append(i)
+    queue = [i for i in ids if degrees[i] == 0]
+    for i in queue:
+        for child in reverse[i]:
+            degrees[child] -= 1
+            if degrees[child] == 0:
+                queue.append(child)
+    residual = set(ids) - set(queue)
+    fulfilled = set()
+    for i in queue:
+        row = assessments.get(i)
+        if (row and freshness == "current" and row["assessment_status"] == "reviewed" and
+                row["disposition"] == "fulfilled" and not row["external_blockers"] and
+                set(row["prerequisites"]) <= fulfilled and
+                priority_fulfillment(i, row, ideas[i], features)):
+            fulfilled.add(i)
+    records = []
+    for ident in ids:
+        idea = ideas[ident]
+        row = assessments.get(ident)
+        reasons = []
+        excluded = (idea["lifecycle_status"] in PRIORITY_EXCLUDED or
+                    idea["implementation_status"] in ("implemented", "in_progress", "removed", "not_applicable"))
+        if excluded:
+            reasons.append("canonical state excludes new work")
+        if not row:
+            reasons.append("unassessed")
+        score = priority_score(row, weights) if row else None
+        if row:
+            if freshness != "current":
+                reasons.append("stale assessment")
+            if row["assessment_status"] != "reviewed":
+                reasons.append("draft assessment")
+            if row["disposition"] != "active":
+                reasons.append("disposition: " + row["disposition"])
+            if row["disposition"] == "fulfilled" and ident not in fulfilled:
+                reasons.append("fulfillment not established")
+            if row["disposition"] == "active" and excluded:
+                reasons.append("conflicting active disposition")
+            if score is None:
+                reasons.append("unknown scoring dimensions: " + ", ".join(
+                    k for k, scale in PRIORITY_SCALES.items() if row[k] not in scale))
+            if row["readiness"] != "ready":
+                reasons.append("readiness not established")
+            if row["confidence"] not in ("medium", "high"):
+                reasons.append("insufficient assessment confidence")
+            if row["risk"] == "unknown" or row["unresolved_material_risk"]:
+                reasons.append("unresolved or unknown risk")
+            if row["external_blockers"]:
+                reasons.append("external blockers")
+            for target in sorted(set(row["prerequisites"]) - fulfilled):
+                reasons.append("unfulfilled prerequisite: " + target)
+            if ident in residual:
+                reasons.append("dependency cycle or dependent on cycle")
+        differences = {k: {"canonical": idea[k], "assessed": row[k]}
+                       for k in ("importance", "complexity") if row and idea[k] != row[k]}
+        records.append({"idea_id": ident, "title": idea["title"],
+                        "canonical_importance": idea["importance"],
+                        "canonical_complexity": idea["complexity"],
+                        "canonical_lifecycle": idea["lifecycle_status"],
+                        "canonical_implementation": idea["implementation_status"],
+                        "assessment": row, "freshness": freshness if row else "absent",
+                        "rating_differences": differences,
+                        "score_numerator": score, "score": priority_score_text(score),
+                        "fulfilled": ident in fulfilled, "eligible": not reasons,
+                        "reasons": reasons})
+    current = [r for r in records if r["assessment"] and freshness == "current" and
+               r["assessment"]["assessment_status"] == "reviewed"]
+    def key(r):
+        a = r["assessment"]
+        return (-r["score_numerator"], *(-PRIORITY_SCALES[k][a[k]] for k in PRIORITY_SCALES),
+                r["idea_id"])
+    scored = sorted((r for r in current if r["score_numerator"] is not None), key=key)
+    important = sorted((r for r in current if r["assessment"]["importance"] != "unknown"),
+                       key=lambda r: (-PRIORITY_SCALES["importance"][r["assessment"]["importance"]], r["idea_id"]))
+    return {"schema_version": 1, "basis": basis, "assessment_basis": assessment_basis,
+            "freshness": freshness, "weights": weights,
+            "idea_count": len(ids), "records": records,
+            "importance_ranking": [r["idea_id"] for r in important],
+            "implementation_priority": [r["idea_id"] for r in scored],
+            "ready_recommendations": [r["idea_id"] for r in scored if r["eligible"]],
+            "diagnostics": ["stale assessment for removed idea: " + i
+                            for i in sorted(set(assessments) - set(ideas))]}
+
+
+def priority_markdown(report):
+    def plain(value):
+        return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127 else
+                            f"\\x{ord(ch):02x}" for ch in str(value)))
+    out = ["# Idea prioritization (derived)", "",
+           "> Decision support only; review and evidence claims are not authenticated.",
+           "", "Current basis: " + report["basis"]["digest"],
+           "Assessment basis: " + (report["assessment_basis"]["digest"]
+                                   if report["assessment_basis"] else "absent"),
+           "Assessment source SHA (claimed): " + ((report["assessment_basis"] or {}).get("source_sha", "not supplied")),
+           "Freshness: " + report["freshness"],
+           "Weights: " + ", ".join(f"{k}={v}" for k, v in report["weights"].items()),
+           f"Canonical ideas: {report['idea_count']}", ""]
+    for key, label in (("importance_ranking", "Importance ranking"),
+                       ("implementation_priority", "Implementation priority"),
+                       ("ready_recommendations", "Ready recommendations")):
+        out.extend(["## " + label, ""])
+        out.extend([f"{n}. {plain(i)}" for n, i in enumerate(report[key], 1)] or ["None."])
+        out.append("")
+    out.extend(["## All ideas and eligibility", "",
+                "| ID | Title | State | Score / 100 | Eligible | Reasons |",
+                "| --- | --- | --- | --- | --- | --- |"])
+    for r in report["records"]:
+        a = r["assessment"]
+        state = "unassessed" if a is None else a["assessment_status"] + "/" + r["freshness"]
+        out.append("| " + " | ".join(plain(x) for x in
+                   (r["idea_id"], r["title"], state, r["score"] or "unscored",
+                    "yes" if r["eligible"] else "no", "; ".join(r["reasons"]))) + " |")
+    for r in report["records"]:
+        a = r["assessment"]
+        if not a:
+            continue
+        out.extend(["", "### " + plain(r["idea_id"]), "",
+                    "| Dimension | Assessment | Rationale |", "| --- | --- | --- |"])
+        for k in sorted(PRIORITY_REASON_KEYS):
+            value = ", ".join(a["prerequisites"]) or "none" if k == "dependencies" else a[k]
+            out.append("| " + " | ".join(plain(x) for x in (k, value, a["reasoning"][k])) + " |")
+        out.extend(["", "Canonical importance / complexity: " +
+                    plain(r["canonical_importance"]) + " / " + plain(r["canonical_complexity"]),
+                    "Rating differences: " + plain(", ".join(sorted(r["rating_differences"])) or "none"),
+                    "Source references: " + plain(", ".join(a["source_references"])),
+                    "External blockers: " + plain(", ".join(a["external_blockers"]) or "none"),
+                    "Material risk unresolved: " + str(a["unresolved_material_risk"]),
+                    "Fulfilled for ranking: " + str(r["fulfilled"])])
+    out.extend(["", "## Diagnostics", ""])
+    out.extend([plain(d) for d in report["diagnostics"]] or ["None."])
+    return "\n".join(out) + "\n"
+
+
+def prioritize(root, basis_only=False, output_format="markdown"):
+    try:
+        basis, ideas, features, refs = priority_catalog(root)
+        if basis_only:
+            result = json.dumps(basis, ensure_ascii=True, indent=2) + "\n"
+        else:
+            rows, weights, freshness, assessment_basis = priority_load(root, ideas, refs, basis)
+            report = priority_report(basis, ideas, features, rows, weights, freshness, assessment_basis)
+            if output_format == "json":
+                result = json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
+            elif output_format == "markdown":
+                result = priority_markdown(report)
+            else:
+                raise ValueError("unknown priority report format")
+        encoded = result.encode("utf-8", errors="strict")
+    except (ValueError, OSError, RecursionError, UnicodeError) as exc:
+        print("FAIL:", ascii(str(exc)), file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships"])
+    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize"])
     parser.add_argument("--root", type=Path, default=ROOT,
                         help="Existing host-local library root (no writes for check)")
     parser.add_argument("--expect-empty", action="store_true",
@@ -816,10 +1247,17 @@ if __name__ == "__main__":
     parser.add_argument("--title", help="Literal candidate query for reconcile only")
     parser.add_argument("--id", help="Exact record ID for relationships only")
     parser.add_argument("--format", choices=["markdown", "json"],
-                        help="Relationships output format (default: markdown)")
+                        help="Relationship or prioritization output format (default: markdown)")
     parser.add_argument("--context", action="store_true",
                         help="Opt in to read-only dossier validation with check")
+    parser.add_argument("--basis", action="store_true", help="Current prioritization catalog fingerprint")
     args = parser.parse_args()
+    if args.action == "prioritize":
+        if args.context or args.title is not None or args.id is not None or args.expect_empty or (args.basis and args.format is not None):
+            parser.error("prioritize accepts --root and either --basis or --format")
+        raise SystemExit(prioritize(args.root.absolute(), args.basis, args.format or "markdown"))
+    if args.basis:
+        parser.error("--basis requires prioritize")
     if args.context and args.action != "check":
         parser.error("--context requires check")
     if args.action == "relationships":

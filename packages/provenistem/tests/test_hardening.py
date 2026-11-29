@@ -167,5 +167,96 @@ class HardeningTests(unittest.TestCase):
         self.assertIn("\\" + tick + "code" + "\\" + tick, rendered)
 
 
+
+    def priority_bad_input(self, raw):
+        folder = self.root / "prioritization"
+        folder.mkdir(exist_ok=True)
+        path = folder / "assessments.json"
+        path.write_bytes(raw)
+        before = {p.relative_to(self.root): p.read_bytes()
+                  for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(library.prioritize(self.root), 1)
+        self.assertEqual(before, {p.relative_to(self.root): p.read_bytes()
+                                 for p in self.root.rglob("*") if p.is_file()})
+
+    def priority_document(self):
+        return {"schema_version": 1, "basis": library.priority_catalog(self.root)[0],
+                "weights": dict(library.PRIORITY_WEIGHTS), "assessments": []}
+
+    def test_priority_rejects_invalid_json_and_weights(self):
+        for raw in (b'{"schema_version":1,"schema_version":2}', b'{"x":NaN}',
+                    b'"\xff"', b'"\x00"', b'[' * 110 + b']' * 110,
+                    b'{"x":"\\ud800"}', b'{}', b'\xef\xbb\xbf{}'):
+            with self.subTest(raw=raw[:40]):
+                self.priority_bad_input(raw)
+        for bad in (-1, 101, True, 48.0):
+            doc = self.priority_document()
+            doc["weights"]["importance"] = bad
+            self.priority_bad_input(json.dumps(doc).encode("utf-8"))
+
+    def test_priority_rejects_invalid_or_duplicate_dependencies(self):
+        row = self.example("idea")
+        self.write("ideas", row)
+        doc = self.priority_document()
+        ident = row["id"]
+        entry = {"idea_id": ident, "assessment_status": "draft", "disposition": "active",
+                 "importance": "high", "urgency": "moderate", "foundational_value": "major",
+                 "complexity": "medium", "risk": "low", "readiness": "ready", "confidence": "high",
+                 "prerequisites": [], "external_blockers": [], "unresolved_material_risk": False,
+                 "reasoning": {k: "Synthetic rationale" for k in library.PRIORITY_REASON_KEYS},
+                 "source_references": [f"ideas/records/{ident}.json"]}
+        for targets in ([ident], ["IDEA-999999"], ["../outside"], [ident, ident]):
+            entry["prerequisites"] = targets
+            doc["assessments"] = [entry]
+            self.priority_bad_input(json.dumps(doc).encode("utf-8"))
+        entry["prerequisites"] = []
+        doc["assessments"] = [entry, entry]
+        self.priority_bad_input(json.dumps(doc).encode("utf-8"))
+        doc["assessments"] = [entry]
+        entry["risk"] = []
+        self.priority_bad_input(json.dumps(doc).encode("utf-8"))
+        entry["risk"] = "low"
+        entry["source_references"] = ["../outside"]
+        self.priority_bad_input(json.dumps(doc).encode("utf-8"))
+
+    def test_priority_oversize_and_wrong_type(self):
+        self.priority_bad_input(b"x" * (library.PRIORITY_MAX_BYTES + 1))
+        path = self.root / "prioritization/assessments.json"
+        path.unlink()
+        path.mkdir()
+        self.assertEqual(library.prioritize(self.root), 1)
+        self.assertTrue(path.is_dir())
+
+    def test_priority_catalog_rejects_linked_ancestor(self):
+        # The root itself is a regular directory reached through a linked
+        # ancestor. The existing default validator is intentionally unchanged.
+        outer = Path(self.temp.name)
+        target = outer / "target"
+        target.mkdir()
+        actual = target / "catalog"
+        self.root.rename(actual)
+        link = outer / "linked"
+        try:
+            link.symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("directory symlinks unavailable")
+        self.assertEqual(library.prioritize(link / "catalog"), 1)
+        self.assertEqual(library.prioritize(actual, basis_only=True), 0)
+        self.assertTrue(actual.is_dir())
+
+    def test_priority_linked_input_rejected(self):
+        folder = self.root / "prioritization"
+        folder.mkdir()
+        outside = Path(self.temp.name) / "outside.json"
+        outside.write_text("{}", encoding="utf-8")
+        path = folder / "assessments.json"
+        try:
+            path.hardlink_to(outside)
+        except (OSError, NotImplementedError):
+            self.skipTest("hard links unavailable")
+        self.assertEqual(library.prioritize(self.root), 1)
+        self.assertEqual(outside.read_text(encoding="utf-8"), "{}")
+
+
 if __name__ == "__main__":
     unittest.main()
