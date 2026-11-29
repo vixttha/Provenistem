@@ -96,3 +96,18 @@ Installation convention: human or agent selects a reviewed exact source SHA, che
 ## Prospective licensing and adoption
 
 Keep the [MIT license](LICENSE), [PolyForm Strict text](PROVENISTEM-LICENSE.md) and [scope and installation notice](PROVENISTEM-NOTICE.md) together. The notice schedules only one newly authored optional verification module; prior MIT rights and adopter-owned records remain unaffected. Terms apply to owner-authorized distributions, not review candidates. For a forward upgrade use the planner from the selected new revision, inspect all actions and preserve host files. Earlier planners do not know the new inventory; use the matching historical tool only with its historical source. A matching digest is not a legal authorization or an independent authenticity proof.
+
+
+### Optional relationship views (repository-native)
+
+The existing canonical records remain the only relationship source: features declare `idea_ids`; ideas declare `related_ideas`. To browse without Python, an authorized maintainer may retain a generated Markdown view (for example, a file named RELATIONSHIPS.md at the catalog root) and a JSON view alongside it. Read them directly from the repository; regenerate when canonical records change. A retained view is a derived snapshot, not a second canonical store. Do not replace an existing host file without review. No new required BNAI layer, CLI service, dependency or runtime is introduced.
+
+The existing optional helper can produce views on stdout:
+
+```sh
+python tools/library.py relationships --id IDEA-000001 --format markdown
+python tools/library.py relationships --id IDEA-000001 --format json
+python tools/library.py relationships --format markdown
+```
+
+Use `--root` for a different catalog root. Without an ID the view includes every record, even disconnected ones; the default format is Markdown. JSON schema_version 1 returns record_id (null for all records) and a sorted records array with id, kind, title, catalog-relative path, lifecycle_status, implementation_status, testing_status and four direct relationship arrays. Originating ideas and referenced ideas are declared links; associated features and referencing ideas are reverse lookups. Cycles are not traversed, similarities are not inferred, and status is only the recorded claim. Both formats use the same result; Markdown links resolve from the catalog root, not an arbitrary output directory. Invalid records, unknown IDs, cross-catalog ambiguous IDs or unsafe customized IDs fail without producing a partial view. Accurate legacy indexes remain supported by existing operations. The query reads canonical records, not the derived indexes; it does not validate retained relationship-view freshness, create files, or imply approval. Save output only through an authorized host operation after checking exit status; do not redirect over an existing file.
