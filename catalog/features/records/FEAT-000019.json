@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000019",
+  "title": "Intelligent idea prioritization",
+  "summary": "Optional hybrid human and LLM assessment workflow with deterministic weighted scoring, catalog fingerprints, explicit prerequisites, eligibility gates and read-only Markdown and JSON reports. Host-owned assessments remain separate from canonical records and adoption inventory.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000022"
+  ],
+  "acceptance_criteria": [
+    "Optional host-owned versioned assessments and human/LLM guidance support all nine dimensions, reviewed corrections, explicit prerequisites, evidence-backed fulfillment and canonical-state exclusions; preserve canonical schemas.",
+    "Deterministic 48/20/20/12 defaults and reviewed custom weights, exact scoring and ties, unknown handling, separate importance and readiness, catalog-wide SHA-256 freshness and explicit diagnostics; no speculative completion or implementation authority.",
+    "Shared read-only Markdown/JSON evaluation, strict bounded inputs, Gregorian timestamp and link validation, no automatic writes or new dependencies; preserve 23/26/33-file profiles, prior tests, historical MIT grants and licensing boundaries. All 24 approved acceptance criteria passed in bounded final review."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46267628406",
+      "https://github.com/vixttha/Provenistem/actions/runs/46267628363",
+      "https://github.com/vixttha/Provenistem/actions/runs/46267628350",
+      "https://github.com/vixttha/Provenistem/actions/runs/46267628338",
+      "https://github.com/vixttha/Provenistem/actions/runs/46279995976",
+      "https://github.com/vixttha/Provenistem/actions/runs/46279996063"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved exact candidate integrated in PR #41 at identical tree 324c8b4d6dc90cb20561ec1bf680a853b90dde41; optional prioritize helper and guidance, no canonical schema or adoption inventory change.",
+      "source_sha": "c3c5409d7543afecf932835446eb329633b13ab8",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/41"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push Ubuntu and Windows package jobs passed 140 portable and 140 copied tests per platform, 11 lifecycle and 10 modularity tests, protected licensing and exact historical MIT upgrade; all 16 added tests retained.",
+      "source_sha": "c3c5409d7543afecf932835446eb329633b13ab8",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46279995976"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual post-merge engineering-law jobs passed on free public Ubuntu and Windows runners.",
+      "source_sha": "c3c5409d7543afecf932835446eb329633b13ab8",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46279996063"
+    },
+    {
+      "kind": "audit",
+      "claim": "Final bounded same-thread Internal Auditor and Head review passed all 24 criteria; no independent agent or advanced qualification claimed. Stable trusted checkout, local fingerprint and unauthenticated review/evidence claims; prior CR-011-001 enumeration limitation retained; actual dogfood assessment population not exercised.",
+      "source_sha": "0fa600acd0fcb258f3f767a90248bf7771b69859",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/40#issuecomment-7258184341"
+    },
+    {
+      "kind": "audit",
+      "claim": "Completed exact-head CodeRabbit full review; CR-012-001 linked ancestor and CR-012-002 timestamp defects repaired, zero unresolved findings, minimal merge and security architecture risk.",
+      "source_sha": "0fa600acd0fcb258f3f767a90248bf7771b69859",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/runs/141362469199"
+    },
+    {
+      "kind": "other",
+      "claim": "Version branch snapshot v0.0.2.12 created at the verified actual main merge; no release or release membership asserted.",
+      "source_sha": "c3c5409d7543afecf932835446eb329633b13ab8",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.12"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}
