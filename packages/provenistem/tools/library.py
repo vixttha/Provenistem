@@ -597,12 +597,8 @@ def validate_context(root, ideas, features):
     return problems
 
 
-def run(root, action, *, context=False):
+def run(root, action):
     problems, ideas, feats = validate(root)
-    if context and action != "check":
-        problems.append("context validation requires check")
-    if context and not problems:
-        problems.extend(validate_context(root, ideas, feats))
     if problems:
         for issue in problems:
             print("FAIL:", issue)
@@ -639,8 +635,23 @@ def run(root, action, *, context=False):
             print("FAIL:", issue)
         return 1
     print(f"PASS: {len(ideas)} ideas, {len(feats)} features, index {action}; "
-          + ("context checked; " if context else "") + "STRUCTURE ONLY — no external evidence or authority verified")
+          "STRUCTURE ONLY — no external evidence or authority verified")
     return 0
+
+
+def check_context(root):
+    """Opt-in dossier checks before the unchanged ordinary check."""
+    problems, ideas, feats = validate(root)
+    if not problems:
+        problems = validate_context(root, ideas, feats)
+    if problems:
+        for issue in problems:
+            print("FAIL:", issue)
+        return 1
+    result = run(root, "check")
+    if result == 0:
+        print("context checked; STRUCTURE ONLY — no dossier claims verified")
+    return result
 
 
 def reconcile(root, title):
@@ -833,4 +844,6 @@ if __name__ == "__main__":
         if ideas or feats:
             print("FAIL: starter must contain zero canonical records")
             raise SystemExit(1)
-    raise SystemExit(run(root, args.action, context=args.context))
+    if args.context:
+        raise SystemExit(check_context(root))
+    raise SystemExit(run(root, args.action))
