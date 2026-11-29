@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000018",
+  "title": "Dedicated contextual dossiers for ideas and features",
+  "summary": "Optional host-owned Markdown dossiers retain detailed context, alternatives, rationale and decisions at deterministic canonical-ID paths. The existing helper provides read-only opt-in structural validation; no schema migration or mandatory runtime.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000021"
+  ],
+  "acceptance_criteria": [
+    "Optional context directory and exact record association, canonical backlink and UTF-8 LF/CRLF support; repository-native reading and manual editing documented.",
+    "Explicit read-only structural checks reject malformed, orphaned, linked, unsafe, case-colliding, wrong-type and oversized dossiers; per-file reads and retained entries bounded. Owner accepted CR-011-001: pathlib may enumerate directory names eagerly before limit detection.",
+    "Preserve existing schemas, canonical records, default commands and outputs, 23/26/33-file inventory, host context exclusion, prior regressions and historical MIT rights; no new dependencies or automated writes."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46211551931",
+      "https://github.com/vixttha/Provenistem/actions/runs/46211551899",
+      "https://github.com/vixttha/Provenistem/actions/runs/46211551971",
+      "https://github.com/vixttha/Provenistem/actions/runs/46211551948",
+      "https://github.com/vixttha/Provenistem/actions/runs/46218852737",
+      "https://github.com/vixttha/Provenistem/actions/runs/46218852742"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved exact v0.0.2.11 candidate integrated by PR #39; optional dossiers and check --context with unchanged existing helper function bodies, schemas and adoption inventory.",
+      "source_sha": "21816cfcdc013dfc0e6f389effd66ae3f8a49e7d",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/39"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual merged main public Ubuntu and Windows jobs passed 124 portable and 124 copied tests per platform, including all 13 new tests, 11 CI lifecycle and 10 modularity tests, historical MIT fixture and protected licensing checks.",
+      "source_sha": "21816cfcdc013dfc0e6f389effd66ae3f8a49e7d",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46218852737"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual post-merge public engineering-law jobs passed on Ubuntu and Windows.",
+      "source_sha": "21816cfcdc013dfc0e6f389effd66ae3f8a49e7d",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46218852742"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact-head source and separate-session audit accepted by owner, including the retained low reliability risk CR-011-001 (eager directory-name enumeration). Actual browser interaction and populated dogfood dossier edits not exercised; no additional agent qualification.",
+      "source_sha": "3c08b22b06865f8389be8d6d0952a9bc57227eeb",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/38#issuecomment-7249672237"
+    },
+    {
+      "kind": "audit",
+      "claim": "CodeRabbit exact-head review completed with zero actionable comments, minimal merge risk, low security architecture risk and one documented residual enumeration concern.",
+      "source_sha": "3c08b22b06865f8389be8d6d0952a9bc57227eeb",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/39#issuecomment-7248802320"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}

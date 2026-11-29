@@ -53,6 +53,7 @@ This branch uses the Provenistem v0.0.2 starter to track the Provenistem project
 | [FEAT-000015](features/records/FEAT-000015.json) | Optional Graphify evidence links | proposed |
 | [FEAT-000016](features/records/FEAT-000016.json) | Provenistem tracks its own development | verified |
 | [FEAT-000017](features/records/FEAT-000017.json) | Reverse relationship navigation | verified |
+| [FEAT-000018](features/records/FEAT-000018.json) | Dedicated contextual dossiers for ideas and features | verified |
 
 [Owner product-direction notes — 2026-11-28](PRODUCT-DIRECTION-2026-11-28.md)
 
