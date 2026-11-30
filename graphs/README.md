@@ -34,3 +34,7 @@ The accepted v0.0.2.16 historical graph above is unchanged. [PR #51](https://git
 | v0.0.2.16 production / README v0.0.5 | `1d61ae65da663ed9958ea400549aefecd1b19c3e` | [graph](../production/graph.json) | [receipt](../production/receipt.json) | [pin](../production/pin.json) |
 
 The production map includes 111 nodes, 181 relationships, 17 selected feature nodes and 14 exact implementation lookups. It uses the same v0.0.2.16 selector with an isolated archive directory (`production/archive` inside the workflow artifact). Never overwrite the historical archive entry. [Agent access guide](../AGENT-QUERY.md).
+
+## Comprehensive reconciled production evidence
+
+[Expanded current-production graph and reconciliation](../comprehensive/README.md) — same production SHA, separate immutable evidence scope. It preserves the historical feature union (28 historical product IDs plus two production-only IDs), and accounts for workspace replay separately. Use the explicit `--comprehensive` agent selector. All 19 existing graph/receipt pairs remain unchanged.

@@ -19,8 +19,15 @@ def load(p):
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
-def select(version, production):
-    if production:
+def select(version, production, comprehensive=False):
+    if comprehensive:
+        require(version is None and not production,"select one scope")
+        version = "v0.0.2.16"
+        folder = ROOT/"comprehensive"
+        pin = load(folder/"pin.json")
+        manifest = load(folder/"manifest.json")
+        scope = "comprehensive"
+    elif production:
         require(version is None,"select one scope")
         version = "v0.0.2.16"
         folder = ROOT/"production"
@@ -45,7 +52,7 @@ def select(version, production):
     return version,scope,pin,features,receipt,manifest
 
 def lookup(version, scope, pin, feature, artifact_root):
-    archive = artifact_root/("production/archive" if scope=="production" else "archive")
+    archive = artifact_root/((scope+"/archive") if scope in ("production","comprehensive") else "archive")
     base=["--archive",str(archive),"--project",PROJECT,"--version",version,
           "--source",pin["source"],"--archive-sha256",pin["archive_sha256"]]
     def invoke(action, extra):
@@ -64,13 +71,14 @@ def main(argv=None):
     scope=parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--version",help="explicit historical version")
     scope.add_argument("--production",action="store_true",help="separate pinned production revision")
+    scope.add_argument("--comprehensive",action="store_true",help="reconciled current production feature union")
     action=parser.add_mutually_exclusive_group()
     action.add_argument("--query",help="literal case-insensitive feature ID or label substring")
     action.add_argument("--feature",help="exact feature:ID; requires --artifact-root")
     parser.add_argument("--artifact-root",type=Path,help="extracted or rebuilt workflow output root")
     args=parser.parse_args(argv)
     try:
-        version,scope,pin,features,receipt,manifest=select(args.version,args.production)
+        version,scope,pin,features,receipt,manifest=select(args.version,args.production,args.comprehensive)
         output={"project":PROJECT,"scope":scope,"version":version,"source":pin["source"],
                 "graph_sha256":pin["graph_sha256"],"receipt_sha256":pin["receipt_sha256"],
                 "archive_sha256":pin["archive_sha256"],"archive_verified":False}

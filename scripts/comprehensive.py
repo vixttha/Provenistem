@@ -65,11 +65,12 @@ def build(kit, out):
             expected["feature:"+feature["id"]]=sorted(locations,key=lambda r:(r["path"],r["line"]))
         pin["lookup_citations"]=expected
         (evidence/"pin.json").write_bytes((json.dumps(pin,indent=2)+"\n").encode())
-    replay(out,collect=True)
+    replay(out)
 
-def replay(out,collect=False):
+def replay(out):
     evidence=out/"evidence"
     pin=load(evidence/"pin.json")
+    require(pin==load(PROD/"pin.json"),"durable comprehensive pin mismatch")
     manifest=load(out/"derived"/"manifest.json")
     require(pin["source"]==manifest["source_commit"],"source pin mismatch")
     require(set(pin["lookup_citations"])=={"feature:"+f["id"] for f in manifest["features"] if "implemented_in" in f},"incomplete implementation coverage")
@@ -88,14 +89,9 @@ def replay(out,collect=False):
     cli("verify",base+["--source",pin["source"],"--archive-sha256","0"*64],reject="Archive SHA-256 mismatch")
     cli("verify",base+["--source","0"*40,"--archive-sha256",pin["archive_sha256"]],reject="Archive source commit mismatch")
     require(before=={p.name:digest(p) for p in archive.glob("*.json")},"archive modified")
-    if collect:
-        for name,folder in (("graph",evidence),("receipt",evidence),("pin",evidence),("manifest",out/"derived"),("reconciliation",out/"derived")):
-            data=(folder/(name+".json")).read_bytes().decode("utf-8")
-            for offset in range(0,len(data),1200):
-                print("COVERAGE_CHUNK "+json.dumps({"name":name,"offset":offset,"text":data[offset:offset+1200]},ensure_ascii=True),flush=True)
-    elif (PROD/"pin.json").exists():
-        for name,folder in (("graph",evidence),("receipt",evidence),("pin",evidence),("manifest",out/"derived"),("reconciliation",out/"derived")):
-            require((PROD/(name+".json")).read_bytes()==(folder/(name+".json")).read_bytes(),"committed coverage bytes mismatch: "+name)
+    for name,folder in (("graph",evidence),("receipt",evidence),("pin",evidence),("manifest",out/"derived"),("reconciliation",out/"derived")):
+        require((PROD/(name+".json")).is_file(),"committed comprehensive evidence absent: "+name)
+        require((PROD/(name+".json")).read_bytes()==(folder/(name+".json")).read_bytes(),"committed coverage bytes mismatch: "+name)
     print("COMPREHENSIVE REPLAY PASS: "+str(len(pin["lookup_citations"]))+" exact implementation lookups",flush=True)
 
 if __name__=="__main__":

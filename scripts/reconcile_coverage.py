@@ -63,7 +63,7 @@ def reconcile(checkout, dest):
     features=[]
     rows=[]
     for ident in sorted(set(hist)|set(prod)):
-        historical=hist[ident]
+        historical=hist.get(ident, [])
         versions=[v for v,_,_ in historical]
         if ident=="workspace-replay":
             rows.append({"id":ident,"label":historical[-1][1]["label"],"historical_versions":versions,"status":"outside-production","previously_mapped":False,"reason":"Workspace-only checkpoint; historical graph and strict replay remain in the canonical archive workflow. Not a product removal."})

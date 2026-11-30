@@ -90,4 +90,5 @@ jobs:
           python scripts/production.py replay "$RUNNER_TEMP/provenistem-replay/production"
           python -B scripts/comprehensive.py replay "$RUNNER_TEMP/provenistem-replay/comprehensive"
           python scripts/test-agent-access.py "$RUNNER_TEMP/provenistem-replay"
+          python scripts/test-coverage-access.py "$RUNNER_TEMP/provenistem-replay"
           test -z "$(git status --porcelain)"
