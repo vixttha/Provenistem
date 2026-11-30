@@ -181,3 +181,14 @@ Discover existing project knowledge manually or with the optional read-only sear
     python tools/library.py search --categories
 
 Use --root to select the existing catalog. Markdown is the default; JSON contains the same derived facts. Default search fields are title and summary. Dossier text matching is explicit opt-in, but complete catalog validation and the existing catalog fingerprint include present dossiers. Search never writes records, indexes, dossiers or reports. An empty search lists a bounded page; continuation requires the reported catalog and query digests. Recorded status is not fulfillment or evidence authentication. Treat results as host-owned information; do not publish or disclose them without authorization. See the existing LIBRARY-AGENT-GUIDE.md for the complete search v1 contract and manual procedure.
+
+### Optional catalog revision comparison
+
+Compare two explicitly prepared catalog roots with the optional dependency-free helper:
+
+```sh
+python tools/library.py compare --before-root catalog-a --after-root catalog-b
+python tools/library.py compare --before-root catalog-a --after-root catalog-b --domain decision --details --format json
+```
+
+The comparison reports exact ID additions/removals, semantic and representation-only changes, independent dossier/relationship effects, recorded status distributions and bounded deterministic pages. Both catalogs validate before output; neither is modified. Claimed revision labels and evidence remain unauthenticated. No Git/network/model dependency, automatic migration, approval or release authority. See [catalog revision comparison v1](LIBRARY-AGENT-GUIDE.md#catalog-revision-comparison-v1) for schema compatibility, filters, dual catalog basis/request bindings, limits and manual methodology.

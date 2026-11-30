@@ -1348,5 +1348,295 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(self.search_cli("--term", "suffix")["pagination"]["total_matches"], 1)
 
 
+
+    def compare_fixture(self):
+        before = self.root / "before"
+        after = self.root / "after"
+        for folder in (before, after):
+            for kind, singular in (("ideas", "idea"), ("features", "feature")):
+                (folder / kind / "records").mkdir(parents=True)
+                schema = folder / kind / "schema/v1"
+                schema.mkdir(parents=True)
+                src = ROOT / kind / "schema/v1" / (singular + ".schema.json")
+                (schema / src.name).write_bytes(src.read_bytes())
+        return before, after
+
+    def compare_put(self, root, row, **kwargs):
+        section = "ideas" if row["id"].startswith("IDEA") else "features"
+        (root / section / "records" / (row["id"] + ".json")).write_text(
+            json.dumps(row, **kwargs) + "\n", encoding="utf-8")
+
+    def compare_cli(self, before, after, *flags, fmt="json", expected=0):
+        result = subprocess.run([sys.executable, str(ROOT / "tools/library.py"), "compare",
+                                 "--before-root", str(before), "--after-root", str(after),
+                                 "--format", fmt, *flags], capture_output=True)
+        self.assertEqual(result.returncode, expected, result.stderr.decode("utf-8", errors="replace"))
+        if expected:
+            self.assertEqual(result.stdout, b"")
+            self.assertTrue(result.stderr)
+            return result.stderr.decode("utf-8", errors="replace")
+        return json.loads(result.stdout) if fmt == "json" else result.stdout.decode("utf-8")
+
+    def test_compare_empty_identical_and_read_only(self):
+        a, b = self.compare_fixture()
+        self.assertEqual(self.compare_cli(a, b)["results"], [])
+        idea = example("idea")
+        self.compare_put(a, idea)
+        self.compare_put(b, idea)
+        snapshot = self.navigation_snapshot()
+        report = self.compare_cli(a, b)
+        self.assertEqual(report["summary"]["combined"]["classifications"]["unchanged"], 1)
+        self.assertEqual(report["results"], [])
+        self.assertEqual(self.compare_cli(a, a, "--include-unchanged")["results"][0]["classification"], "unchanged")
+        self.assertEqual(self.compare_cli(a, b, "--id", idea["id"])["results"][0]["id"], idea["id"])
+        self.assertEqual(self.compare_cli(a, b, "--id", "IDEA-999999")["results"], [])
+        self.assertEqual(self.navigation_snapshot(), snapshot)
+
+    def test_compare_five_classes_and_reversed_direction(self):
+        a, b = self.compare_fixture()
+        for i in range(1, 6):
+            row = example("idea")
+            row["id"] = f"IDEA-{i:06d}"
+            if i != 1:
+                self.compare_put(a, row, indent=2)
+            if i == 2:
+                continue
+            if i == 3:
+                row["summary"] += " Changed"
+            self.compare_put(b, row, indent=4 if i == 4 else 2)
+        report = self.compare_cli(a, b, "--include-unchanged")
+        self.assertEqual(report["summary"]["combined"]["classifications"], dict.fromkeys(library.COMPARE_CLASSES, 1))
+        self.assertEqual([r["classification"] for r in report["results"]],
+                         ["added", "removed", "modified", "representation_only", "unchanged"])
+        self.assertEqual(self.compare_cli(b, a)["results"][0]["classification"], "removed")
+
+    def test_compare_membership_order_and_exact_value_identity(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        row["categories"] = ["A", "B"]
+        row["benefits"] = ["X", "Y"]
+        self.compare_put(a, row)
+        row["categories"].reverse()
+        self.compare_put(b, row)
+        report = self.compare_cli(a, b)
+        self.assertEqual(report["results"][0]["classification"], "representation_only")
+        self.assertEqual(report["results"][0]["domains"], ["representation"])
+        row["benefits"].reverse()
+        self.compare_put(b, row)
+        self.assertEqual(self.compare_cli(a, b)["results"][0]["classification"], "modified")
+        self.assertEqual(library.compare_value_digest(library.Decimal("1.000")), library.compare_value_digest(1))
+        self.assertNotEqual(library.compare_value_digest(True), library.compare_value_digest(1))
+        self.assertNotEqual(library.compare_value_digest(library.Decimal("1.000000000000000000001")),
+                            library.compare_value_digest(1))
+        self.assertEqual(library.compare_value_digest(library.Decimal("1E+50000")),
+                         library.compare_value_digest(library.Decimal("10E+49999")))
+
+    def test_compare_relationship_reverse_effects_and_progress(self):
+        a, b = self.compare_fixture()
+        idea = example("idea")
+        other = copy.deepcopy(idea)
+        other["id"] = "IDEA-000002"
+        idea["related_ideas"] = [other["id"]]
+        other["related_ideas"] = [idea["id"]]
+        for root in (a, b):
+            self.compare_put(root, idea)
+            self.compare_put(root, other)
+        feature = example("feature")
+        feature["idea_ids"] = [idea["id"]]
+        self.compare_put(b, feature)
+        report = self.compare_cli(a, b, "--domain", "relationships")
+        self.assertEqual(report["relationships"]["canonical_edges"]["added"], 1)
+        self.assertEqual([r["id"] for r in report["results"]], [feature["id"], idea["id"]])
+        affected = report["results"][1]
+        self.assertEqual(affected["classification"], "unchanged")
+        self.assertEqual(affected["relationships"]["associated_features"]["added_count"], 1)
+        self.assertEqual(affected["associated_feature_facts"]["after"]["count"], 1)
+        self.assertEqual(report["progress"]["feature"]["lifecycle_status"]["transitions"], [])
+        self.assertEqual(report["progress"]["feature"]["importance"], {"state": "inapplicable"})
+
+    def test_compare_decision_evidence_occurrences_and_missing_states(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        row["evidence"] = [{"relation": "context", "claim": "Synthetic", "repository": "example",
+                            "commit": "a"*40, "path": "src/example.py"}]*2
+        self.compare_put(a, row)
+        row["evidence"] = row["evidence"][:1]
+        row["lifecycle_status"] = "parked"
+        row["decision"] = {"decided_by": "owner", "decided_at": "2026-01-01T00:00:00Z", "reason": "Later"}
+        self.compare_put(b, row)
+        result = self.compare_cli(a, b, "--details")["results"][0]
+        self.assertEqual(result["decision"]["classification"], "added")
+        changes = {x["path"]: x for x in result["field_changes"]}
+        self.assertEqual(changes["/evidence"]["collection"]["removed_count"], 1)
+        self.assertEqual(changes["/evidence"]["collection"]["unchanged_count"], 1)
+        self.assertEqual(changes["/decision"]["before"]["state"], "missing")
+        self.assertEqual(result["after"]["testing_outcome"]["state"], "missing")
+        self.assertEqual(library.compare_occurrences(["x", "y", "x"], ["x", "x", "y"])["sequence"], "reordered")
+
+    def test_compare_dossier_independent_and_bounded_excerpt(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        for root, body in ((a, "A"*300), (b, "A"*200+"B"*100)):
+            self.compare_put(root, row)
+            path = root / "context/ideas" / (row["id"] + ".md")
+            path.parent.mkdir(parents=True)
+            path.write_text(f"# {row['id']} — Context\n\n[Canonical record](../../ideas/records/{row['id']}.json)\n\n{body}\n", encoding="utf-8")
+        result = self.compare_cli(a, b)["results"][0]
+        self.assertEqual(result["classification"], "unchanged")
+        self.assertEqual(result["dossier"]["classification"], "modified")
+        self.assertNotIn("excerpts", result["dossier"])
+        result = self.compare_cli(a, b, "--details", "--context-excerpts")["results"][0]
+        self.assertEqual(result["dossier"]["excerpts"]["after"]["change_start"], 200)
+        self.assertLessEqual(len(result["dossier"]["excerpts"]["after"]["text"]), 160)
+
+    def test_compare_filters_global_totals_and_binding(self):
+        a, b = self.compare_fixture()
+        for i in range(1, 4):
+            row = example("idea")
+            row["id"] = f"IDEA-{i:06d}"
+            self.compare_put(b, row)
+        first = self.compare_cli(a, b, "--limit", "1", "--change", "added")
+        self.assertEqual(first, self.compare_cli(a, b, "--change", "added", "--change", "added", "--limit", "1"))
+        binding = ["--expect-before-basis", first["before"]["basis"]["digest"],
+                   "--expect-after-basis", first["after"]["basis"]["digest"],
+                   "--expect-comparison", first["request_digest"]["digest"]]
+        page = self.compare_cli(a, b, "--limit", "1", "--change", "added", "--offset", "1", *binding)
+        self.assertEqual(first["summary"], page["summary"])
+        self.assertEqual(page["results"][0]["id"], "IDEA-000002")
+        self.assertEqual(self.compare_cli(a, b, "--limit", "1", "--change", "added", "--offset", "9", *binding)["results"], [])
+        self.compare_cli(a, b, "--offset", "1", expected=2)
+        self.compare_cli(a, b, "--limit", "2", "--change", "added", "--offset", "1", *binding, expected=1)
+        self.compare_put(a, row)
+        self.compare_cli(a, b, "--limit", "1", "--change", "added", "--offset", "1", *binding, expected=1)
+
+    def test_compare_markdown_parity_and_side_paths(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        row["title"] = "<script>example</script> https://example.invalid"
+        self.compare_put(b, row)
+        flags = ("--before-sha", "a"*40, "--after-sha", "b"*40)
+        report = self.compare_cli(a, b, *flags)
+        markdown = self.compare_cli(a, b, *flags, fmt="markdown")
+        block = "\n".join(l[4:] for l in markdown.splitlines() if l.startswith("    "))
+        self.assertEqual(json.loads(block), report)
+        visible = "\n".join(l for l in markdown.splitlines() if not l.startswith("    "))
+        self.assertNotIn("<script>", visible)
+        self.assertNotIn("https://example.invalid", visible)
+        self.assertEqual(report["results"][0]["after"]["side"], "after")
+        self.assertEqual(report["before"]["source_sha"], "a"*40)
+        self.assertIn("no evidence authentication", report["authority"])
+
+
+    def test_compare_schema_representation_and_annotation_changes(self):
+        a, b = self.compare_fixture()
+        path = b / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        spec["required"].reverse()
+        spec["properties"]["kind"]["enum"].reverse()
+        path.write_text(json.dumps(spec, sort_keys=True), encoding="utf-8")
+        result = self.compare_cli(a, b)["schema_comparison"]["idea"]
+        self.assertEqual(result["classification"], "representation_only")
+        self.assertFalse(result["annotations_changed"])
+        spec["title"] = "Synthetic annotated schema"
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        result = self.compare_cli(a, b)["schema_comparison"]["idea"]
+        self.assertTrue(result["annotation_only_changed"])
+        self.assertFalse(result["validation_structure_changed"])
+        spec["properties"]["host_note"] = {"type": "string", "title": "Synthetic note"}
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        result = self.compare_cli(a, b, "--allow-schema-drift")["schema_comparison"]["idea"]
+        self.assertEqual(result["classification"], "compatible_drift")
+        self.assertTrue(result["annotations_changed"])
+
+    def test_compare_occurrence_order_with_additions_and_removals(self):
+        for a, b, added, removed, sequence in (
+                (["a", "b"], ["b", "a", "c"], 1, 0, "mixed"),
+                (["c", "a", "b"], ["b", "a"], 0, 1, "mixed"),
+                (["a", "b"], ["a", "b", "c"], 1, 0, "additions"),
+                (["a", "a", "b"], ["a", "b", "a"], 0, 0, "reordered")):
+            result = library.compare_occurrences(a, b, True)
+            self.assertEqual((result["added_count"], result["removed_count"], result["sequence"]),
+                             (added, removed, sequence))
+        bounded = library.compare_occurrences([], list(range(25)), True)
+        self.assertEqual(bounded["added_count"], 25)
+        self.assertEqual(len(bounded["added"]["entries"]), 20)
+        self.assertTrue(bounded["added"]["truncated"])
+
+    def test_compare_dossier_administrative_separators_and_removal(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        for root, separator in ((a, "\n"), (b, "\n\n\n")):
+            self.compare_put(root, row)
+            path = root / "context/ideas" / (row["id"] + ".md")
+            path.parent.mkdir(parents=True)
+            path.write_text(f"# {row['id']} — Context\n{separator}[Canonical record](../../ideas/records/{row['id']}.json)\n{separator}Stable body.\n", encoding="utf-8")
+        dossier = self.compare_cli(a, b, "--details", "--context-excerpts")["results"][0]["dossier"]
+        self.assertEqual(dossier["classification"], "modified")
+        self.assertFalse(dossier["body_changed"])
+        self.assertNotIn("excerpts", dossier)
+        (b / "context/ideas" / (row["id"] + ".md")).unlink()
+        dossier = self.compare_cli(a, b, "--details", "--context-excerpts")["results"][0]["dossier"]
+        self.assertEqual(dossier["classification"], "removed")
+        self.assertIsNone(dossier["after"])
+        self.assertIsNone(dossier["excerpts"]["after"])
+
+    def test_compare_actual_status_transitions_and_associated_facts(self):
+        a, b = self.compare_fixture()
+        idea = example("idea")
+        feature = example("feature")
+        feature["idea_ids"] = [idea["id"]]
+        for root in (a, b):
+            self.compare_put(root, idea)
+        self.compare_put(a, feature)
+        feature["lifecycle_status"] = "planned"
+        feature["implementation_status"] = "planned"
+        self.compare_put(b, feature)
+        report = self.compare_cli(a, b, "--domain", "relationships")
+        self.assertEqual(report["progress"]["feature"]["lifecycle_status"]["transitions"],
+                         [{"before": "proposed", "after": "planned", "count": 1}])
+        self.assertEqual(report["relationships"]["canonical_edges"]["added"], 0)
+        self.assertEqual(report["results"][0]["id"], idea["id"])
+        self.assertEqual(report["results"][0]["classification"], "unchanged")
+        self.assertTrue(report["results"][0]["derived_relationship_affected"])
+
+
+    def test_compare_combined_progress_preserves_applicability(self):
+        a, b = self.compare_fixture()
+        idea = example("idea")
+        feature = example("feature")
+        feature["idea_ids"] = [idea["id"]]
+        for root in (a, b):
+            self.compare_put(root, idea)
+            self.compare_put(root, feature)
+        idea["importance"] = "high"
+        feature["lifecycle_status"] = "planned"
+        feature["implementation_status"] = "planned"
+        self.compare_put(b, idea)
+        self.compare_put(b, feature)
+        report = self.compare_cli(a, b)
+        combined = report["progress"]["combined"]
+        self.assertEqual(sum(combined["lifecycle_status"]["before"].values()), 2)
+        self.assertEqual(combined["importance"]["before"]["inapplicable"], 1)
+        self.assertEqual(combined["importance"]["after"]["high"], 1)
+        self.assertEqual(combined["lifecycle_status"]["transitions"],
+                         [{"before": "proposed", "after": "planned", "count": 1}])
+        markdown = self.compare_cli(a, b, "--details", fmt="markdown")
+        self.assertIn("| lifecycle_status | proposed | planned | 1 |", markdown)
+
+    def test_compare_dossier_text_is_lazy_and_digest_checked(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        self.compare_put(a, row)
+        path = a / "context/ideas" / (row["id"] + ".md")
+        path.parent.mkdir(parents=True)
+        path.write_text(f"# {row['id']} — Context\n\n[Canonical record](../../ideas/records/{row['id']}.json)\n\nInitial body.\n", encoding="utf-8")
+        snapshot = library.compare_load(a, "before", None)
+        dossier = snapshot["dossiers"][row["id"]]
+        self.assertNotIn("body", dossier)
+        self.assertEqual(library.compare_dossier_text(snapshot, dossier, "before"), "Initial body.\n")
+        path.write_bytes(path.read_bytes() + b"Changed.\n")
+        with self.assertRaisesRegex(ValueError, "before catalog dossier: dossier changed"):
+            library.compare_dossier_text(snapshot, dossier, "before")
+
 if __name__ == "__main__":
     unittest.main()
