@@ -1,0 +1,24 @@
+name: README candidate walkthrough
+on:
+  push:
+    branches: [readme-hq]
+    paths:
+      - 'versions/v0.0.2/**'
+      - '.github/workflows/readme-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  walkthrough:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a7b46c2889551ce8558526ecbed7e13d43c97f04
+          path: pinned-product
+      - name: Replay documented synthetic example
+        run: python versions/v0.0.2/check_walkthrough.py pinned-product/packages/provenistem
