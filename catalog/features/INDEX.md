@@ -25,3 +25,4 @@
 | FEAT-000019 | Intelligent idea prioritization | verified | implemented |
 | FEAT-000020 | Conversation-to-catalog capture and reconciliation | verified | implemented |
 | FEAT-000021 | Advanced catalog search and filtering | verified | implemented |
+| FEAT-000022 | Catalog revision comparison and change intelligence | verified | implemented |

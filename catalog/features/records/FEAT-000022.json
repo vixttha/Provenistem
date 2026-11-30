@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000022",
+  "title": "Catalog revision comparison and change intelligence",
+  "summary": "Optional read-only deterministic comparison of two explicit catalog roots for humans and LLMs, with independent validation, standard-v1 schema compatibility, exact record identity, five primary change classes, field-aware collections, evidence occurrences, decisions, dossier digests, direct and derived relationship effects, recorded progress distributions, filters, bound pagination and shared Markdown/JSON reports. Canonical records remain authoritative.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000015"
+  ],
+  "acceptance_criteria": [
+    "Compare two explicitly selected independently validated stable catalog inputs, enforce supported standard-v1 schema compatibility and opt-in drift, distinguish exact identity, semantic/representation changes and five primary classes, compare all canonical fields and compatible extensions, preserve explicit states and exact collection occurrences.",
+    "Report direct and reverse relationship changes without double counting, recorded decision/evidence/dossier differences and progress distributions without inferring authorization or fulfillment; preserve global accounting, bounded disclosure, deterministic filters and pagination with dual catalog bases and request binding, shared Markdown/JSON, fail-closed and read-only behavior.",
+    "All 44 bounded acceptance criteria accepted; six existing product files modified, no new dependencies or schema changes, preserve 23/26/33-file profiles, 174 production baseline and 196 previous candidate portable tests, historical licensing, previous snapshots and VIB state. Actual ordinary main-push CI passed 197 portable and 197 copied tests per OS."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46346309380",
+      "https://github.com/vixttha/Provenistem/actions/runs/46346309426",
+      "https://github.com/vixttha/Provenistem/actions/runs/46346309373",
+      "https://github.com/vixttha/Provenistem/actions/runs/46346309399",
+      "https://github.com/vixttha/Provenistem/actions/runs/46347036029",
+      "https://github.com/vixttha/Provenistem/actions/runs/46347036170"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved exact candidate integrated via PR #47 with identical tree 223a2ff09506e635e25ed51a102958dc00c6251b, six approved product files only; optional comparison helper and documentation.",
+      "source_sha": "a7b46c2889551ce8558526ecbed7e13d43c97f04",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/47"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push Ubuntu and Windows passed 197 original portable and 197 copied tests per platform (174 production baseline plus 23 additive), 11 lifecycle and 10 modularity tests, protected licensing and exact historical MIT fixture 4b57d194e8f79351dd41a548e7c0a574c97ecb94; no reported skips or failures.",
+      "source_sha": "a7b46c2889551ce8558526ecbed7e13d43c97f04",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46347036029"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push engineering-law jobs passed on existing free public Ubuntu and Windows runners.",
+      "source_sha": "a7b46c2889551ce8558526ecbed7e13d43c97f04",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46347036170"
+    },
+    {
+      "kind": "audit",
+      "claim": "Final bounded same-thread Internal Auditor and Head review accepted all 44 criteria. No advanced qualification or independent-agent attestation. Stable trusted inputs required; no atomic isolation, total-memory, secret detection, project identity or revision/evidence authentication guarantee. Concurrent schema/numeric mutation observations and cap-test diagnostic improvement retained as documented residuals; owner accepted. Dogfood starter not upgraded and live-host comparison not exercised.",
+      "source_sha": "927b7e012e7e197bb4b683dd46730e95b75748ad",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/46#issuecomment-7267869814"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact-head CodeRabbit success with minimal merge and security architecture risk; both actionable findings resolved, no unresolved threads. IA-015-001 through IA-015-006 retained; final fingerprint membership correction tested in both namespaces and both original/copied packages on Ubuntu and Windows.",
+      "source_sha": "927b7e012e7e197bb4b683dd46730e95b75748ad",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/runs/141609352714"
+    },
+    {
+      "kind": "other",
+      "claim": "Version snapshot v0.0.2.15 created and read back at exact verified main merge; no release membership asserted.",
+      "source_sha": "a7b46c2889551ce8558526ecbed7e13d43c97f04",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.15"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}
