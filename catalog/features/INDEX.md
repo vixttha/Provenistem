@@ -24,3 +24,4 @@
 | FEAT-000018 | Dedicated contextual dossiers for ideas and features | verified | implemented |
 | FEAT-000019 | Intelligent idea prioritization | verified | implemented |
 | FEAT-000020 | Conversation-to-catalog capture and reconciliation | verified | implemented |
+| FEAT-000021 | Advanced catalog search and filtering | verified | implemented |

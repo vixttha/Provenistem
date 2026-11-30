@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000021",
+  "title": "Advanced catalog search and filtering",
+  "summary": "Optional read-only deterministic catalog search for humans and LLMs with normalized literal terms and phrases, exact IDs, 11 searchable field selectors, 20 structured filter dimensions, direct relationship filters, separately recorded and derived status facts, relevance ordering, category discovery, bounded revision-bound pagination, and shared Markdown/JSON reports. Canonical records and existing command semantics remain authoritative.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000012"
+  ],
+  "acceptance_criteria": [
+    "Support explicit manual and optional dependency-free search; normalized literal text and exact IDs, 11 field selectors, 20 structured filter dimensions, AND across and OR within dimensions, metadata applicability and explicit contextual dossier matching. Preserve previous actions and canonical schemas.",
+    "Support four direct relationship groups, separately identified associated-feature distributions, deterministic relevance and sorting, match explanations, category discovery, bounded pagination, catalog and normalized query digests, and shared Markdown/JSON output with bounded disclosure and fail-closed validation. No automatic writes or remote fetching.",
+    "All 36 bounded acceptance criteria accepted; six existing product files modified, no new dependencies, preserve 23/26/33-file installation profiles, all 156 prior portable tests, historical licensing, prior snapshots and VIB state. Actual ordinary main-push CI passed with 174 portable and 174 copied tests per OS."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46319402448",
+      "https://github.com/vixttha/Provenistem/actions/runs/46319402557",
+      "https://github.com/vixttha/Provenistem/actions/runs/46319402563",
+      "https://github.com/vixttha/Provenistem/actions/runs/46319402437",
+      "https://github.com/vixttha/Provenistem/actions/runs/46326637478",
+      "https://github.com/vixttha/Provenistem/actions/runs/46326637476"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved exact candidate integrated via PR #45 with identical tree 9e9c1b4b7b63469e16d91d3ff43cda9e69284584, six approved product files only; optional search helper and documentation.",
+      "source_sha": "ca642eb48acedb509556a0b2274a250d871ecd14",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/45"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push Ubuntu and Windows jobs passed 174 original portable and 174 copied tests per platform (156 previous and 18 focused additions), 11 lifecycle and 10 modularity tests, protected licensing and exact historical MIT fixture 4b57d194e8f79351dd41a548e7c0a574c97ecb94; no reported skips.",
+      "source_sha": "ca642eb48acedb509556a0b2274a250d871ecd14",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46326637478"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push engineering-law jobs passed on existing free public Ubuntu and Windows runners.",
+      "source_sha": "ca642eb48acedb509556a0b2274a250d871ecd14",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46326637476"
+    },
+    {
+      "kind": "audit",
+      "claim": "Final bounded same-thread Internal Auditor and Head review accepted all 36 criteria. No advanced qualification or independent-agent attestation; stable trusted checkout, eager directory enumeration and total-memory limits, no semantic completeness, revision/evidence authentication or confidentiality guarantee. Existing dogfood starter not upgraded; actual host search not exercised.",
+      "source_sha": "108f15c1ff08034509f4b89063122b88c7a5daf2",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/44#issuecomment-7264069528"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact-head CodeRabbit completed success, no actionable comments or unresolved threads, minimal merge and security architecture risk; IA-014-001 exact-ID explanation and IA-014-002 incompatible custom schema diagnostics corrected and tested.",
+      "source_sha": "108f15c1ff08034509f4b89063122b88c7a5daf2",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/runs/141525742149"
+    },
+    {
+      "kind": "other",
+      "claim": "Version snapshot v0.0.2.14 created and read back at exact verified main merge; no release membership asserted.",
+      "source_sha": "ca642eb48acedb509556a0b2274a250d871ecd14",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.14"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}
