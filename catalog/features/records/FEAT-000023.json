@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000023",
+  "title": "Historical decision intelligence and idea evolution",
+  "summary": "Optional read-only deterministic historical idea intelligence across explicitly ordered prepared catalog observations, with independent validation, standard-v1 compatibility, exact identity and presence, decision and rationale changes, ten recurrence projections, evidence occurrences, dossiers, direct and derived relationships, associated feature status changes, bounded filters and revision-bound pagination, and shared Markdown/JSON reports. Canonical records remain authoritative.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000018"
+  ],
+  "acceptance_criteria": [
+    "Support manual and optional dependency-free history using explicit ordered prepared catalog inputs, strict descriptors and complete validation, compatible schema drift opt-in, exact idea identity, independent observation metadata and gap semantics, five comparison classes and sixteen historical dimensions without inferring creation, intent, chronology or authority.",
+    "Report structured decision and rationale changes, ten exact recurrence projections, evidence occurrences, dossier full/body digests and bounded excerpts, direct and reverse relationship changes and associated feature status changes; retain global accounting, bounded disclosure, deterministic navigation, sequence/request bindings, shared Markdown/JSON and fail-closed read-only behavior.",
+    "All 52 bounded acceptance criteria supported by ordinary source and execution evidence; six existing product files modified; 197 baseline portable methods preserved and 17 added, existing 23/26/33-file profiles, historical licensing, snapshots and VIB state preserved. Actual main push CI passed 214 original and 214 copied portable tests per OS."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46355095703",
+      "https://github.com/vixttha/Provenistem/actions/runs/46355095810",
+      "https://github.com/vixttha/Provenistem/actions/runs/46355095746",
+      "https://github.com/vixttha/Provenistem/actions/runs/46355095747",
+      "https://github.com/vixttha/Provenistem/actions/runs/46355882217",
+      "https://github.com/vixttha/Provenistem/actions/runs/46355882299"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved exact candidate integrated via PR #49 with identical tree 70c3354148cf4edb798c032e6afdbdf89f19adc9; six approved product files only; optional history helper and documentation.",
+      "source_sha": "7f16b16415fcc3620106c18eaac1b3e47211569b",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/49"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push Ubuntu and Windows passed 214 original portable and 214 copied tests per platform (197 baseline plus 17 additive), 11 lifecycle and 10 modularity tests per platform, protected licensing and exact historical MIT fixture 4b57d194e8f79351dd41a548e7c0a574c97ecb94.",
+      "source_sha": "7f16b16415fcc3620106c18eaac1b3e47211569b",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46355882217"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push engineering-law jobs passed on existing free public Ubuntu and Windows runners.",
+      "source_sha": "7f16b16415fcc3620106c18eaac1b3e47211569b",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46355882299"
+    },
+    {
+      "kind": "audit",
+      "claim": "Final bounded same-thread Internal Auditor and Head review supports A01–A52; no advanced qualification or independent-agent attestation. Stable trusted prepared inputs, caller-established lineage, no source or authority authentication, SHA-256 collision resistance, logical resource limits not peak-memory/time or atomic isolation, OS argument limits, bounded disclosure not confidentiality. Owner accepted documented residual limitations. Dogfood starter not upgraded; no live host history execution asserted.",
+      "source_sha": "f4fa1c51207f54991e63300c67eb5057ff473bd9",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/48#issuecomment-7269099354"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact-head CodeRabbit success, minimal merge risk, low security architecture risk, documentation finding resolved, zero unresolved threads. Trivial advisory: aggregate byte/edge limits are enforced after loading the next catalog; accepted as nonblocking under T33 and explicitly accepted by owner. IA-016-001 through IA-016-003 corrected and verified.",
+      "source_sha": "f4fa1c51207f54991e63300c67eb5057ff473bd9",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/49#pullrequestreview-6107002835"
+    },
+    {
+      "kind": "other",
+      "claim": "Version snapshot v0.0.2.16 created and read back at exact verified main merge; no release membership asserted.",
+      "source_sha": "7f16b16415fcc3620106c18eaac1b3e47211569b",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.16"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}
