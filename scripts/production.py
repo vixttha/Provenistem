@@ -63,11 +63,12 @@ def build(kit, out):
             expected["feature:"+feature["id"]]=locations
         pin["lookup_citations"]=expected
         (evidence/"pin.json").write_bytes((json.dumps(pin,indent=2)+"\n").encode())
-    replay(out,collect=True)
+    replay(out)
 
-def replay(out,collect=False):
+def replay(out):
     evidence=out/"evidence"
     pin=load(evidence/"pin.json")
+    require(pin==load(PROD/"pin.json"),"durable production pin mismatch")
     manifest=load(PROD/"manifest.json")
     require(pin["source"]==manifest["source_commit"],"source pin mismatch")
     require(set(pin["lookup_citations"])=={"feature:"+f["id"] for f in manifest["features"] if "implemented_in" in f},"incomplete implementation coverage")
@@ -86,14 +87,9 @@ def replay(out,collect=False):
     cli("verify",base+["--source",pin["source"],"--archive-sha256","0"*64],reject="Archive SHA-256 mismatch")
     cli("verify",base+["--source","0"*40,"--archive-sha256",pin["archive_sha256"]],reject="Archive source commit mismatch")
     require(before=={p.name:digest(p) for p in archive.glob("*.json")},"archive modified")
-    if collect:
-        for name in ("graph","receipt","pin"):
-            data=(evidence/(name+".json")).read_text(encoding="utf-8")
-            for offset in range(0,len(data),1000):
-                print("PROD_CHUNK "+json.dumps({"name":name,"offset":offset,"text":data[offset:offset+1000]},ensure_ascii=True),flush=True)
-    elif (PROD/"pin.json").exists():
-        for name in ("graph","receipt","pin"):
-            require((PROD/(name+".json")).read_bytes()==(evidence/(name+".json")).read_bytes(),"committed production bytes mismatch: "+name)
+    for name in ("graph","receipt","pin"):
+        require((PROD/(name+".json")).is_file(),"committed production evidence absent: "+name)
+        require((PROD/(name+".json")).read_bytes()==(evidence/(name+".json")).read_bytes(),"committed production bytes mismatch: "+name)
     print("PRODUCTION REPLAY PASS: "+str(len(pin["lookup_citations"]))+" exact implementation lookups",flush=True)
 
 if __name__=="__main__":

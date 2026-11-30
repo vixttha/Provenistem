@@ -8,7 +8,7 @@ A GitHub-capable agent can read the selected graph JSON and receipt directly, an
 
 ```sh
 python scripts/agent-query.py --version v0.0.2.16
-python scripts/agent-query.py --production --query history
+python scripts/agent-query.py --production --query historical
 python scripts/agent-query.py --production --query documentation
 ```
 

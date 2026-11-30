@@ -86,4 +86,5 @@ jobs:
         run: |
           python scripts/replay-archives.py "$RUNNER_TEMP/provenistem-replay"
           python scripts/production.py replay "$RUNNER_TEMP/provenistem-replay/production"
+          python scripts/test-agent-access.py "$RUNNER_TEMP/provenistem-replay"
           test -z "$(git status --porcelain)"

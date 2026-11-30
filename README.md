@@ -4,14 +4,7 @@ This branch holds Provenistem's Veraphify workspace. Its Graphify manifests
 link selected capabilities to documentation, implementation, and test
 definitions at the exact version commits.
 
-| Provenistem version | Source commit | Feature map | Manifest |
-| --- | --- | --- | --- |
-| v0.0.1 | [5a689fb](https://github.com/vixttha/Provenistem/tree/5a689fbe3d6a6b26d77709889e28e1e02de363fc) | [Graph](graphs/v0.0.1/graph.json) · [Receipt](graphs/v0.0.1/receipt.json) | [Historical starter](manifests/v0.0.1.json) |
-| v0.0.2 | [e36fcd6](https://github.com/vixttha/Provenistem/tree/e36fcd6d12633395e9b573228c0797ade9e775b0) | [Graph](graphs/v0.0.2/graph.json) · [Receipt](graphs/v0.0.2/receipt.json) | [Portable tracker](manifests/v0.0.2.json) |
-| v0.0.2.1 | [0bacde8](https://github.com/vixttha/Provenistem/tree/0bacde8bcc8311fd3c08be371b4e76e524f35cd7) | [Graph](graphs/v0.0.2.1/graph.json) · [Receipt](graphs/v0.0.2.1/receipt.json) | [Manifest](manifests/v0.0.2.1.json) |
-| v0.0.2.2 | [bc7c028](https://github.com/vixttha/Provenistem/tree/bc7c0287ea62a72e6c5cc654fca61d1ac0c0de34) | [Graph](graphs/v0.0.2.2/graph.json) · [Receipt](graphs/v0.0.2.2/receipt.json) | [Manifest](manifests/v0.0.2.2.json) |
-| v0.0.2.3 | [5e1a60b](https://github.com/vixttha/Provenistem/tree/5e1a60b99dc64b8618dff1de3acb25a89490fc7d) | [Graph](graphs/v0.0.2.3/graph.json) · [Receipt](graphs/v0.0.2.3/receipt.json) | [Manifest](manifests/v0.0.2.3.json) |
-| v0.0.2.4 | [9f321b6](https://github.com/vixttha/Provenistem/tree/9f321b6142d77112f3f32b9d0d31e748a47a1915) | [Graph](graphs/v0.0.2.4/graph.json) · [Receipt](graphs/v0.0.2.4/receipt.json) | [Manifest](manifests/v0.0.2.4.json) |
+[Complete graph index](graphs/README.md): 18 immutable historical snapshots and one separate current production revision. [Agent query guide](AGENT-QUERY.md).
 
 The [public GitHub workflow](.github/workflows/veraphify.yml) builds each map
 twice, verifies it with Graphify MCP, imports it into Veraphify, and checks the
@@ -46,11 +39,9 @@ apply to their respective files.
 
 ## Issue #22 — canonical workspace migration
 
-The lowercase `veraphify` branch is preserved at its historical commit
-`574baa77833e00ef1b23b7b768c7abdbfece8a2e`. This migration targets the
-canonical `Veraphify` branch; it never merges into product main. Use the exact
-branch name, especially on case-insensitive filesystems: check out a single
-ref rather than fetching both case variants into a local ref namespace.
+The former lowercase `veraphify` ref is no longer present. Its historical commit
+`574baa77833e00ef1b23b7b768c7abdbfece8a2e` remains an ancestor of this workspace.
+Use the canonical `Veraphify` branch; this workspace never merges into product main.
 
 Forward checkpoint manifests: [v0.0.2.1](manifests/v0.0.2.1.json),
 [v0.0.2.2](manifests/v0.0.2.2.json), [v0.0.2.3](manifests/v0.0.2.3.json),
@@ -73,3 +64,7 @@ the relocated handoff-profile import. No upstream upgrade or runtime logic
 change is included.
 
 Forward map and pin collection: [run 46005296719, attempt 1](https://github.com/vixttha/Provenistem/actions/runs/46005296719/attempts/1), workspace head `604aed43107752fc1a9d96f75a5ddc1824b08038`. All new graph/receipt bytes are checked in; the strict workflow re-derives and compares them, and verifies archive pins in separate Ubuntu and Windows replay jobs. Archive payloads remain regenerable CI outputs, not permanent Git blobs.
+
+## Current production graph
+
+The latest mapped production revision is [1d61ae6](https://github.com/vixttha/Provenistem/commit/1d61ae65da663ed9958ea400549aefecd1b19c3e), with README v0.0.5. The accepted product remains v0.0.2.16. Its earlier historical graph and pins are immutable; the production graph and its separate archive pin are in [production/](production/). Collection evidence: [run 46454061067](https://github.com/vixttha/Provenistem/actions/runs/46454061067). Final strict replay and agent query checks are required by the workflow. Archive payloads remain regenerable CI artifacts, not committed payloads.

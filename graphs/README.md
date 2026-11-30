@@ -24,3 +24,13 @@ Each version has a deterministic Graphify feature-evidence map and a Veraphify r
 | v0.0.2.16 | `7f16b16415fcc3620106c18eaac1b3e47211569b` | [graph.json](./v0.0.2.16/graph.json) | [receipt.json](./v0.0.2.16/receipt.json) |
 
 The corresponding durable Veraphify archive digest and graph/receipt SHA-256 values are recorded in [archive-pins.json](../archive-pins.json). Rebuild and strict read-only replay are performed by the public GitHub Actions workflow.
+
+## Separate current production snapshot
+
+The accepted v0.0.2.16 historical graph above is unchanged. [PR #51](https://github.com/vixttha/Provenistem/pull/51) published README v0.0.5 and supporting documentation at [1d61ae6](https://github.com/vixttha/Provenistem/commit/1d61ae65da663ed9958ea400549aefecd1b19c3e) without changing any of the 33 portable package files. This additional graph is not a new product version.
+
+| Scope | Source | Graph | Receipt | Pin |
+|---|---|---|---|---|
+| v0.0.2.16 production / README v0.0.5 | `1d61ae65da663ed9958ea400549aefecd1b19c3e` | [graph](../production/graph.json) | [receipt](../production/receipt.json) | [pin](../production/pin.json) |
+
+The production map includes 111 nodes, 181 relationships, 17 selected feature nodes and 14 exact implementation lookups. It uses the same v0.0.2.16 selector with an isolated archive directory (`production/archive` inside the workflow artifact). Never overwrite the historical archive entry. [Agent access guide](../AGENT-QUERY.md).

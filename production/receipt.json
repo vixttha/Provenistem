@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/Provenistem",
+  "source_commit": "1d61ae65da663ed9958ea400549aefecd1b19c3e",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "280f06d5542956ee753cccb7ce2933f15ee866ee391d830bd3c8dd4b0173f2f6",
+  "nodes": 111,
+  "edges": 181,
+  "feature_links": {
+    "feature:advanced-search": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:catalog-comparison": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:catalog-reconciliation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:clickable-navigation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:contextual-dossiers": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:conversation-capture": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:engineering-laws": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1
+    },
+    "feature:evidence-status": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:generated-indexes": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:historical-intelligence": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:idea-prioritization": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:linked-records": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:production-documentation": {
+      "documented_in": 3,
+      "changed_in": 2,
+      "tested_by": 1
+    },
+    "feature:production-examples": {
+      "documented_in": 2,
+      "changed_in": 2,
+      "tested_by": 2
+    },
+    "feature:prospective-license-guard": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:record-validation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:reverse-relationships": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    }
+  },
+  "source_files": [
+    "ENGINEERING-LAWS.md",
+    "README.md",
+    "docs/ADOPTION.md",
+    "docs/AGENT-INTEGRATION.md",
+    "docs/ARCHITECTURE.md",
+    "docs/CAPABILITIES.md",
+    "docs/DEVELOPMENT.md",
+    "docs/ENGINEERING-ASSURANCE.md",
+    "docs/GETTING-STARTED.md",
+    "docs/README.md",
+    "docs/TECHNICAL-REFERENCE.md",
+    "docs/VERSION-HISTORY.md",
+    "examples/README.md",
+    "examples/check_adoption.py",
+    "examples/check_walkthrough.py",
+    "examples/fixtures/feature.json",
+    "examples/fixtures/idea.json",
+    "packages/provenistem/LIBRARY-AGENT-GUIDE.md",
+    "packages/provenistem/README.md",
+    "packages/provenistem/docs/LIFECYCLE.md",
+    "packages/provenistem/tests/test_adopter_profiles.py",
+    "packages/provenistem/tests/test_library.py",
+    "packages/provenistem/tests/test_modularity_contract.py",
+    "packages/provenistem/tools/library.py",
+    "packages/provenistem/tools/license_guard.py"
+  ],
+  "source_sha256": {
+    "ENGINEERING-LAWS.md": "2f507e6b362e1a4a92e5bc212808c16034c149738b83dbf4fb67fca4818714c2",
+    "README.md": "efa59cbe45f301cb1284bbc883dca73e9b7273c18af488df54595ffeeeea219f",
+    "docs/ADOPTION.md": "20becc71d015951f595631686aa2758cd062704171af0473c7075f89227f22b6",
+    "docs/AGENT-INTEGRATION.md": "d2f53c6cb2e531bf634cf8bec0195109b3d091d8e3676cfc0886058ccbab95b0",
+    "docs/ARCHITECTURE.md": "a755bfc967d40df00f8ae1e845fe2db99fabfb7f382f62ffdb41f560234440fe",
+    "docs/CAPABILITIES.md": "86668f90bf1d4a445d570345b4f9ca2ea11e200dc427772c49ed8ec9275e4257",
+    "docs/DEVELOPMENT.md": "06a7d00dfcb33079b1e1ac2e44bc5b513c6bec612f86bf8619cfad4b85fa3010",
+    "docs/ENGINEERING-ASSURANCE.md": "b2ccb42315bd5c90c908b91f05df3a22a982b00712a8d9eda9bb01a186ad0220",
+    "docs/GETTING-STARTED.md": "b9de3b9151fb4889399934e9630277437d4132a13b5bf72fa65e20c7b75a6511",
+    "docs/README.md": "bd053038a9ff45294f6c1a473dbf2d10607808ac7861ff2a33a71f052355f1f2",
+    "docs/TECHNICAL-REFERENCE.md": "4e73e4346612c33e81a3fa45c4f0dfafa52277568259ed2766cd990c390eb79b",
+    "docs/VERSION-HISTORY.md": "c98f863f5bc89edf66930dbba622355d38caec827f65c57e93faac074d716659",
+    "examples/README.md": "caa5790ae64220bcca6bf6186cf98030e8665376834db291e64ab7ff639f9258",
+    "examples/check_adoption.py": "e87a17ce6156ac18a2fd0b56cd1324723cdddd107ca5c3ee2f3ba5f7c2c7afc7",
+    "examples/check_walkthrough.py": "7103897d88a38813aeb8a9315d50eb247df46ee5c63f54cbe2cb7c3235fded6d",
+    "examples/fixtures/feature.json": "5043c170be05f598f77cb5759a1ff42923a6bbaa9af28675ac55fe65d3271240",
+    "examples/fixtures/idea.json": "9110b61677c6ed0d0fb04cc6024925eb0d0c6c3cde421a0ad01025d43fcf79e1",
+    "packages/provenistem/LIBRARY-AGENT-GUIDE.md": "b676977be9b8d57556d9ed54b2a87a7a3d20d272872da3f1a94379a34f3bdc7c",
+    "packages/provenistem/README.md": "8b1f3d0bc79f0670b0882503c15d4e809c0fba88a1b3a7d31ca29a91d3243284",
+    "packages/provenistem/docs/LIFECYCLE.md": "f4aaf437a2c9a1cd5f6fa7411652dbe325ec8743274d026f3ce9dc053a10cd13",
+    "packages/provenistem/tests/test_adopter_profiles.py": "906c3a67f4f293ea408f04102b737c8ec17ba470bf51dd5e1d9681ed9f129155",
+    "packages/provenistem/tests/test_library.py": "051ab4e67cd303bc22cf189d0c9b36973f46788322375f4793e5c93ce320cc2a",
+    "packages/provenistem/tests/test_modularity_contract.py": "48d3d16470e8b7bd3267b9129d8c21e937f57ae0d6401b3c5b833d6eb7e70a1a",
+    "packages/provenistem/tools/library.py": "be3669ff16601ef184b914874913ed27e1ac223ed0acf9f0fe574cd67f0680f8",
+    "packages/provenistem/tools/license_guard.py": "50b0d06b0ec8e6e92e85e6d9ed256d9ffdd599b3fdf8ab2962585ad7fa4b80bf"
+  },
+  "mcp_verified": true
+}
