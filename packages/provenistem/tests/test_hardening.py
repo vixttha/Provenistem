@@ -653,5 +653,16 @@ class HardeningTests(unittest.TestCase):
         self.assertIn(b"after catalog", result.stderr)
         self.assertNotIn(b"Traceback", result.stderr)
 
+
+    def test_compare_optional_standard_field_cannot_become_required(self):
+        path = self.root / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        spec["required"].append("decision")
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        self.assertIn("incompatible required properties",
+                      self.compare_negative("--allow-schema-drift"))
+        # The same schema on both sides, even with no records, must fail.
+        self.assertIn("incompatible required properties", self.compare_negative())
+
 if __name__ == "__main__":
     unittest.main()

@@ -2358,7 +2358,9 @@ def compare_schema_check(spec, kind):
     if not set(standard["properties"]) <= props.keys():
         raise ValueError("incompatible standard v1 properties")
     required = set(spec.get("required", []))
-    if not set(standard["required"]) <= required or not required <= props.keys():
+    # Required standard fields must match exactly; only declared host-owned
+    # extension fields may introduce additional required properties.
+    if required & standard["properties"].keys() != set(standard["required"]) or not required <= props.keys():
         raise ValueError("incompatible required properties")
     projected = dict(spec)
     projected["properties"] = {k: props[k] for k in standard["properties"]}
