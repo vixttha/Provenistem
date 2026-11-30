@@ -1,0 +1,572 @@
+{
+  "schema_version": 1,
+  "readme_version": "v0.0.1",
+  "status": "established_baseline_not_homepage_published",
+  "product_version": "v0.0.2.15",
+  "product_commit": "a7b46c2889551ce8558526ecbed7e13d43c97f04",
+  "project_catalog_commit": "8021c1f917afb2583bf7ac006520a31f76256f24",
+  "prior_homepage_blob": "d0f9b53120782496f143e8a818e56ef1d24868bb",
+  "technique_library_commit": "88feb6971d2f49c530535f09d0defb1e9e1808bf",
+  "technique_roster_count": 144,
+  "selection_status": "five_design_alternatives_no_selection",
+  "validation": {
+    "roster_membership": "pass",
+    "active_status": "pass",
+    "unique_within_combination": "pass",
+    "range_25_to_50": "pass",
+    "section_placement": "specified",
+    "target_walkthrough": "not_run",
+    "rendered_review": "not_run",
+    "publication": "not_authorized"
+  },
+  "combinations": [
+    {
+      "id": "A",
+      "name": "Balanced product reference",
+      "path": "combinations/balanced-product.md",
+      "count": 41,
+      "technique_ids": [
+        "project-purpose-statement",
+        "audience-and-use-cases",
+        "project-status-and-maturity",
+        "scope-boundaries",
+        "independent-version-lines",
+        "distinguish-source-from-the-shipped-product",
+        "clear-heading-hierarchy",
+        "descriptive-link-labels",
+        "consistent-terms",
+        "license-and-reuse-link",
+        "permanent-proof-links",
+        "draft-archive-and-publication-stages",
+        "value-proposition",
+        "capabilities-at-a-glance",
+        "one-prominent-first-action",
+        "role-based-entry-points",
+        "concise-comparison-table",
+        "table-of-contents-or-jump-links",
+        "architecture-or-flow-diagram",
+        "text-equivalent-for-a-chart-or-diagram",
+        "minimal-working-example",
+        "sample-fixture-or-starter-input",
+        "screenshot-or-result-preview",
+        "asset-caption-and-provenance",
+        "purpose-specific-image-alternatives",
+        "prerequisites-next-to-the-task",
+        "starting-directory-and-checkout",
+        "copyable-quickstart",
+        "first-success-milestone",
+        "next-action-after-success",
+        "show-how-to-enable-optional-capabilities",
+        "progressive-disclosure",
+        "agent-instruction-pointer",
+        "give-each-public-package-its-own-readme-entry-point",
+        "claim-scope-labels",
+        "declared-versus-observed-evidence",
+        "known-limitations-and-workarounds",
+        "changelog-and-version-navigation",
+        "roadmap-pointer",
+        "lightweight-link-verification",
+        "rendered-review-at-two-widths"
+      ],
+      "sections": [
+        {
+          "name": "Opening and value",
+          "application": "Define persistent ideas/features, no mandatory service; route human, agent and maintainer.",
+          "acceptance": "Reader identifies purpose, maturity and first task without scrolling through technical details.",
+          "technique_ids": [
+            "value-proposition",
+            "capabilities-at-a-glance",
+            "one-prominent-first-action",
+            "role-based-entry-points",
+            "concise-comparison-table",
+            "table-of-contents-or-jump-links"
+          ]
+        },
+        {
+          "name": "Visual explanation",
+          "application": "Show two canonical libraries, optional derived outputs and a synthetic linked idea/feature pair.",
+          "acceptance": "Diagram agrees with scope lock; text-only path explains all links; example contains no real host data.",
+          "technique_ids": [
+            "architecture-or-flow-diagram",
+            "text-equivalent-for-a-chart-or-diagram",
+            "minimal-working-example",
+            "sample-fixture-or-starter-input",
+            "screenshot-or-result-preview",
+            "asset-caption-and-provenance",
+            "purpose-specific-image-alternatives"
+          ]
+        },
+        {
+          "name": "First useful action",
+          "application": "Browse project catalog first, then optional Python check in the pinned blank starter; separate adoption from browsing.",
+          "acceptance": "Pinned catalog opens; exact command and working directory are checked; no host write or misleading install claim.",
+          "technique_ids": [
+            "prerequisites-next-to-the-task",
+            "starting-directory-and-checkout",
+            "copyable-quickstart",
+            "first-success-milestone",
+            "next-action-after-success",
+            "show-how-to-enable-optional-capabilities"
+          ]
+        },
+        {
+          "name": "Evidence and navigation",
+          "application": "Point to package, agent guide, version snapshot, existing CI, known limits and future ideas.",
+          "acceptance": "Check exact links, claim labels and narrow rendering; current homepage is not marked published.",
+          "technique_ids": [
+            "progressive-disclosure",
+            "agent-instruction-pointer",
+            "give-each-public-package-its-own-readme-entry-point",
+            "claim-scope-labels",
+            "declared-versus-observed-evidence",
+            "known-limitations-and-workarounds",
+            "changelog-and-version-navigation",
+            "roadmap-pointer",
+            "lightweight-link-verification",
+            "rendered-review-at-two-widths"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Human-first adoption and first success",
+      "path": "combinations/human-first-adoption.md",
+      "count": 43,
+      "technique_ids": [
+        "project-purpose-statement",
+        "audience-and-use-cases",
+        "project-status-and-maturity",
+        "scope-boundaries",
+        "independent-version-lines",
+        "distinguish-source-from-the-shipped-product",
+        "clear-heading-hierarchy",
+        "descriptive-link-labels",
+        "consistent-terms",
+        "license-and-reuse-link",
+        "permanent-proof-links",
+        "draft-archive-and-publication-stages",
+        "one-prominent-first-action",
+        "role-based-entry-points",
+        "capabilities-at-a-glance",
+        "concise-comparison-table",
+        "installation-methods",
+        "guest-or-offline-first-run",
+        "copy-in-or-template-adoption-path",
+        "prerequisites-next-to-the-task",
+        "starting-directory-and-checkout",
+        "describe-what-the-installer-changes",
+        "preview-changes-before-applying-them",
+        "give-readers-an-upgrade-preflight",
+        "upgrade-or-migration-route",
+        "show-the-permissions-automation-needs",
+        "label-ownership-of-installation-channels",
+        "sample-fixture-or-starter-input",
+        "minimal-working-example",
+        "first-success-milestone",
+        "save-or-persistence-checkpoint",
+        "expected-output-contract",
+        "explain-what-happens-when-a-step-is-repeated",
+        "recovery-beside-the-failed-step",
+        "next-action-after-success",
+        "copyable-quickstart",
+        "exact-revision-walkthrough",
+        "clean-consumer-adoption-test",
+        "offer-a-smoke-test-and-a-full-reproduction-separately",
+        "task-local-help-link",
+        "known-limitations-and-workarounds",
+        "lightweight-link-verification",
+        "rendered-review-at-two-widths"
+      ],
+      "sections": [
+        {
+          "name": "Choose a route",
+          "application": "Start with browser-only viewing; compare manual, tools and tests profiles.",
+          "acceptance": "Reader selects a route; no mandatory Python, service or cost claim beyond actual requirements.",
+          "technique_ids": [
+            "one-prominent-first-action",
+            "role-based-entry-points",
+            "capabilities-at-a-glance",
+            "concise-comparison-table",
+            "installation-methods",
+            "guest-or-offline-first-run"
+          ]
+        },
+        {
+          "name": "Copy and inspect",
+          "application": "Pin reviewed package; explain 23/26/33 file profiles, collision checks and required license files; optional planner is read-only.",
+          "acceptance": "A clean consumer rehearsal preserves host files and records; no whole-workspace merge or unauthorized installation.",
+          "technique_ids": [
+            "copy-in-or-template-adoption-path",
+            "prerequisites-next-to-the-task",
+            "starting-directory-and-checkout",
+            "describe-what-the-installer-changes",
+            "preview-changes-before-applying-them",
+            "give-readers-an-upgrade-preflight",
+            "upgrade-or-migration-route",
+            "show-the-permissions-automation-needs",
+            "label-ownership-of-installation-channels"
+          ]
+        },
+        {
+          "name": "First record",
+          "application": "Use synthetic examples, show stable IDs and canonical record/index distinction; repeat safely.",
+          "acceptance": "A reader locates example and recognizes first record; starter-only checks are not run on populated hosts.",
+          "technique_ids": [
+            "sample-fixture-or-starter-input",
+            "minimal-working-example",
+            "first-success-milestone",
+            "save-or-persistence-checkpoint",
+            "expected-output-contract",
+            "explain-what-happens-when-a-step-is-repeated",
+            "recovery-beside-the-failed-step",
+            "next-action-after-success"
+          ]
+        },
+        {
+          "name": "Checks and help",
+          "application": "Optional Python validation and exact walkthrough evidence; link existing package and human guidance.",
+          "acceptance": "Rehearse actual copy and check steps at pinned revision; label skipped steps; check links and narrow layout.",
+          "technique_ids": [
+            "copyable-quickstart",
+            "exact-revision-walkthrough",
+            "clean-consumer-adoption-test",
+            "offer-a-smoke-test-and-a-full-reproduction-separately",
+            "task-local-help-link",
+            "known-limitations-and-workarounds",
+            "lightweight-link-verification",
+            "rendered-review-at-two-widths"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Agent-native architectural reference",
+      "path": "combinations/agent-architecture.md",
+      "count": 41,
+      "technique_ids": [
+        "project-purpose-statement",
+        "audience-and-use-cases",
+        "project-status-and-maturity",
+        "scope-boundaries",
+        "independent-version-lines",
+        "distinguish-source-from-the-shipped-product",
+        "clear-heading-hierarchy",
+        "descriptive-link-labels",
+        "consistent-terms",
+        "license-and-reuse-link",
+        "permanent-proof-links",
+        "draft-archive-and-publication-stages",
+        "architecture-or-flow-diagram",
+        "text-equivalent-for-a-chart-or-diagram",
+        "capabilities-at-a-glance",
+        "map-application-files-by-purpose",
+        "human-guide-for-a-structured-inventory",
+        "list-what-each-format-can-read-write-and-preserve",
+        "agent-instruction-pointer",
+        "expose-discovery-metadata-through-the-readme",
+        "link-the-machine-readable-interface-contract",
+        "explain-where-project-decisions-are-made",
+        "show-the-permissions-automation-needs",
+        "identify-the-source-of-truth-when-repositories-are-mirrored",
+        "role-based-entry-points",
+        "document-the-scripting-interface",
+        "show-how-to-enable-optional-capabilities",
+        "expected-output-contract",
+        "show-how-to-retrieve-every-page-of-results",
+        "explain-defaults-that-change-what-readers-see",
+        "safe-configuration-example",
+        "show-how-another-workflow-consumes-an-output",
+        "snapshot-source-identity",
+        "claim-scope-labels",
+        "declared-versus-observed-evidence",
+        "map-each-claim-to-the-check-that-can-reproduce-it",
+        "document-what-happens-with-concurrent-writers",
+        "known-limitations-and-workarounds",
+        "progressive-disclosure",
+        "lightweight-link-verification",
+        "rendered-review-at-two-widths"
+      ],
+      "sections": [
+        {
+          "name": "System map",
+          "application": "Show record libraries, dossiers, optional assessments/proposals and read-only views; no second authority.",
+          "acceptance": "Every edge is documented; optional inputs are distinct from canonical records and derived results.",
+          "technique_ids": [
+            "architecture-or-flow-diagram",
+            "text-equivalent-for-a-chart-or-diagram",
+            "capabilities-at-a-glance",
+            "map-application-files-by-purpose",
+            "human-guide-for-a-structured-inventory",
+            "list-what-each-format-can-read-write-and-preserve"
+          ]
+        },
+        {
+          "name": "Agent discovery",
+          "application": "Point to actual nested guide, pinned scope and machine-readable contract; explain discovery not execution authority.",
+          "acceptance": "Resolve exact file path and revision; verify existing discovery mismatch is disclosed, not silently corrected.",
+          "technique_ids": [
+            "agent-instruction-pointer",
+            "expose-discovery-metadata-through-the-readme",
+            "link-the-machine-readable-interface-contract",
+            "explain-where-project-decisions-are-made",
+            "show-the-permissions-automation-needs",
+            "identify-the-source-of-truth-when-repositories-are-mirrored",
+            "role-based-entry-points"
+          ]
+        },
+        {
+          "name": "Operational interface",
+          "application": "Explain optional CLI commands, output formats, literal search, digest-bound paging and safe inputs.",
+          "acceptance": "Commands match pinned guide; demonstrate JSON/Markdown equivalence and pagination using synthetic data only.",
+          "technique_ids": [
+            "document-the-scripting-interface",
+            "show-how-to-enable-optional-capabilities",
+            "expected-output-contract",
+            "show-how-to-retrieve-every-page-of-results",
+            "explain-defaults-that-change-what-readers-see",
+            "safe-configuration-example",
+            "show-how-another-workflow-consumes-an-output"
+          ]
+        },
+        {
+          "name": "Boundaries and verification",
+          "application": "Link existing evidence; isolate stable inputs, no concurrent writer guarantee; distinguish acceptance and release.",
+          "acceptance": "Reader locates source, claims and checks; no fake independent agent qualification or automatic write authority.",
+          "technique_ids": [
+            "snapshot-source-identity",
+            "claim-scope-labels",
+            "declared-versus-observed-evidence",
+            "map-each-claim-to-the-check-that-can-reproduce-it",
+            "document-what-happens-with-concurrent-writers",
+            "known-limitations-and-workarounds",
+            "progressive-disclosure",
+            "lightweight-link-verification",
+            "rendered-review-at-two-widths"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Evidence-first engineering reference",
+      "path": "combinations/evidence-and-trust.md",
+      "count": 41,
+      "technique_ids": [
+        "project-purpose-statement",
+        "audience-and-use-cases",
+        "project-status-and-maturity",
+        "scope-boundaries",
+        "independent-version-lines",
+        "distinguish-source-from-the-shipped-product",
+        "clear-heading-hierarchy",
+        "descriptive-link-labels",
+        "consistent-terms",
+        "license-and-reuse-link",
+        "permanent-proof-links",
+        "draft-archive-and-publication-stages",
+        "snapshot-source-identity",
+        "changelog-and-version-navigation",
+        "claim-scope-labels",
+        "declared-versus-observed-evidence",
+        "combined-commit-proof",
+        "concise-comparison-table",
+        "capabilities-at-a-glance",
+        "map-each-claim-to-the-check-that-can-reproduce-it",
+        "developer-entry-point",
+        "human-guide-for-a-structured-inventory",
+        "offer-a-smoke-test-and-a-full-reproduction-separately",
+        "exact-revision-walkthrough",
+        "turn-examples-into-regression-tests",
+        "expected-output-contract",
+        "starting-directory-and-checkout",
+        "prerequisites-next-to-the-task",
+        "copyable-quickstart",
+        "clean-consumer-adoption-test",
+        "preview-changes-before-applying-them",
+        "document-what-happens-with-concurrent-writers",
+        "known-limitations-and-workarounds",
+        "separate-diagnostic-capture-from-sharing",
+        "publication-path-verification",
+        "verify-which-readme-appears-on-the-repository-homepage",
+        "lightweight-link-verification",
+        "rendered-review-at-two-widths",
+        "send-readers-to-docs-for-their-installed-version",
+        "support-and-issue-route",
+        "turn-an-archived-readme-into-a-handoff"
+      ],
+      "sections": [
+        {
+          "name": "Status and provenance",
+          "application": "Distinguish main, snapshot, exact candidate and no release; connect records and provenance.",
+          "acceptance": "Reader can identify both version lines and which claims are directly observed versus recorded.",
+          "technique_ids": [
+            "snapshot-source-identity",
+            "changelog-and-version-navigation",
+            "claim-scope-labels",
+            "declared-versus-observed-evidence",
+            "combined-commit-proof",
+            "concise-comparison-table",
+            "capabilities-at-a-glance"
+          ]
+        },
+        {
+          "name": "Claim evidence matrix",
+          "application": "Map capability to feature ID, PR, snapshot and relevant checks; separate actual run status from acceptance claims.",
+          "acceptance": "Pinned PR #47 and CI run links resolve; no new certification or test count claim without evidence.",
+          "technique_ids": [
+            "map-each-claim-to-the-check-that-can-reproduce-it",
+            "developer-entry-point",
+            "human-guide-for-a-structured-inventory",
+            "offer-a-smoke-test-and-a-full-reproduction-separately",
+            "exact-revision-walkthrough",
+            "turn-examples-into-regression-tests",
+            "expected-output-contract"
+          ]
+        },
+        {
+          "name": "Repeatable safe reproduction",
+          "application": "Show commands in isolated blank starter, optional consumer test, preflight and failure explanation.",
+          "acceptance": "Only authorized synthetic walkthrough checks; no new CI or advanced qualification, no production data write.",
+          "technique_ids": [
+            "starting-directory-and-checkout",
+            "prerequisites-next-to-the-task",
+            "copyable-quickstart",
+            "clean-consumer-adoption-test",
+            "preview-changes-before-applying-them",
+            "document-what-happens-with-concurrent-writers",
+            "known-limitations-and-workarounds",
+            "separate-diagnostic-capture-from-sharing"
+          ]
+        },
+        {
+          "name": "Publication and maintenance",
+          "application": "Keep candidate archive distinct from homepage; link issue route and exact revision docs.",
+          "acceptance": "Check links and target homepage path, narrow rendering, headings and publication status before any future authorized promotion.",
+          "technique_ids": [
+            "publication-path-verification",
+            "verify-which-readme-appears-on-the-repository-homepage",
+            "lightweight-link-verification",
+            "rendered-review-at-two-widths",
+            "send-readers-to-docs-for-their-installed-version",
+            "support-and-issue-route",
+            "turn-an-archived-readme-into-a-handoff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Knowledge intelligence showcase",
+      "path": "combinations/knowledge-intelligence.md",
+      "count": 43,
+      "technique_ids": [
+        "project-purpose-statement",
+        "audience-and-use-cases",
+        "project-status-and-maturity",
+        "scope-boundaries",
+        "independent-version-lines",
+        "distinguish-source-from-the-shipped-product",
+        "clear-heading-hierarchy",
+        "descriptive-link-labels",
+        "consistent-terms",
+        "license-and-reuse-link",
+        "permanent-proof-links",
+        "draft-archive-and-publication-stages",
+        "value-proposition",
+        "capabilities-at-a-glance",
+        "alternatives-and-tradeoffs",
+        "role-based-entry-points",
+        "one-prominent-first-action",
+        "roadmap-pointer",
+        "architecture-or-flow-diagram",
+        "text-equivalent-for-a-chart-or-diagram",
+        "minimal-working-example",
+        "sample-fixture-or-starter-input",
+        "screenshot-or-result-preview",
+        "purpose-specific-image-alternatives",
+        "asset-caption-and-provenance",
+        "give-color-coded-information-a-text-label",
+        "show-how-to-enable-optional-capabilities",
+        "document-the-scripting-interface",
+        "expected-output-contract",
+        "show-how-to-retrieve-every-page-of-results",
+        "explain-defaults-that-change-what-readers-see",
+        "human-guide-for-a-structured-inventory",
+        "save-or-persistence-checkpoint",
+        "first-success-milestone",
+        "next-action-after-success",
+        "progressive-disclosure",
+        "agent-instruction-pointer",
+        "copy-in-or-template-adoption-path",
+        "claim-scope-labels",
+        "known-limitations-and-workarounds",
+        "changelog-and-version-navigation",
+        "lightweight-link-verification",
+        "rendered-review-at-two-widths"
+      ],
+      "sections": [
+        {
+          "name": "Product story",
+          "application": "Explain how knowledge persists; show clear reader task and two-library scope.",
+          "acceptance": "Reader distinguishes actual features from proposed roadmap and optional AI-assisted review.",
+          "technique_ids": [
+            "value-proposition",
+            "capabilities-at-a-glance",
+            "alternatives-and-tradeoffs",
+            "role-based-entry-points",
+            "one-prominent-first-action",
+            "roadmap-pointer"
+          ]
+        },
+        {
+          "name": "Visual lifecycle",
+          "application": "Use a synthetic idea/feature pair and labeled workflow from conversation proposal to explicit owner decision and records.",
+          "acceptance": "Diagram and text agree; no automatic writes or implication that a proposal authorizes implementation.",
+          "technique_ids": [
+            "architecture-or-flow-diagram",
+            "text-equivalent-for-a-chart-or-diagram",
+            "minimal-working-example",
+            "sample-fixture-or-starter-input",
+            "screenshot-or-result-preview",
+            "purpose-specific-image-alternatives",
+            "asset-caption-and-provenance",
+            "give-color-coded-information-a-text-label"
+          ]
+        },
+        {
+          "name": "Interactive knowledge tasks",
+          "application": "Show manual discovery, optional relationship, prioritize, capture, search and compare commands and output examples.",
+          "acceptance": "Examples use synthetic stable catalogs; compare both roots read-only, literal search and bound pages are accurately labeled.",
+          "technique_ids": [
+            "show-how-to-enable-optional-capabilities",
+            "document-the-scripting-interface",
+            "expected-output-contract",
+            "show-how-to-retrieve-every-page-of-results",
+            "explain-defaults-that-change-what-readers-see",
+            "human-guide-for-a-structured-inventory",
+            "save-or-persistence-checkpoint",
+            "first-success-milestone",
+            "next-action-after-success"
+          ]
+        },
+        {
+          "name": "Trust, adoption and further reading",
+          "application": "Point to scope, guide, profiles, revision evidence and limitations without turning homepage into the reference manual.",
+          "acceptance": "Verify pinned links, claim labels, text equivalents and desktop/narrow rendering.",
+          "technique_ids": [
+            "progressive-disclosure",
+            "agent-instruction-pointer",
+            "copy-in-or-template-adoption-path",
+            "claim-scope-labels",
+            "known-limitations-and-workarounds",
+            "changelog-and-version-navigation",
+            "lightweight-link-verification",
+            "rendered-review-at-two-widths"
+          ]
+        }
+      ]
+    }
+  ]
+}

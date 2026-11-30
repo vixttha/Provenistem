@@ -1,0 +1,7 @@
+# Provenistem README version history
+
+| README version | Product source | State | README |
+| --- | --- | --- | --- |
+| v0.0.1 | v0.0.2.15 / `a7b46c2889551ce8558526ecbed7e13d43c97f04` | Established baseline; homepage unchanged | [Read baseline](v0.0.1/README.md) |
+
+[Manifest](v0.0.1/manifest.json). The former unversioned homepage is preserved at its original pinned source; its blob is recorded. New drafts, accepted archives and public homepage changes must be separate, revision-bound states. No selected combination or public publication is asserted.
