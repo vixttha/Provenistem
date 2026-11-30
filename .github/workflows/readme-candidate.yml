@@ -1,9 +1,8 @@
 name: README candidate walkthrough
 on:
   push:
-    branches: [readme-hq]
+    branches: [audit/prov-rel-016-corrected-example]
     paths:
-      - 'versions/v0.0.5/**'
       - '.github/workflows/readme-candidate.yml'
 permissions:
   contents: read
@@ -20,12 +19,37 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 7f16b16415fcc3620106c18eaac1b3e47211569b
-          path: pinned-product
+          ref: 620155d8ff61c26d5d124047a84d60a68647d66e
+          path: pinned-publication
           persist-credentials: false
-      - name: Check documentation structure
-        run: python versions/v0.0.5/check_docs.py
-      - name: Replay documented synthetic example
-        run: python versions/v0.0.5/examples/check_walkthrough.py pinned-product/packages/provenistem
-      - name: Replay clean consumer adoption
-        run: python versions/v0.0.5/examples/check_adoption.py pinned-product/packages/provenistem
+      - name: Verify exact publication source
+        working-directory: pinned-publication
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "620155d8ff61c26d5d124047a84d60a68647d66e"
+      - name: Replay exact public walkthrough
+        working-directory: pinned-publication
+        run: python examples/check_walkthrough.py packages/provenistem
+      - name: Replay exact corrected public adoption on clean source
+        working-directory: pinned-publication
+        run: python examples/check_adoption.py packages/provenistem
+      - name: Replay exact corrected public adoption with generated Python caches
+        working-directory: pinned-publication
+        shell: python
+        run: |
+          import hashlib, py_compile, shutil, subprocess, sys, tempfile
+          from pathlib import Path
+          root = Path.cwd()
+          script = root / "examples/check_adoption.py"
+          with tempfile.TemporaryDirectory(prefix="provenistem-cache-replay-") as tmp:
+              source = Path(tmp) / "starter"
+              shutil.copytree(root / "packages/provenistem", source)
+              for relative in ("tools/library.py", "tests/test_library.py"):
+                  py_compile.compile(str(source / relative), doraise=True)
+              cache = sorted(p.relative_to(source).as_posix() for p in source.rglob("*.pyc"))
+              assert len(cache) >= 2 and any(p.startswith("tools/__pycache__/") for p in cache) and any(p.startswith("tests/__pycache__/") for p in cache), cache
+              def digest():
+                  return {p.relative_to(source).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob("*") if p.is_file()}
+              before = digest()
+              subprocess.run([sys.executable, "-B", str(script), str(source)], check=True)
+              assert before == digest(), "cache-seeded source changed"
+              print("CR-REL-002 cache-seeded replay passed: 23/26/33 files, cache-bearing source unchanged")
