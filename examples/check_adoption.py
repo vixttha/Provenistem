@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(prefix="provenistem-consumer-") as tmp:
         for entry in entries:
             src = source / entry
             dst = target / entry
-            if src.is_dir(): shutil.copytree(src,dst)
+            if src.is_dir(): shutil.copytree(src,dst,ignore=shutil.ignore_patterns("__pycache__"))
             else: shutil.copy2(src,dst)
         copied = digest(target)
         assert len(copied) == count and set(copied) == {e["path"] for e in plan["entries"]}
