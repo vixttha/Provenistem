@@ -1945,5 +1945,266 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual((run.returncode, run.stdout), (1, b""))
 
 
+    def traceability_cli(self, root, *flags, fmt="json", expected=0):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "tools/library.py"), "traceability",
+             "--root", str(root), "--format", fmt, *flags], capture_output=True)
+        self.assertEqual(result.returncode, expected,
+                         result.stderr.decode("utf-8", errors="replace"))
+        if expected:
+            self.assertEqual(result.stdout, b"")
+            self.assertTrue(result.stderr)
+            return result.stderr.decode("utf-8", errors="replace")
+        return json.loads(result.stdout) if fmt == "json" else result.stdout.decode("utf-8")
+
+    def test_traceability_empty_catalog_and_read_only(self):
+        _, root = self.compare_fixture()
+        before = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        report = self.traceability_cli(root)
+        self.assertEqual(report["report_schema_version"], 1)
+        self.assertEqual(report["summary"]["catalog_counts"], {"ideas": 0, "features": 0})
+        self.assertEqual(report["summary"]["matching_features"], 0)
+        self.assertEqual(report["features"], [])
+        self.assertEqual(report["pagination"]["next_offset"], None)
+        self.assertEqual(report["scope"]["release_membership"], "NOT_ASSERTED")
+        self.assertEqual({p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}, before)
+        markdown = self.traceability_cli(root, fmt="markdown")
+        self.assertIn("# Feature traceability matrix (derived)", markdown)
+        self.assertIn("No matching features.", markdown)
+        block = markdown.split("Complete structured report (inert data):\n\n", 1)[1]
+        parsed = json.loads("\n".join(line[4:] for line in block.splitlines()))
+        self.assertEqual(parsed, report)
+
+    def test_traceability_direct_multi_idea_and_reverse_relationships(self):
+        _, root = self.compare_fixture()
+        first = example("idea")
+        second = copy.deepcopy(first)
+        second["id"] = "IDEA-000002"
+        first["related_ideas"] = [second["id"]]
+        self.compare_put(root, first)
+        self.compare_put(root, second)
+        feature_one = example("feature")
+        feature_one["id"] = "FEAT-000001"
+        feature_one["idea_ids"] = [second["id"]]
+        feature_two = copy.deepcopy(feature_one)
+        feature_two["id"] = "FEAT-000002"
+        feature_two["idea_ids"] = [first["id"], second["id"]]
+        self.compare_put(root, feature_one)
+        self.compare_put(root, feature_two)
+
+        all_features = self.traceability_cli(root)
+        self.assertEqual([row["id"] for row in all_features["features"]],
+                         ["FEAT-000001", "FEAT-000002"])
+        selected_first = self.traceability_cli(root, "--id", first["id"])
+        self.assertEqual([row["id"] for row in selected_first["features"]], ["FEAT-000002"])
+        selected_second = self.traceability_cli(root, "--id", second["id"])
+        self.assertEqual([row["id"] for row in selected_second["features"]],
+                         ["FEAT-000001", "FEAT-000002"])
+        multi = next(row for row in all_features["features"] if row["id"] == "FEAT-000002")
+        self.assertEqual([idea["id"] for idea in multi["originating_ideas"]],
+                         [first["id"], second["id"]])
+        selected_feature = self.traceability_cli(root, "--id", "FEAT-000001")
+        self.assertEqual([row["id"] for row in selected_feature["features"]], ["FEAT-000001"])
+        self.traceability_cli(root, "--id", "IDEA-999999", expected=1)
+
+    def test_traceability_all_seven_observations_preserve_independent_states(self):
+        _, root = self.compare_fixture()
+        idea = example("idea")
+        self.compare_put(root, idea)
+
+        no_origin = example("feature")
+        no_origin["id"] = "FEAT-000001"
+        no_origin["idea_ids"] = []
+        self.compare_put(root, no_origin)
+
+        planned = example("feature")
+        planned["id"] = "FEAT-000002"
+        planned["idea_ids"] = [idea["id"]]
+        planned["lifecycle_status"] = "planned"
+        planned["implementation_status"] = "planned"
+        planned["testing"]["status"] = "planned"
+        self.compare_put(root, planned)
+
+        other_evidence = {
+            "kind": "other", "claim": "Recorded contextual evidence.",
+            "source_sha": "a" * 40, "source_path": "notes/context.md", "receipt": "receipt-other"
+        }
+        implemented_without_impl_evidence = example("feature")
+        implemented_without_impl_evidence["id"] = "FEAT-000003"
+        implemented_without_impl_evidence["idea_ids"] = [idea["id"]]
+        implemented_without_impl_evidence["lifecycle_status"] = "implemented"
+        implemented_without_impl_evidence["implementation_status"] = "implemented"
+        implemented_without_impl_evidence["evidence"] = [other_evidence]
+        self.compare_put(root, implemented_without_impl_evidence)
+
+        implementation_evidence = {
+            "kind": "implementation", "claim": "Implementation was recorded.",
+            "source_sha": "b" * 40, "source_path": "src/example.py", "receipt": "receipt-implementation"
+        }
+        test_evidence = {
+            "kind": "test", "claim": "A failing test result was recorded.",
+            "source_sha": "c" * 40, "source_path": "tests/test_example.py", "receipt": "receipt-test"
+        }
+        tested_nonpass = example("feature")
+        tested_nonpass["id"] = "FEAT-000004"
+        tested_nonpass["idea_ids"] = [idea["id"]]
+        tested_nonpass["lifecycle_status"] = "implemented"
+        tested_nonpass["implementation_status"] = "implemented"
+        tested_nonpass["testing"] = {"status": "tested", "outcome": "fail", "refs": ["CI run 17"]}
+        tested_nonpass["evidence"] = [implementation_evidence, test_evidence]
+        self.compare_put(root, tested_nonpass)
+
+        report = self.traceability_cli(root, "--details")
+        by_id = {row["id"]: row for row in report["features"]}
+        self.assertEqual(set(by_id["FEAT-000001"]["observations"]),
+                         {"no_originating_idea", "implementation_not_planned",
+                          "no_recorded_evidence", "testing_incomplete"})
+        self.assertEqual(set(by_id["FEAT-000002"]["observations"]),
+                         {"implementation_incomplete", "no_recorded_evidence", "testing_incomplete"})
+        self.assertEqual(set(by_id["FEAT-000003"]["observations"]),
+                         {"no_implementation_evidence", "testing_incomplete"})
+        self.assertEqual(by_id["FEAT-000004"]["observations"], ["testing_nonpass"])
+        self.assertEqual(by_id["FEAT-000004"]["recorded_status"]["implementation"], "implemented")
+        self.assertEqual(by_id["FEAT-000004"]["recorded_status"]["testing"]["outcome"],
+                         {"state": "known", "value": "fail"})
+        self.assertEqual(by_id["FEAT-000004"]["release_membership"], "NOT_ASSERTED")
+        self.assertEqual(report["summary"]["observation_counts"]["testing_nonpass"], 1)
+        self.assertEqual(report["summary"]["observation_counts"]["no_implementation_evidence"], 1)
+        self.assertEqual(report["summary"]["observation_counts"]["no_originating_idea"], 1)
+
+    def test_traceability_filters_are_or_within_and_and_across_fields(self):
+        _, root = self.compare_fixture()
+        idea = example("idea")
+        self.compare_put(root, idea)
+        rows = []
+        for number, lifecycle, implementation, testing in (
+                (1, "proposed", "not_planned", "untested"),
+                (2, "planned", "planned", "planned"),
+                (3, "implemented", "implemented", "untested"),
+                (4, "implemented", "implemented", "tested")):
+            row = example("feature")
+            row["id"] = f"FEAT-{number:06d}"
+            row["lifecycle_status"] = lifecycle
+            row["implementation_status"] = implementation
+            row["idea_ids"] = [idea["id"]]
+            row["testing"] = {"status": testing}
+            if number == 3:
+                row["evidence"] = [{
+                    "kind": "other", "claim": "Implementation evidence not asserted.",
+                    "source_sha": "d" * 40, "source_path": "notes/other.md", "receipt": "other"
+                }]
+            if number == 4:
+                row["testing"] = {"status": "tested", "outcome": "fail", "refs": ["run 4"]}
+                row["evidence"] = [
+                    {"kind": "implementation", "claim": "Implemented.",
+                     "source_sha": "e" * 40, "source_path": "src/main.py", "receipt": "impl"},
+                    {"kind": "test", "claim": "Test failed.",
+                     "source_sha": "f" * 40, "source_path": "tests/test_main.py", "receipt": "test"},
+                ]
+            self.compare_put(root, row)
+            rows.append(row)
+
+        combined = self.traceability_cli(
+            root, "--filter", "lifecycle_status=planned",
+            "--filter", "lifecycle_status=implemented",
+            "--filter", "testing_status=untested")
+        self.assertEqual([row["id"] for row in combined["features"]], ["FEAT-000003"])
+        test_evidence = self.traceability_cli(root, "--filter", "evidence_kind=test")
+        self.assertEqual([row["id"] for row in test_evidence["features"]], ["FEAT-000004"])
+        no_origin = self.traceability_cli(root, "--filter", "has_originating_idea=false")
+        self.assertEqual(no_origin["features"], [])
+        nonpass = self.traceability_cli(root, "--filter", "testing_outcome=fail")
+        self.assertEqual([row["id"] for row in nonpass["features"]], ["FEAT-000004"])
+        gap_union = self.traceability_cli(root, "--gap", "testing_incomplete",
+                                          "--gap", "testing_nonpass")
+        self.assertEqual([row["id"] for row in gap_union["features"]],
+                         ["FEAT-000001", "FEAT-000002", "FEAT-000003", "FEAT-000004"])
+        reordered = self.traceability_cli(
+            root, "--filter", "lifecycle_status=implemented",
+            "--filter", "lifecycle_status=planned")
+        duplicated = self.traceability_cli(
+            root, "--filter", "lifecycle_status=planned",
+            "--filter", "lifecycle_status=implemented",
+            "--filter", "lifecycle_status=planned")
+        self.assertEqual(reordered["query_digest"], duplicated["query_digest"])
+
+    def test_traceability_details_markdown_json_parity_and_inert_content(self):
+        _, root = self.compare_fixture()
+        idea = example("idea")
+        idea["title"] = "<script>idea</script> [external](https://evil.invalid)"
+        self.compare_put(root, idea)
+        feature = example("feature")
+        feature["idea_ids"] = [idea["id"]]
+        feature["title"] = "<script>feature</script> [external](https://evil.invalid) | pipe"
+        feature["acceptance_criteria"] = ["Do not execute <script> or follow [this](https://evil.invalid)."]
+        feature["evidence"] = [{
+            "kind": "other", "claim": "Keep [evidence](https://evil.invalid) inert.",
+            "source_sha": "a" * 40, "source_path": "notes/evidence.md", "receipt": "receipt"
+        }]
+        self.compare_put(root, feature)
+        report = self.traceability_cli(root, "--details")
+        row = report["features"][0]
+        self.assertEqual(row["acceptance_criteria"]["items"], feature["acceptance_criteria"])
+        self.assertEqual(row["evidence_summary"]["items"], feature["evidence"])
+        self.assertEqual(row["originating_ideas"][0]["id"], idea["id"])
+        self.assertEqual(row["release_membership"], "NOT_ASSERTED")
+        self.assertNotIn("criterion_fulfillment", row)
+        markdown = self.traceability_cli(root, "--details", fmt="markdown")
+        visible = markdown.split("Complete structured report (inert data):", 1)[0]
+        self.assertNotIn("<script>", visible)
+        self.assertNotIn("](https://evil.invalid)", visible)
+        block = markdown.split("Complete structured report (inert data):\n\n", 1)[1]
+        parsed = json.loads("\n".join(line[4:] for line in block.splitlines()))
+        self.assertEqual(parsed, report)
+
+    def test_traceability_pagination_and_both_digest_bindings(self):
+        _, root = self.compare_fixture()
+        for number in range(1, 4):
+            row = example("feature")
+            row["id"] = f"FEAT-{number:06d}"
+            self.compare_put(root, row)
+        first = self.traceability_cli(root, "--limit", "1")
+        self.assertEqual(first["pagination"]["total_matches"], 3)
+        self.assertTrue(first["pagination"]["has_more"])
+        binding = ["--limit", "1", "--offset", "1",
+                   "--expect-basis", first["basis"]["digest"],
+                   "--expect-query", first["query_digest"]["digest"]]
+        second = self.traceability_cli(root, *binding)
+        self.assertEqual([row["id"] for row in second["features"]], ["FEAT-000002"])
+        self.assertEqual(second["summary"], first["summary"])
+        beyond = self.traceability_cli(root, "--limit", "1", "--offset", "9",
+                                       "--expect-basis", first["basis"]["digest"],
+                                       "--expect-query", first["query_digest"]["digest"])
+        self.assertEqual(beyond["features"], [])
+        self.traceability_cli(root, "--limit", "1", "--expect-query",
+                              "0" * 64, expected=1)
+        self.traceability_cli(root, "--limit", "1", "--expect-basis",
+                              "0" * 64, expected=1)
+        self.traceability_cli(root, "--limit", "2", "--expect-basis",
+                              first["basis"]["digest"], "--expect-query",
+                              first["query_digest"]["digest"], expected=1)
+        changed = example("feature")
+        changed["id"] = "FEAT-000004"
+        self.compare_put(root, changed)
+        self.traceability_cli(root, "--limit", "1", "--offset", "1",
+                              "--expect-basis", first["basis"]["digest"],
+                              "--expect-query", first["query_digest"]["digest"], expected=1)
+
+    def test_traceability_validates_complete_catalog_and_accepts_top_level_extensions(self):
+        _, root = self.compare_fixture()
+        feature_schema_path = root / "features/schema/v1/feature.schema.json"
+        schema = json.loads(feature_schema_path.read_text(encoding="utf-8"))
+        schema["properties"]["host_note"] = {"type": "string"}
+        feature_schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = example("feature")
+        row["host_note"] = "Host-owned extension"
+        self.compare_put(root, row)
+        report = self.traceability_cli(root)
+        self.assertEqual([item["id"] for item in report["features"]], [row["id"]])
+        schema["properties"]["schema_version"]["const"] = 2
+        feature_schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        self.traceability_cli(root, expected=1)
+
+
 if __name__ == "__main__":
     unittest.main()
