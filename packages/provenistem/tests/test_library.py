@@ -1,6 +1,7 @@
 """Offline standard-library regression tests for the optional template."""
 import copy
 import contextlib
+import hashlib
 import io
 import subprocess
 import json
@@ -2074,6 +2075,10 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(by_id["FEAT-000004"]["recorded_status"]["testing"]["outcome"],
                          {"state": "known", "value": "fail"})
         self.assertEqual(by_id["FEAT-000004"]["release_membership"], "NOT_ASSERTED")
+        self.assertEqual(by_id["FEAT-000004"]["evidence_summary"]["items"],
+                         [implementation_evidence, test_evidence])
+        self.assertEqual(by_id["FEAT-000004"]["recorded_status"]["testing"]["references"]["items"],
+                         ["CI run 17"])
         self.assertEqual(report["summary"]["observation_counts"]["testing_nonpass"], 1)
         self.assertEqual(report["summary"]["observation_counts"]["no_implementation_evidence"], 1)
         self.assertEqual(report["summary"]["observation_counts"]["no_originating_idea"], 1)
@@ -2174,6 +2179,10 @@ class LibraryTemplateTests(unittest.TestCase):
             row["id"] = f"FEAT-{number:06d}"
             self.compare_put(root, row)
         first = self.traceability_cli(root, "--limit", "1")
+        query_body = json.dumps(first["query"], sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+        expected_query = hashlib.sha256(
+            (library.TRACEABILITY_REQUEST_ALGORITHM + "\0" + query_body).encode("utf-8")).hexdigest()
+        self.assertEqual(first["query_digest"]["digest"], expected_query)
         self.assertEqual(first["pagination"]["total_matches"], 3)
         self.assertTrue(first["pagination"]["has_more"])
         binding = ["--limit", "1", "--offset", "1",
