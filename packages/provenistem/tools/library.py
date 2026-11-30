@@ -3683,7 +3683,7 @@ def traceability_markdown(report):
         "| --- | --- | --- | --- | --- | --- | ---: | --- |",
     ]
     if not report["features"]:
-        out += ["", "No matching features."]
+        out += ["", "No matching features." if page["total_matches"] == 0 else "No features on this page."]
     for row in report["features"]:
         ident = row["id"]
         ideas = ", ".join(f"{item['id']} — {item['title']}" for item in row["originating_ideas"])
@@ -3706,6 +3706,10 @@ def traceability_markdown(report):
                     "Lifecycle: " + search_plain(row["recorded_status"]["lifecycle"]),
                     "Implementation: " + search_plain(row["recorded_status"]["implementation"]),
                     "Testing: " + search_plain(row["recorded_status"]["testing"]["status"]),
+                    "Testing outcome: " + search_plain(
+                        row["recorded_status"]["testing"]["outcome"]["value"]
+                        if row["recorded_status"]["testing"]["outcome"]["state"] == "known"
+                        else "not recorded"),
                     "Release membership: " + search_plain(row["release_membership"]),
                     "", "### Direct originating ideas", ""]
             if row["originating_ideas"]:
