@@ -3609,7 +3609,7 @@ def traceability_report(snapshot, query, offset):
     for ident in query["filters"].get("originating_idea", []):
         if ident not in ideas:
             raise ValueError("unknown originating idea filter target: " + ident)
-    if query["id"] in features if query["id"] is not None else False:
+    if query["id"] is not None and query["id"] in features:
         candidates = [query["id"]]
     elif query["id"] is not None:
         candidates = sorted(groups[query["id"]]["associated_features"])
@@ -3682,6 +3682,8 @@ def traceability_markdown(report):
         "| Feature | Title | Originating ideas | Lifecycle | Implementation | Testing | Evidence | Observations |",
         "| --- | --- | --- | --- | --- | --- | ---: | --- |",
     ]
+    if not report["features"]:
+        out += ["", "No matching features."]
     for row in report["features"]:
         ident = row["id"]
         ideas = ", ".join(f"{item['id']} — {item['title']}" for item in row["originating_ideas"])
