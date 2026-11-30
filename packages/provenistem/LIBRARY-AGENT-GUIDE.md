@@ -263,6 +263,84 @@ Markdown and JSON share a v1 report: sequence, sequence_digest, adjacent_pairs, 
 
 --limit defaults 100 (max 500), --offset defaults 0; nonzero offset requires --expect-sequence and --expect-history (64 lowercase hexadecimal). Expected digests checked even at zero. Sequence and request algorithm identifiers are provenistem-history-sequence-sha256-v1 and provenistem-history-request-sha256-v1, using existing algorithm+NUL+compact sorted ASCII-escaped JSON digest framing. Sequence binds ordered observation descriptors, including each basis digest, gap_before and every repeated observation; it excludes each root and the derived idea_count and feature_count. The request binds normalized filters, range, options and limit, excluding offset/format/expected values. Reordering, changing, appending or removing observations invalidates continuation; relocation of equivalent roots or changing output format does not.
 
-Bounds: 2–32 observations, 8 KiB descriptor, 128 KiB normalized request, 64 supplied filter clauses, 100000 total record observations, 256 MiB total normalized fingerprinted bytes, 1000000 stored relationship occurrences, 250000 distinct recurrence entries, 4 MiB encoded report; existing 64 KiB record/schema, 256 KiB dossier, depth 96 and 10000 namespace entry limits remain. The OS may impose a smaller command-line limit. At most two loaded catalogs plus bounded historical metadata; logical limits do not imply peak memory or atomic concurrent-writer isolation. Use stable trusted prepared snapshots; additional fingerprinted reads are digest checked. Exit 0 valid result, 1 input/schema/resource/freshness failure, 2 usage/descriptor failure. No partial successful stdout on failure. Existing eight actions and installation profiles remain independent.
+Bounds: 2–32 observations, 8 KiB descriptor, 128 KiB normalized request, 64 supplied filter clauses, 100000 total record observations, 256 MiB total normalized fingerprinted bytes, 1000000 stored relationship occurrences, 250000 distinct recurrence entries, 4 MiB encoded report; existing 64 KiB record/schema, 256 KiB dossier, depth 96 and 10000 namespace entry limits remain. The OS may impose a smaller command-line limit. At most two loaded catalogs plus bounded historical metadata; logical limits do not imply peak memory or atomic concurrent-writer isolation. Use stable trusted prepared snapshots; additional fingerprinted reads are digest checked. Exit 0 valid result, 1 input/schema/resource/freshness failure, 2 usage/descriptor failure. No partial successful stdout on failure. The existing nine actions and installation profiles remain independent.
 
 The selected idea's presence vector uses record_absent for absence in the initial supplied observation; continued_absence requires two absent adjacent endpoints. No transition precedes the baseline.
+
+
+## Feature traceability matrix v1
+
+Feature traceability is a read-only derived view over an explicitly selected, existing standard-v1 catalog. The canonical idea and feature JSON records remain authoritative. The matrix has one row per feature and exposes its directly declared originating ideas, recorded lifecycle and implementation status, testing state/outcome, acceptance-criteria count, evidence summary and deterministic record-level observations. An optional details view discloses complete ordered criteria, evidence occurrences and testing references.
+
+### Manual procedure (no Python required)
+
+1. Select one existing project catalog and inspect its idea and feature schemas.
+2. Read every canonical feature record in features/records/; do not infer features from idea prose or dossiers.
+3. For each feature, copy its exact ID/title and the exact ordered idea_ids list. Resolve each ID only against ideas/records/; an unresolved reference is a catalog validation failure, not a gap.
+4. Record lifecycle status, implementation status, testing status and testing outcome in separate columns. Do not combine them into a completion score.
+5. Count acceptance criteria and preserve their order if disclosing details. A criterion's presence is not proof that it was fulfilled.
+6. Count evidence occurrences by their recorded kind. Preserve duplicate occurrences and source fields exactly. A recorded SHA, path or receipt is not independently authenticated.
+7. Derive the seven observations below from the record fields. They are descriptive, may overlap and are not severity ratings or mandatory remediation instructions.
+8. For reverse navigation from an idea, scan feature idea_ids and select only exact direct matches. Do not traverse related_ideas or infer transitive/semantic associations.
+9. Preserve release_membership literally as NOT_ASSERTED. Do not infer release membership from evidence, implementation or test status.
+
+### Optional helper action
+
+From the installed package root (for example, packages/provenistem/ in the upstream repository), run:
+
+    python tools/library.py traceability
+    python tools/library.py traceability --id FEAT-000005
+    python tools/library.py traceability --id IDEA-000004
+    python tools/library.py traceability --filter lifecycle_status=implemented --filter testing_status=untested
+    python tools/library.py traceability --gap testing_incomplete
+    python tools/library.py traceability --details --format json
+    python tools/library.py traceability --root catalog --limit 100 --offset 0
+
+The default format is Markdown; JSON contains the same derived facts. --root selects an existing catalog. The action is read-only and does not create or update indexes, records, dossiers, reports or other files. It does not contact Git, a model, a network service or Graphify.
+
+The helper is included in the existing Tools and Full adoption profiles. The Basic profile remains Python/tool-free; use the manual procedure there. The helper adds no dependency and does not change the existing profile inventory.
+
+### Selection and filters
+
+--id accepts one exact canonical FEAT-xxxxxx or IDEA-xxxxxx. A feature ID selects that feature. An idea ID selects only features that directly list that idea in idea_ids. An existing idea with no directly associated features returns a valid empty result. Unknown IDs fail.
+
+Repeat --filter field=value for finite filters:
+
+- lifecycle_status: proposed, planned, in_progress, implemented, verified, deprecated, retired.
+- implementation_status: not_planned, planned, in_progress, implemented, removed.
+- testing_status: untested, planned, in_progress, tested.
+- testing_outcome: pass, fail, mixed, inconclusive.
+- originating_idea: exact IDEA identifier.
+- evidence_kind: implementation, test, audit, other.
+- has_originating_idea: true or false.
+- has_evidence: true or false.
+
+Multiple values for the same field use OR semantics; different fields use AND semantics. Repeated identical clauses are deduplicated in the normalized request. --gap accepts one or more of the seven observation names; multiple gap selections use OR semantics and are combined with ordinary filters using AND semantics.
+
+### Deterministic observations
+
+- no_originating_idea: the feature has an empty idea_ids list.
+- implementation_not_planned: implementation status is not_planned.
+- implementation_incomplete: implementation status is planned or in_progress.
+- no_recorded_evidence: the evidence list is empty.
+- no_implementation_evidence: implementation status is implemented, but no evidence occurrence has kind implementation.
+- testing_incomplete: testing status is untested, planned or in_progress.
+- testing_nonpass: testing status is tested and outcome is fail, mixed or inconclusive.
+
+Observations may overlap. Existing validation still runs first. In particular, tested features without valid outcomes, references and source-bound test/audit evidence are rejected by existing catalog validation; the matrix does not weaken those requirements. The matrix does not invent a missing-test-reference observation for an otherwise valid tested feature.
+
+### Report and authority
+
+The report has report_schema_version 1, scope, basis, normalized query, query_digest, summary, pagination and features. Feature projections retain exact canonical identity, direct originating-idea order, recorded status values, acceptance-criteria count, evidence counts by kind, observations and literal release membership. --details adds the complete ordered criteria, evidence occurrences and testing references.
+
+The Markdown table uses safe catalog-relative links derived from validated canonical IDs. Record-controlled prose, criteria, claims, receipts and paths are rendered as inert data. The Markdown report ends with the complete structured JSON report so the two formats share one underlying representation. The encoded report is limited to 4 MiB; an oversized report fails without partial successful stdout.
+
+The catalog basis reuses provenistem-catalog-sha256-v1 and the existing hardened catalog loader. It includes canonical schemas and records plus validated contextual dossiers, even though dossier bodies are not disclosed by traceability. It excludes derived index contents and unrelated host-owned proposal/assessment packets. Standard-v1 schema compatibility and record semantics are checked, with only the existing supported top-level host extensions permitted.
+
+The request digest algorithm is provenistem-traceability-request-sha256-v1. It hashes the ASCII algorithm identifier, a NUL byte and deterministic compact ASCII-escaped JSON with sorted keys. The normalized request includes exact ID, sorted filters and values, sorted gap selections, details selection and page limit. It excludes offset, output format, expected digests and root path.
+
+--limit defaults to 100 and accepts 1–500. --offset defaults to zero and must be nonnegative. A nonzero offset requires both --expect-basis and --expect-query (64 lowercase hexadecimal characters). Any supplied expected digest is checked even at offset zero. A changed catalog or normalized query invalidates continuation; an offset beyond the end returns a valid empty page. Use the exact same normalized selection and both returned digests to request the next page.
+
+At most 64 filter and gap clauses are accepted before deduplication; normalized request size is at most 128 KiB. Existing input bounds remain: 64 KiB per schema/record, 256 KiB per dossier, JSON depth 96 and 10,000 entries per namespace. Directory enumeration can be eager; pagination does not bound total process memory, and the reader does not provide atomic isolation from concurrent writers. Use a stable trusted checkout. No secret scanning is performed.
+
+Exit 0 means a valid report, including an empty result. Exit 1 means catalog, path, integrity, freshness or resource failure. Exit 2 means invalid command usage or request. Failures emit diagnostics to stderr and no partial successful report. The report does not authenticate evidence, fulfill criteria, authorize implementation, establish approval, or change release membership.
