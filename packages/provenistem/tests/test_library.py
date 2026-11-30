@@ -1774,5 +1774,176 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(report["summary"]["classifications"]["removed"], 1)
 
 
+
+    def test_history_all_recurrence_projections_and_dossier_disclosure(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        row["lifecycle_status"] = "parked"
+        row["decision"] = {"decided_by": "owner", "decided_at": "2026-01-01T00:00:00Z", "reason": "Recorded reason A"}
+        row["evidence"] = [{"relation": "contradicts", "claim": "Synthetic claim A",
+                            "repository": "example", "commit": "a" * 40, "path": "src/a.py"}]
+        self.compare_put(a, row)
+        changed = copy.deepcopy(row)
+        changed["title"] = "Synthetic alternative B"
+        changed["summary"] = "Synthetic alternative summary B"
+        changed["origin"]["source"] = "Synthetic source B"
+        changed["decision"]["reason"] = "Recorded reason B"
+        changed["evidence"][0]["claim"] = "Synthetic claim B"
+        self.compare_put(b, changed)
+        for root, body in ((a, "A" * 300), (b, "A" * 200 + "B" * 100)):
+            path = root / "context/ideas" / (row["id"] + ".md")
+            path.parent.mkdir(parents=True)
+            path.write_text(f"# {row['id']} — Context\n\n[Canonical record](../../ideas/records/{row['id']}.json)\n\n{body}\n", encoding="utf-8")
+        run = self.history_cli([a, b, a, a], "--id", row["id"], "--format", "json")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        first, recur, repeat = report["results"]
+        expected = {"semantic_record", "record_representation", "title", "summary", "origin_source",
+                    "decision", "decision_reason", "dossier_full", "dossier_body", "evidence"}
+        self.assertEqual({r["projection"] for r in recur["recurrence"]}, expected)
+        self.assertEqual(report["summary"]["recurring_projections"], 10)
+        self.assertEqual(report["summary"]["recurrence_groups"], 1)
+        self.assertEqual(repeat["recurrence"], [])
+        for item in recur["recurrence"]:
+            self.assertEqual((item["observation"], item["first_matching_observation"],
+                              item["last_matching_observation"], item["earlier_matches"],
+                              item["separated_by_absence"]), (3, 1, 1, 1, False))
+        self.assertNotIn("excerpts", first["dossier"])
+        self.assertEqual(first["contradiction_references"]["added_count"], 1)
+        self.assertEqual(first["contradiction_references"]["removed_count"], 1)
+        detail = self.history_cli([a, b, a], "--details", "--context-excerpts", "--format", "json")
+        self.assertEqual(detail.returncode, 0, detail.stderr)
+        dossier = json.loads(detail.stdout)["results"][0]["dossier"]
+        self.assertEqual(dossier["after"]["observation"], 2)
+        self.assertEqual(dossier["excerpts"]["after"]["change_start"], 200)
+        self.assertLessEqual(len(dossier["excerpts"]["after"]["text"]), 160)
+
+    def test_history_representation_projection_and_exact_typed_values(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        row["categories"] = ["A", "B"]
+        self.compare_put(a, row)
+        row["categories"].reverse()
+        self.compare_put(b, row)
+        run = self.history_cli([a, b, a], "--format", "json")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        self.assertEqual([r["classification"] for r in report["results"]], ["representation_only"] * 2)
+        self.assertEqual({r["projection"] for r in report["results"][1]["recurrence"]}, {"record_representation"})
+        self.assertEqual(report["summary"]["classifications"]["representation_only"], 2)
+        # Reuse the exact typed value projection without introducing invalid canonical schemas.
+        snap = library.compare_load(a, "fixture", None)
+        rec = snap["ideas"][row["id"]]
+        rec["benefits"] = [library.Decimal("1.000")]
+        first = library.history_projections(snap, row["id"])["semantic_record"]
+        rec["benefits"] = [1]
+        self.assertEqual(library.history_projections(snap, row["id"])["semantic_record"], first)
+        rec["benefits"] = [True]
+        self.assertNotEqual(library.history_projections(snap, row["id"])["semantic_record"], first)
+
+    def test_history_direct_reverse_and_evidence_occurrence_changes(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        other = copy.deepcopy(row)
+        other["id"] = "IDEA-000002"
+        e = {"relation": "contradicts", "claim": "Synthetic contradiction",
+             "repository": "example", "commit": "a" * 40, "path": "src/a.py"}
+        f = dict(e, claim="Synthetic second contradiction")
+        row["evidence"] = [e, f, e]
+        self.compare_put(a, row)
+        self.compare_put(a, other)
+        row["related_ideas"] = [other["id"]]
+        row["evidence"] = [e, e, f]
+        self.compare_put(b, row)
+        self.compare_put(b, other)
+        run = self.history_cli([a, b, a], "--details", "--format", "json")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        forward, reverse, back, back_reverse = report["results"]
+        self.assertEqual(forward["relationships"]["referenced_ideas"]["added_count"], 1)
+        self.assertFalse(forward["relationships"]["referenced_ideas"]["derived"])
+        self.assertEqual(reverse["classification"], "unchanged")
+        self.assertTrue(reverse["relationships"]["referencing_ideas"]["derived"])
+        self.assertEqual(reverse["relationships"]["referencing_ideas"]["added_count"], 1)
+        self.assertEqual(back_reverse["relationships"]["referencing_ideas"]["removed_count"], 1)
+        occ = forward["contradiction_references"]
+        self.assertEqual((occ["before_count"], occ["after_count"], occ["unchanged_count"],
+                          occ["added_count"], occ["removed_count"], occ["sequence"]),
+                         (3, 3, 3, 0, 0, "reordered"))
+        self.assertIn("contradiction_reference", forward["dimensions"])
+        self.assertIn("evidence", {r["projection"] for r in back["recurrence"]})
+
+    def test_history_combined_filters_accounting_and_freshness(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        other = copy.deepcopy(row)
+        other["id"] = "IDEA-000002"
+        self.compare_put(a, row)
+        self.compare_put(a, other)
+        row["summary"] += " Revised."
+        self.compare_put(b, row)
+        self.compare_put(b, other)
+        extra = copy.deepcopy(other)
+        extra["id"] = "IDEA-000003"
+        self.compare_put(b, extra)
+        roots = [a, b, a]
+        flags = ["--format", "json", "--from-observation", "2", "--to-observation", "2",
+                 "--change", "modified", "--change", "added", "--domain", "description",
+                 "--history-dimension", "rationale", "--limit", "1"]
+        run = self.history_cli(roots, *flags)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        first = json.loads(run.stdout)
+        self.assertEqual(first["pagination"]["total"], 2)
+        self.assertEqual(first["results"][0]["id"], "IDEA-000001")
+        self.assertEqual(first["summary"]["classifications"],
+                         {"added": 1, "removed": 1, "modified": 2, "representation_only": 0, "unchanged": 2})
+        binding = ["--expect-sequence", first["sequence_digest"]["digest"],
+                   "--expect-history", first["request_digest"]["digest"]]
+        for offset, ids in ((1, ["IDEA-000003"]), (9, [])):
+            run = self.history_cli(roots, *flags, *binding, "--offset", str(offset))
+            self.assertEqual(run.returncode, 0, run.stderr)
+            page = json.loads(run.stdout)
+            self.assertEqual(page["summary"], first["summary"])
+            self.assertEqual([r["id"] for r in page["results"]], ids)
+        for seq, options in (([b, a, a], flags), (roots, flags + ["--limit", "2"])):
+            run = self.history_cli(seq, *options, *binding, "--offset", "1")
+            self.assertEqual((run.returncode, run.stdout), (1, b""))
+        row["summary"] += " Further revision."
+        self.compare_put(b, row)
+        run = self.history_cli(roots, *flags, *binding, "--offset", "1")
+        self.assertEqual((run.returncode, run.stdout), (1, b""))
+
+    def test_history_schema_drift_and_inert_bounded_markdown(self):
+        a, b = self.compare_fixture()
+        spec_path = b / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+        spec["properties"]["host_note"] = {"type": "string"}
+        spec_path.write_text(json.dumps(spec), encoding="utf-8")
+        row = example("idea")
+        self.compare_put(a, row)
+        row["summary"] = "<script>bad</script> [link](https://example.invalid) " + "X" * 300
+        row["host_note"] = "Synthetic extension"
+        self.compare_put(b, row)
+        run = self.history_cli([a, b], "--format", "json")
+        self.assertEqual((run.returncode, run.stdout), (1, b""))
+        options = ["--allow-schema-drift", "--details"]
+        run = self.history_cli([a, b], *options, "--format", "json")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        self.assertEqual(report["adjacent_pairs"][0]["schema_comparison"]["idea"]["classification"], "compatible_drift")
+        self.assertTrue(report["results"][0]["after_state"]["summary_truncated"])
+        self.assertEqual(len(report["results"][0]["after_state"]["summary"]), 240)
+        run = self.history_cli([a, b], *options)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        visible = run.stdout.decode("utf-8").split("Complete structured report (inert data):", 1)[0]
+        self.assertNotIn("<script>", visible)
+        self.assertNotIn("](https://example.invalid)", visible)
+        self.assertIn("(truncated)", visible)
+        spec["properties"]["schema_version"]["const"] = 2
+        spec_path.write_text(json.dumps(spec), encoding="utf-8")
+        run = self.history_cli([a, b], *options, "--format", "json")
+        self.assertEqual((run.returncode, run.stdout), (1, b""))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -752,5 +752,62 @@ class HardeningTests(unittest.TestCase):
             self.assertEqual(out.getvalue(), "")
 
 
+
+    def test_history_remaining_aggregate_limits_and_snapshot_bounds(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        idea = self.example("idea")
+        other = dict(idea, id="IDEA-000002", related_ideas=[])
+        idea["related_ideas"] = [other["id"]]
+        self.write("ideas", idea)
+        self.write("ideas", other)
+        descriptor = json.dumps({"root": str(self.root)})
+        argv = ["--snapshot", descriptor, "--snapshot", descriptor, "--format", "json"]
+        for name, limit in (("HISTORY_MAX_RECORDS", 3), ("HISTORY_MAX_EDGES", 1),
+                            ("HISTORY_MAX_RECURRENCE", 1)):
+            output = io.StringIO()
+            diagnostic = io.StringIO()
+            with patch.object(library, name, limit), contextlib.redirect_stdout(output), contextlib.redirect_stderr(diagnostic):
+                self.assertEqual(library.history(argv), 1, name)
+            self.assertEqual(output.getvalue(), "")
+            self.assertIn("limit", diagnostic.getvalue())
+        parser = library.history_parser()
+        for count in (1, 33):
+            args = parser.parse_args(["--snapshot", descriptor] * count)
+            with self.assertRaises(ValueError):
+                library.history_request(args)
+        args = parser.parse_args(["--snapshot", descriptor] * 32)
+        descriptors, query = library.history_request(args)
+        self.assertEqual(len(descriptors), 32)
+        self.assertEqual(query["to_observation"], 32)
+
+    def test_history_sequence_binding_exact_fields_and_relocation(self):
+        import hashlib
+        import shutil
+        source = self.root
+        relocated = Path(self.temp.name) / "relocated"
+        shutil.copytree(source, relocated)
+        def report(roots, gap=False):
+            args = library.history_parser().parse_args([
+                "--snapshot", json.dumps({"root": str(roots[0])}),
+                "--snapshot", json.dumps({"root": str(roots[1]), "gap_before": gap}),
+                "--format", "json"])
+            descriptors, query = library.history_request(args)
+            return library.history_report(descriptors, query, 0)
+        first = report([source, source])
+        moved = report([source, relocated])
+        self.assertEqual(first["sequence_digest"], moved["sequence_digest"])
+        self.assertEqual(len(first["sequence"]), 2)
+        payload = [{k: v for k, v in item.items() if k not in ("idea_count", "feature_count")}
+                   for item in first["sequence"]]
+        expected = hashlib.sha256(("provenistem-history-sequence-sha256-v1\0" +
+                                  json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
+                                 .encode("utf-8")).hexdigest()
+        self.assertEqual(first["sequence_digest"]["digest"], expected)
+        self.assertNotEqual(report([source, relocated], True)["sequence_digest"], first["sequence_digest"])
+        self.assertNotIn("root", first["sequence"][0])
+
+
 if __name__ == "__main__":
     unittest.main()
