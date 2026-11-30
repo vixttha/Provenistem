@@ -168,7 +168,7 @@
     "No homepage publication merge release or advanced qualification"
   ],
   "brand_assets": [],
-  "validation": "Ordinary exact-candidate Ubuntu and Windows checks pending. AC-24 remains conditional pending live GitHub rendering and supporting-page review; local viewport checks are documented in VERIFICATION.md. Public layout preview will be rebuilt separately and will not be promoted. Candidate remains unaccepted and unpublished; no release.",
+  "validation": "Ordinary exact-candidate README checks passed on Ubuntu and Windows; the final candidate-specific run is recorded in the revision-bound evidence receipt. AC-24 remains conditional: local 1280px/375px light/dark previews were reviewed, but live GitHub rendering and supporting-page rendering remain unverified. Public layout preview rebuilt from this exact candidate as a separate unreferenced commit and not promoted. Candidate remains unaccepted and unpublished; no release.",
   "prior_tested_candidate": "a073e8beeef90cc141d8fff77e46cf2b73e96103",
   "synchronization_work_items": [
     "Preserve exact v0.0.4 and evidence",
