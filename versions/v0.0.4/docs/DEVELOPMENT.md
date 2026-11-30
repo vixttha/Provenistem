@@ -1,0 +1,7 @@
+# Development
+
+Documentation for product v0.0.2.15 at [exact source](https://github.com/vixttha/Provenistem/tree/a7b46c2889551ce8558526ecbed7e13d43c97f04). This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
+
+Product source is packages/provenistem/ in the accepted checkpoint. Read its [package guide](https://github.com/vixttha/Provenistem/blob/a7b46c2889551ce8558526ecbed7e13d43c97f04/packages/provenistem/README.md), [agent instructions](https://github.com/vixttha/Provenistem/blob/a7b46c2889551ce8558526ecbed7e13d43c97f04/packages/provenistem/LIBRARY-AGENT-GUIDE.md), [engineering laws](https://github.com/vixttha/Provenistem/blob/a7b46c2889551ce8558526ecbed7e13d43c97f04/ENGINEERING-LAWS.md) and [scope lock](https://github.com/vixttha/Provenistem/blob/a7b46c2889551ce8558526ecbed7e13d43c97f04/packages/provenistem/docs/PRODUCT-SCOPE-LOCK.md). The source checkout is distinct from the copyable package and this independent README archive.
+
+Routine product checks are described in the adoption guide; full source regressions belong only in isolated blank starter or synthetic copies, not populated catalogs. README work uses the existing synthetic replay and narrow consumer check instead. No product changes, merge, release or advanced qualification are authorized by documentation work. Use [issues](https://github.com/vixttha/Provenistem/issues) for reproducible reports, including exact revision and redacted diagnostics. See [version history](../../README.md) for documentation versions.
