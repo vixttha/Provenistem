@@ -589,5 +589,34 @@ class AdopterProfiles(unittest.TestCase):
                           for p in self.host.rglob("*") if p.is_file()}, before)
 
 
+
+    def test_compare_explicit_host_extensions_and_existing_profiles(self):
+        import subprocess
+        before = self.root / "before"
+        shutil.copytree(self.host, before)
+        schema_path = self.host / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schema["properties"]["host_data"] = {}
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = self.example("idea")
+        self.put("ideas", row)
+        row["host_data"] = {"a/b~c": [True, None, 1]}
+        self.put("ideas", row)
+        (before / "ideas/records" / (row["id"] + ".json")).write_text(json.dumps(self.example("idea")), encoding="utf-8")
+        cmd = [sys.executable, str(ROOT / "tools/library.py"), "compare", "--before-root", str(before),
+               "--after-root", str(self.host), "--format", "json"]
+        failure = subprocess.run(cmd, capture_output=True)
+        self.assertEqual(failure.returncode, 1)
+        self.assertEqual(failure.stdout, b"")
+        ok = subprocess.run(cmd + ["--allow-schema-drift", "--details"], capture_output=True)
+        self.assertEqual(ok.returncode, 0, ok.stderr.decode("utf-8", errors="replace"))
+        report = json.loads(ok.stdout)
+        self.assertEqual(report["schema_comparison"]["idea"]["classification"], "compatible_drift")
+        self.assertEqual(report["results"][0]["domains"], ["extensions"])
+        self.assertEqual(report["results"][0]["field_changes"][0]["path"], "/host_data")
+        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+            self.assertEqual(len(adopter.candidates(ROOT, profile)), count)
+            self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
+
 if __name__ == "__main__":
     unittest.main()

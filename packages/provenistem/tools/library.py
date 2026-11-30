@@ -2259,17 +2259,592 @@ def search(root, args, parser):
     return 0
 
 
+
+# Catalog comparison v1: two explicit, validated, stable catalog snapshots.
+COMPARE_REQUEST_ALGORITHM = "provenistem-comparison-request-sha256-v1"
+COMPARE_VALUE_ALGORITHM = "provenistem-comparison-value-sha256-v1"
+COMPARE_CLASSES = ("added", "removed", "modified", "representation_only", "unchanged")
+COMPARE_DOMAINS = ("existence", "identity", "description", "origin", "lifecycle",
+                   "implementation", "testing", "importance", "complexity", "categories",
+                   "benefits", "risks", "decision", "relationships", "acceptance_criteria",
+                   "evidence", "context", "release_membership", "extensions", "representation")
+COMPARE_FIELDS = {"schema_version": "identity", "id": "identity", "kind": "identity",
+                  "title": "description", "summary": "description", "origin": "origin",
+                  "lifecycle_status": "lifecycle", "implementation_status": "implementation",
+                  "testing": "testing", "importance": "importance", "complexity": "complexity",
+                  "categories": "categories", "benefits": "benefits", "risks": "risks",
+                  "decision": "decision", "related_ideas": "relationships",
+                  "idea_ids": "relationships", "acceptance_criteria": "acceptance_criteria",
+                  "evidence": "evidence", "release_membership": "release_membership"}
+COMPARE_MEMBERSHIP = {"categories", "related_ideas", "idea_ids"}
+COMPARE_MAX_OUTPUT = 4 * 1024 * 1024
+# Frozen from the standard v1 schemas, not loaded from either host.
+COMPARE_STANDARD = json.loads("{\"idea\":{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Portable Idea Record v1\",\"type\":\"object\",\"required\":[\"schema_version\",\"id\",\"title\",\"summary\",\"kind\",\"origin\",\"lifecycle_status\",\"implementation_status\",\"testing\",\"importance\",\"complexity\",\"categories\",\"benefits\",\"risks\",\"related_ideas\",\"evidence\"],\"properties\":{\"schema_version\":{\"type\":\"integer\",\"const\":1},\"id\":{\"type\":\"string\",\"pattern\":\"^IDEA-[0-9]{6}$\"},\"title\":{\"type\":\"string\",\"minLength\":3},\"summary\":{\"type\":\"string\",\"minLength\":10},\"kind\":{\"type\":\"string\",\"enum\":[\"feature\",\"research\",\"architecture\",\"process\",\"product\",\"other\"]},\"origin\":{\"type\":\"object\",\"required\":[\"created_by\",\"source\"],\"properties\":{\"created_by\":{\"type\":\"string\",\"enum\":[\"human\",\"assistant\",\"joint\",\"imported\"]},\"source\":{\"type\":\"string\",\"minLength\":1}},\"additionalProperties\":false},\"lifecycle_status\":{\"type\":\"string\",\"enum\":[\"captured\",\"triaged\",\"exploring\",\"decision_ready\",\"adopted\",\"parked\",\"rejected\",\"superseded\",\"duplicate\",\"retired\"]},\"implementation_status\":{\"type\":\"string\",\"enum\":[\"not_planned\",\"planned\",\"in_progress\",\"implemented\",\"removed\",\"not_applicable\"]},\"testing\":{\"type\":\"object\",\"required\":[\"status\"],\"properties\":{\"status\":{\"type\":\"string\",\"enum\":[\"untested\",\"planned\",\"in_progress\",\"tested\"]},\"outcome\":{\"type\":\"string\",\"enum\":[\"pass\",\"fail\",\"mixed\",\"inconclusive\"]},\"refs\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"minItems\":1,\"uniqueItems\":false}},\"additionalProperties\":false},\"importance\":{\"type\":\"string\",\"enum\":[\"critical\",\"high\",\"medium\",\"low\",\"unknown\"]},\"complexity\":{\"type\":\"string\",\"enum\":[\"trivial\",\"low\",\"medium\",\"high\",\"very_high\",\"unknown\"]},\"categories\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"minItems\":1,\"uniqueItems\":true},\"benefits\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"minItems\":0,\"uniqueItems\":false},\"risks\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"minItems\":0,\"uniqueItems\":false},\"related_ideas\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^IDEA-[0-9]{6}$\"},\"minItems\":0,\"uniqueItems\":true},\"evidence\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"relation\",\"claim\",\"repository\",\"commit\",\"path\"],\"properties\":{\"relation\":{\"type\":\"string\",\"enum\":[\"supports\",\"contradicts\",\"context\",\"derived_from\"]},\"claim\":{\"type\":\"string\",\"minLength\":1},\"repository\":{\"type\":\"string\",\"minLength\":1},\"commit\":{\"type\":\"string\",\"pattern\":\"^[a-f0-9]{40}$\"},\"path\":{\"type\":\"string\",\"minLength\":1}},\"additionalProperties\":false},\"minItems\":0,\"uniqueItems\":false},\"decision\":{\"type\":\"object\",\"required\":[\"decided_by\",\"decided_at\",\"reason\"],\"properties\":{\"decided_by\":{\"type\":\"string\",\"enum\":[\"owner\",\"maintainer\",\"authorized_human\"]},\"decided_at\":{\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}Z$\"},\"reason\":{\"type\":\"string\",\"minLength\":1}},\"additionalProperties\":false}},\"additionalProperties\":false},\"feature\":{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"title\":\"Portable Feature Record v1\",\"type\":\"object\",\"required\":[\"schema_version\",\"id\",\"title\",\"summary\",\"kind\",\"lifecycle_status\",\"implementation_status\",\"idea_ids\",\"acceptance_criteria\",\"testing\",\"evidence\",\"release_membership\"],\"properties\":{\"schema_version\":{\"type\":\"integer\",\"const\":1},\"id\":{\"type\":\"string\",\"pattern\":\"^FEAT-[0-9]{6}$\"},\"title\":{\"type\":\"string\",\"minLength\":3},\"summary\":{\"type\":\"string\",\"minLength\":10},\"kind\":{\"type\":\"string\",\"enum\":[\"capability\",\"integration\",\"workflow\",\"other\"]},\"lifecycle_status\":{\"type\":\"string\",\"enum\":[\"proposed\",\"planned\",\"in_progress\",\"implemented\",\"verified\",\"deprecated\",\"retired\"]},\"implementation_status\":{\"type\":\"string\",\"enum\":[\"not_planned\",\"planned\",\"in_progress\",\"implemented\",\"removed\"]},\"idea_ids\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^IDEA-[0-9]{6}$\"},\"minItems\":0,\"uniqueItems\":true},\"acceptance_criteria\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"minItems\":1,\"uniqueItems\":false},\"testing\":{\"type\":\"object\",\"required\":[\"status\"],\"properties\":{\"status\":{\"type\":\"string\",\"enum\":[\"untested\",\"planned\",\"in_progress\",\"tested\"]},\"outcome\":{\"type\":\"string\",\"enum\":[\"pass\",\"fail\",\"mixed\",\"inconclusive\"]},\"refs\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1},\"minItems\":1,\"uniqueItems\":false}},\"additionalProperties\":false},\"evidence\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"kind\",\"claim\",\"source_sha\",\"source_path\",\"receipt\"],\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"implementation\",\"test\",\"audit\",\"other\"]},\"claim\":{\"type\":\"string\",\"minLength\":1},\"source_sha\":{\"type\":\"string\",\"pattern\":\"^[a-f0-9]{40}$\"},\"source_path\":{\"type\":\"string\",\"minLength\":1},\"receipt\":{\"type\":\"string\",\"minLength\":1}},\"additionalProperties\":false},\"minItems\":0,\"uniqueItems\":false},\"release_membership\":{\"type\":\"string\",\"const\":\"NOT_ASSERTED\"}},\"additionalProperties\":false}}")
+
+
+def compare_digest(algorithm, data):
+    encoded = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256((algorithm + "\0" + encoded).encode("utf-8")).hexdigest()
+
+
+def compare_typed(value):
+    """Exact tagged JSON values; do not expand decimal exponents or round."""
+    if value is None:
+        return ["null"]
+    if isinstance(value, bool):
+        return ["boolean", value]
+    if isinstance(value, (int, Decimal)):
+        sign, digits, exponent = Decimal(value).as_tuple()
+        if not any(digits):
+            return ["number", 0, "0", 0]
+        digits = list(digits)
+        while digits[-1] == 0:
+            digits.pop()
+            exponent += 1
+        return ["number", sign, "".join(str(x) for x in digits), exponent]
+    if isinstance(value, str):
+        return ["string", value]
+    if isinstance(value, list):
+        return ["array", [compare_typed(x) for x in value]]
+    if isinstance(value, dict):
+        return ["object", [[k, compare_typed(v)] for k, v in sorted(value.items())]]
+    raise ValueError("unsupported comparison value")
+
+
+def compare_value_digest(value):
+    return compare_digest(COMPARE_VALUE_ALGORITHM, compare_typed(value))
+
+
+def compare_schema_projection(spec, annotations=False):
+    """Normalize supported schema syntax only, not arbitrary values inside enum/const."""
+    if not isinstance(spec, dict):
+        raise ValueError("invalid schema node")
+    result = {}
+    for key, value in spec.items():
+        if key == "title" and not annotations:
+            continue
+        if key == "properties":
+            result[key] = {k: compare_schema_projection(v, annotations) for k, v in value.items()}
+        elif key == "items":
+            result[key] = compare_schema_projection(value, annotations)
+        elif key in ("required", "enum"):
+            unique = {json_identity(v): v for v in value}
+            result[key] = sorted(unique.values(), key=lambda v: compare_value_digest(v))
+        else:
+            result[key] = value
+    return result
+
+
+def compare_schema_check(spec, kind):
+    if not valid_unicode(spec) or not within_depth(spec) or schema_issues(spec, kind):
+        raise ValueError("unsupported comparison schema")
+    standard = COMPARE_STANDARD[kind]
+    props = spec.get("properties", {})
+    if not set(standard["properties"]) <= props.keys():
+        raise ValueError("incompatible standard v1 properties")
+    required = set(spec.get("required", []))
+    if not set(standard["required"]) <= required or not required <= props.keys():
+        raise ValueError("incompatible required properties")
+    projected = dict(spec)
+    projected["properties"] = {k: props[k] for k in standard["properties"]}
+    projected["required"] = standard["required"]
+    if json_identity(compare_schema_projection(projected)) != json_identity(compare_schema_projection(standard)):
+        raise ValueError("incompatible standard v1 schema")
+    return set(props) - set(standard["properties"])
+
+
+def compare_schema_report(before, after, allow):
+    result = {}
+    for kind in ("idea", "feature"):
+        a, b = before["schemas"][kind], after["schemas"][kind]
+        same = json_identity(compare_schema_projection(a)) == json_identity(compare_schema_projection(b))
+        annotations = json_identity(compare_schema_projection(a, True)) != json_identity(compare_schema_projection(b, True))
+        path = f"{kind}s/schema/v1/{kind}.schema.json"
+        left, right = before["files"][path], after["files"][path]
+        if not same and not allow:
+            raise ValueError("compatible schema drift requires --allow-schema-drift: " + kind)
+        result[kind] = {"classification": "compatible_drift" if not same else
+                        "identical" if left == right else "representation_only",
+                        "validation_structure_changed": not same,
+                        "annotation_only_changed": same and annotations,
+                        "before": {"path": path, "digest": left, "side": "before"},
+                        "after": {"path": path, "digest": right, "side": "after"}}
+    return result
+
+
+def compare_load(root, side, claimed_sha):
+    """Reconcile the exact normalized comparison inputs with the existing basis."""
+    try:
+        basis, ideas, features, refs = priority_catalog(root)
+        schemas, files, dossiers = {}, {}, {}
+        digest = hashlib.sha256()
+        digest.update(PRIORITY_ALGORITHM.encode("ascii") + b"\0")
+        rows = {**ideas, **features}
+        for path in sorted(refs):
+            raw = priority_bytes(root, root / path, MAX_DOSSIER_BYTES if path.startswith("context/") else MAX_RECORD_BYTES)
+            for part in (path.encode("utf-8"), raw):
+                digest.update(len(part).to_bytes(8, "big"))
+                digest.update(part)
+            files[path] = hashlib.sha256(raw).hexdigest()
+            if path.startswith("context/"):
+                ident = Path(path).stem
+                lines = raw.decode("utf-8").split("\n")
+                first = next(i for i in range(1, len(lines)) if lines[i].strip())
+                body = "\n".join(lines[first + 1:])
+                dossiers[ident] = {"path": path, "digest": files[path], "body": body,
+                                   "body_digest": hashlib.sha256(body.encode("utf-8")).hexdigest()}
+            elif "/schema/" in path:
+                kind = "idea" if path.startswith("ideas/") else "feature"
+                spec = parse_json(raw.decode("utf-8"))
+                compare_schema_check(spec, kind)
+                schemas[kind] = spec
+            else:
+                ident = Path(path).stem
+                if json_identity(parse_json(raw.decode("utf-8"))) != json_identity(rows[ident]):
+                    raise ValueError("record changed during comparison read")
+        if digest.hexdigest() != basis["digest"]:
+            raise ValueError("catalog changed during comparison read")
+        for kind, records in (("idea", ideas), ("feature", features)):
+            for row in records.values():
+                search_standard(row, kind)
+                if shape(row, COMPARE_STANDARD[kind] | {
+                        "properties": COMPARE_STANDARD[kind]["properties"],
+                        "additionalProperties": True}, "standard v1"):
+                    raise ValueError("incompatible standard record")
+        if ideas.keys() & features.keys():
+            raise ValueError("ambiguous canonical record identity")
+        return {"basis": basis, "source_sha": claimed_sha, "ideas": ideas, "features": features,
+                "rows": rows, "groups": search_lookups(ideas, features), "schemas": schemas,
+                "files": files, "dossiers": dossiers}
+    except (ValueError, OSError, UnicodeError, RecursionError, AttributeError, TypeError, KeyError,
+            StopIteration, OverflowError) as exc:
+        raise ValueError(side + " catalog: " + str(exc)) from exc
+
+
+def compare_request(args):
+    if args.before_root is None or args.after_root is None:
+        raise ValueError("compare requires both explicit roots")
+    if args.context_excerpts and not args.details:
+        raise ValueError("--context-excerpts requires --details")
+    if args.id is not None:
+        search_identifier(args.id)
+    filters = {}
+    supplied = 0
+    for key, allowed in (("record_type", {"idea", "feature"}), ("change", set(COMPARE_CLASSES)),
+                         ("domain", set(COMPARE_DOMAINS))):
+        values = getattr(args, key) or []
+        supplied += len(values)
+        if not set(values) <= allowed:
+            raise ValueError("invalid comparison filter: " + key)
+        filters[key] = sorted(set(values))
+    if supplied > 64:
+        raise ValueError("at most 64 comparison filter clauses")
+    limit = 100 if args.limit is None else args.limit
+    offset = 0 if args.offset is None else args.offset
+    if not 1 <= limit <= 500 or offset < 0:
+        raise ValueError("limit must be 1–500 and offset nonnegative")
+    bindings = (args.expect_before_basis, args.expect_after_basis, args.expect_comparison)
+    if offset and any(v is None for v in bindings):
+        raise ValueError("nonzero offset requires all three expected digests")
+    for v in bindings:
+        if v is not None and not re.fullmatch(r"[0-9a-f]{64}", v):
+            raise ValueError("expected digest must be 64 lowercase hex characters")
+    for v in (args.before_sha, args.after_sha):
+        if v is not None and not re.fullmatch(r"[0-9a-f]{40}", v):
+            raise ValueError("claimed SHA must be 40 lowercase hex characters")
+    query = {"id": args.id, "filters": filters, "include_unchanged": bool(args.include_unchanged),
+             "details": bool(args.details), "context_excerpts": bool(args.context_excerpts),
+             "allow_schema_drift": bool(args.allow_schema_drift), "limit": limit,
+             "before_sha": args.before_sha, "after_sha": args.after_sha}
+    if len(json.dumps(query, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")) > 128 * 1024:
+        raise ValueError("comparison request exceeds 128 KiB")
+    return query, offset
+
+
+def compare_pointer(*parts):
+    return "/" + "/".join(p.replace("~", "~0").replace("/", "~1") for p in parts)
+
+
+def compare_kind(ident):
+    return "idea" if ident.startswith("IDEA-") else "feature"
+
+
+def compare_field_domain(kind, key):
+    return COMPARE_FIELDS.get(key, "extensions") if key in COMPARE_STANDARD[kind]["properties"] else "extensions"
+
+
+def compare_semantic(row, kind):
+    if row is None:
+        return None
+    return {k: sorted(v) if k in COMPARE_MEMBERSHIP and k in COMPARE_STANDARD[kind]["properties"] else v
+            for k, v in row.items()}
+
+
+def compare_occurrences(a, b, details=False, membership=False):
+    """Multiset accounting, deterministic original occurrence order; no inferred pairing."""
+    counts_a, counts_b = {}, {}
+    for seq, counts in ((a, counts_a), (b, counts_b)):
+        for value in seq:
+            key = json_identity(value)
+            counts[key] = counts.get(key, 0) + 1
+    common = sum(min(n, counts_b.get(k, 0)) for k, n in counts_a.items())
+    added, removed = len(b) - common, len(a) - common
+    ordered_equal = json_identity(a) == json_identity(b)
+    result = {"before_count": len(a), "after_count": len(b), "added_count": added,
+              "removed_count": removed, "unchanged_count": common,
+              "sequence": "unchanged" if ordered_equal else "reordered" if not added and not removed else "mixed" if added and removed else "additions" if added else "removals",
+              "membership_only": membership}
+    if details:
+        for label, source, other, count in (("added", b, counts_a, added), ("removed", a, counts_b, removed)):
+            remainder = dict(other)
+            items = []
+            for value in source:
+                key = json_identity(value)
+                if remainder.get(key, 0):
+                    remainder[key] -= 1
+                elif len(items) < 20:
+                    items.append(compare_descriptor(value, True, True))
+            result[label] = {"entries": items, "truncated": count > len(items)}
+    return result
+
+
+def compare_descriptor(value, present, details=False, applicable=True, record_present=True,
+                       unknown=False, limit=160):
+    if not record_present:
+        return {"state": "record_absent"}
+    if not applicable:
+        return {"state": "inapplicable"}
+    if not present:
+        return {"state": "missing"}
+    tagged = compare_typed(value)
+    state = ("null" if value is None else "unknown" if unknown and value == "unknown" else
+             "empty" if isinstance(value, (str, list, dict)) and not value else "known")
+    result = {"state": state, "type": tagged[0], "digest": compare_value_digest(value)}
+    if isinstance(value, (str, list, dict)):
+        result["length"] = len(value)
+    if details:
+        preview = value if isinstance(value, str) else json.dumps(tagged, ensure_ascii=True, separators=(",", ":"))
+        result["preview"] = preview[:limit]
+        result["truncated"] = len(preview) > limit
+        result["preview_encoding"] = "text" if isinstance(value, str) else "tagged-json"
+    return result
+
+
+def compare_field_changes(a, b, kind, details):
+    out = []
+    a_fields, b_fields = a or {}, b or {}
+    standard = COMPARE_STANDARD[kind]["properties"]
+    for key in sorted(a_fields.keys() | b_fields.keys()):
+        x, y = a_fields.get(key), b_fields.get(key)
+        p, q = key in a_fields, key in b_fields
+        membership = key in COMPARE_MEMBERSHIP and key in standard
+        equal = p == q and json_identity(x) == json_identity(y)
+        if equal:
+            continue
+        domain = compare_field_domain(kind, key)
+        semantic = not (membership and p and q and set(x) == set(y))
+        limit = 200 if key == "title" else 240 if key == "summary" else 160
+        unknown = key in ("importance", "complexity") and key in standard
+        row = {"path": compare_pointer(key), "domain": domain, "semantic": semantic,
+               "before": compare_descriptor(x, p, details, record_present=a is not None, unknown=unknown, limit=limit),
+               "after": compare_descriptor(y, q, details, record_present=b is not None, unknown=unknown, limit=limit)}
+        if (p or q) and (not p or isinstance(x, list)) and (not q or isinstance(y, list)):
+            row["collection"] = compare_occurrences(x if p else [], y if q else [], details, membership)
+        if key in ("testing", "decision", "origin") and key in standard:
+            left, right = x or {}, y or {}
+            row["fields"] = []
+            for child in sorted(left.keys() | right.keys()):
+                if child in left and child in right and json_identity(left[child]) == json_identity(right[child]):
+                    continue
+                nested = {"path": compare_pointer(key, child),
+                          "before": compare_descriptor(left.get(child), child in left, details, record_present=a is not None),
+                          "after": compare_descriptor(right.get(child), child in right, details, record_present=b is not None)}
+                if key == "testing" and child == "refs":
+                    nested["collection"] = compare_occurrences(left.get(child, []), right.get(child, []), details)
+                row["fields"].append(nested)
+        out.append(row)
+    return out
+
+
+def compare_dossier(a, b, excerpts):
+    classification = ("absent" if a is None and b is None else "added" if a is None else
+                      "removed" if b is None else "unchanged" if a["digest"] == b["digest"] else "modified")
+    result = {"classification": classification,
+              "body_changed": (a or {}).get("body_digest") != (b or {}).get("body_digest")}
+    for side, item in (("before", a), ("after", b)):
+        result[side] = None if item is None else {k: item[k] for k in ("path", "digest", "body_digest")} | {"side": side}
+    if excerpts and result["body_changed"]:
+        left, right = (a or {}).get("body", ""), (b or {}).get("body", "")
+        prefix = 0
+        while prefix < min(len(left), len(right)) and left[prefix] == right[prefix]:
+            prefix += 1
+        suffix = 0
+        while suffix < min(len(left), len(right)) - prefix and left[-1-suffix] == right[-1-suffix]:
+            suffix += 1
+        result["excerpts"] = {}
+        for side, item, body in (("before", a, left), ("after", b, right)):
+            start = max(0, prefix - 40)
+            end = min(len(body), start + 160)
+            result["excerpts"][side] = None if item is None else {
+                "text": body[start:end], "offset": start, "change_start": prefix,
+                "change_end": len(body) - suffix, "truncated_before": start > 0,
+                "truncated_after": end < len(body)}
+    return result
+
+
+def compare_relations(before, after, ident, details):
+    result = {}
+    for group in SEARCH_RELATIONS.values():
+        left = set(before["groups"].get(ident, {}).get(group, []))
+        right = set(after["groups"].get(ident, {}).get(group, []))
+        add, remove = sorted(right - left), sorted(left - right)
+        item = {"before_count": len(left), "after_count": len(right),
+                "added_count": len(add), "removed_count": len(remove),
+                "derived": group in ("associated_features", "referencing_ideas")}
+        if details:
+            item["added"] = {"ids": add[:20], "truncated": len(add) > 20}
+            item["removed"] = {"ids": remove[:20], "truncated": len(remove) > 20}
+        result[group] = item
+    return result
+
+
+def compare_associated(snapshot, ident):
+    if ident not in snapshot["ideas"]:
+        return None
+    return search_distributions(snapshot["groups"][ident]["associated_features"], snapshot["features"])
+
+
+def compare_record(before, after, ident, details=False, excerpts=False, materialize=True):
+    kind = compare_kind(ident)
+    a, b = before["rows"].get(ident), after["rows"].get(ident)
+    path = f"{kind}s/records/{ident}.json"
+    da, db = before["files"].get(path), after["files"].get(path)
+    semantic = json_identity(compare_semantic(a, kind)) == json_identity(compare_semantic(b, kind))
+    classification = ("added" if a is None else "removed" if b is None else
+                      "modified" if not semantic else "representation_only" if da != db else "unchanged")
+    # Full paths/values are materialized only for a returned page. Domain discovery
+    # still inspects every field of every canonical record.
+    domains = set()
+    for key in (a or {}).keys() | (b or {}).keys():
+        x, y = (a or {}).get(key), (b or {}).get(key)
+        if (key in (a or {})) == (key in (b or {})) and json_identity(x) == json_identity(y):
+            continue
+        domain = compare_field_domain(kind, key)
+        if key in COMPARE_MEMBERSHIP and domain != "extensions" and isinstance(x, list) and isinstance(y, list) and set(x) == set(y):
+            domains.add("representation")
+        else:
+            domains.add(domain)
+    if classification in ("added", "removed"):
+        domains.add("existence")
+    if classification == "representation_only":
+        domains.add("representation")
+    dossier = compare_dossier(before["dossiers"].get(ident), after["dossiers"].get(ident), excerpts)
+    if dossier["classification"] not in ("unchanged", "absent"):
+        domains.add("context")
+    relations = compare_relations(before, after, ident, details)
+    edge_affected = any(v["added_count"] or v["removed_count"] for v in relations.values())
+    assoc_a, assoc_b = compare_associated(before, ident), compare_associated(after, ident)
+    derived_affected = any(v["derived"] and (v["added_count"] or v["removed_count"]) for v in relations.values())
+    if kind == "idea" and a is not None and b is not None and assoc_a != assoc_b:
+        derived_affected = True
+    if edge_affected or derived_affected:
+        domains.add("relationships")
+    result = {"id": ident, "record_type": kind, "classification": classification,
+              "domains": sorted(domains), "affected": classification != "unchanged" or bool(domains),
+              "derived_relationship_affected": derived_affected, "dossier": dossier,
+              "relationships": relations}
+    if not materialize:
+        return result
+    for side, row, digest in (("before", a, da), ("after", b, db)):
+        if row is None:
+            result[side] = {"present": False, "state": "record_absent", "side": side}
+        else:
+            result[side] = {"present": True, "side": side, "path": path, "digest": digest,
+                            "title": row["title"][:200], "title_truncated": len(row["title"]) > 200,
+                            "summary": row["summary"][:240], "summary_truncated": len(row["summary"]) > 240,
+                            "importance": compare_descriptor(row.get("importance"), "importance" in row, details, kind == "idea", unknown=True),
+                            "complexity": compare_descriptor(row.get("complexity"), "complexity" in row, details, kind == "idea", unknown=True),
+                            "testing_outcome": compare_descriptor(row["testing"].get("outcome"), "outcome" in row["testing"], details)}
+    result["field_changes"] = compare_field_changes(a, b, kind, details)
+    if kind == "idea":
+        result["associated_feature_facts"] = {"before": assoc_a, "after": assoc_b, "derived": True}
+        left, right = (a or {}).get("decision"), (b or {}).get("decision")
+        result["decision"] = {"classification": "absent" if left is None and right is None else
+                              "added" if left is None else "removed" if right is None else
+                              "unchanged" if json_identity(left) == json_identity(right) else "modified",
+                              "before_lifecycle": (a or {}).get("lifecycle_status"),
+                              "after_lifecycle": (b or {}).get("lifecycle_status")}
+    return result
+
+
+def compare_progress(before, after):
+    result = {}
+    for kind in ("idea", "feature"):
+        a, b = before[kind+"s"], after[kind+"s"]
+        result[kind] = {}
+        for field in ("lifecycle_status", "implementation_status", "testing_status", "testing_outcome",
+                      "importance", "complexity"):
+            if kind == "feature" and field in ("importance", "complexity"):
+                result[kind][field] = {"state": "inapplicable"}
+                continue
+            def value(row):
+                if field == "testing_status":
+                    return row["testing"]["status"]
+                if field == "testing_outcome":
+                    return row["testing"].get("outcome", "missing")
+                return row[field]
+            counts = []
+            for rows in (a, b):
+                dist = {}
+                for row in rows.values():
+                    key = value(row)
+                    dist[key] = dist.get(key, 0) + 1
+                counts.append(dist)
+            transitions = {}
+            for ident in a.keys() & b.keys():
+                x, y = value(a[ident]), value(b[ident])
+                if x != y:
+                    transitions[x, y] = transitions.get((x, y), 0) + 1
+            result[kind][field] = {"before": counts[0], "after": counts[1],
+                                  "delta": {k: counts[1].get(k, 0)-counts[0].get(k, 0)
+                                            for k in sorted(counts[0].keys() | counts[1].keys())},
+                                  "transitions": [{"before": x, "after": y, "count": n}
+                                                  for (x, y), n in sorted(transitions.items())]}
+    return result
+
+
+def compare_report(before, after, query, offset):
+    schema = compare_schema_report(before, after, query["allow_schema_drift"])
+    summary = {kind: {"before": 0, "after": 0, "classifications": dict.fromkeys(COMPARE_CLASSES, 0),
+                      "dossiers": dict.fromkeys(("added", "removed", "modified", "unchanged", "absent"), 0),
+                      "domains": dict.fromkeys(COMPARE_DOMAINS, 0), "affected": 0,
+                      "derived_relationship_affected": 0, "dossier_affected": 0,
+                      "canonical_edges": {"added": 0, "removed": 0, "before": 0, "after": 0}}
+               for kind in ("idea", "feature", "combined")}
+    matched = []
+    for ident in sorted(before["rows"].keys() | after["rows"].keys()):
+        row = compare_record(before, after, ident, materialize=False)
+        for kind in (row["record_type"], "combined"):
+            total = summary[kind]
+            total["before"] += ident in before["rows"]
+            total["after"] += ident in after["rows"]
+            total["classifications"][row["classification"]] += 1
+            total["dossiers"][row["dossier"]["classification"]] += 1
+            total["affected"] += row["affected"]
+            total["derived_relationship_affected"] += row["derived_relationship_affected"]
+            total["dossier_affected"] += row["dossier"]["classification"] in ("added", "removed", "modified")
+            for domain in row["domains"]:
+                total["domains"][domain] += 1
+            for group, relation in row["relationships"].items():
+                if not relation["derived"]:
+                    for key in ("added", "removed", "before", "after"):
+                        total["canonical_edges"][key] += relation[key+"_count"]
+        f = query["filters"]
+        if query["id"] is not None and ident != query["id"]:
+            continue
+        if f["record_type"] and row["record_type"] not in f["record_type"]:
+            continue
+        if f["change"] and row["classification"] not in f["change"]:
+            continue
+        if f["domain"] and not set(row["domains"]) & set(f["domain"]):
+            continue
+        if not (row["affected"] or query["include_unchanged"] or query["id"] or "unchanged" in f["change"]):
+            continue
+        matched.append(ident)
+    limit = query["limit"]
+    page = matched[offset:offset+limit]
+    end = offset + len(page)
+    progress = compare_progress(before, after)
+    def source(snapshot, side):
+        return {"side": side, "basis": snapshot["basis"], "source_sha": snapshot["source_sha"],
+                "counts": {"ideas": len(snapshot["ideas"]), "features": len(snapshot["features"])}}
+    return {"schema_version": 1, "before": source(before, "before"), "after": source(after, "after"),
+            "request": query, "request_digest": {"algorithm": COMPARE_REQUEST_ALGORITHM,
+                "digest": compare_digest(COMPARE_REQUEST_ALGORITHM, query)},
+            "schema_comparison": schema, "summary": summary, "progress": progress,
+            "relationships": {"canonical_edges": summary["combined"]["canonical_edges"],
+                              "derived_affected_records": summary["combined"]["derived_relationship_affected"]},
+            "pagination": {"total_matches": len(matched), "returned": len(page), "offset": offset,
+                           "limit": limit, "has_more": end < len(matched),
+                           "next_offset": end if end < len(matched) else None},
+            "results": [compare_record(before, after, ident, query["details"], query["context_excerpts"])
+                        for ident in page],
+            "diagnostics": ["Stable trusted inputs required; not atomic filesystem isolation.",
+                            "Directory enumeration may be eager; pagination does not bound total memory.",
+                            "Caller establishes corresponding project states; no semantic or historical inference.",
+                            "Schema comparison is limited to supported standard-v1 semantics.",
+                            "Output is not secret-scanned; retain only with authorization."],
+            "authority": "Recorded differences only; no evidence authentication, source SHA verification, decision authorization, fulfillment or release claim."}
+
+
+def compare_markdown(report):
+    totals = report["summary"]["combined"]
+    out = ["# Catalog revision comparison (derived)", "", "> " + report["authority"],
+           "> Paths are side-qualified data, not links to authenticated revisions.", "",
+           f"Before: {totals['before']}; after: {totals['after']}.",
+           "Before basis: " + report["before"]["basis"]["digest"],
+           "After basis: " + report["after"]["basis"]["digest"],
+           "Request digest: " + report["request_digest"]["digest"], "",
+           "| Classification | Global count |", "| --- | ---: |"]
+    for key, n in totals["classifications"].items():
+        out.append(f"| {key} | {n} |")
+    out += ["", "| ID | Classification | Before title | After title | Domains |", "| --- | --- | --- | --- | --- |"]
+    for row in report["results"]:
+        out.append(f"| {row['id']} | {row['classification']} | " +
+                   search_plain(row["before"].get("title", "(absent)")) + " | " +
+                   search_plain(row["after"].get("title", "(absent)")) + " | " +
+                   search_plain(", ".join(row["domains"])) + " |")
+    for row in report["results"]:
+        out += ["", "### " + row["id"], ""]
+        for side in ("before", "after"):
+            out.append(f"- {side}: " + search_plain(row[side].get("path", "(absent)")))
+        out.append("- Fields: " + search_plain(", ".join(x["path"] for x in row["field_changes"])))
+        out.append("- Dossier: " + row["dossier"]["classification"])
+    out += ["", "Complete structured report (inert data):", ""]
+    out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
+    return "\n".join(out) + "\n"
+
+
+def compare(args, parser):
+    try:
+        query, offset = compare_request(args)
+    except (ValueError, UnicodeError) as exc:
+        parser.error(ascii(str(exc)))
+    try:
+        before = compare_load(args.before_root.absolute(), "before", query["before_sha"])
+        after = compare_load(args.after_root.absolute(), "after", query["after_sha"])
+        for expected, actual, label in ((args.expect_before_basis, before["basis"]["digest"], "before basis"),
+                                        (args.expect_after_basis, after["basis"]["digest"], "after basis"),
+                                        (args.expect_comparison, compare_digest(COMPARE_REQUEST_ALGORITHM, query), "comparison request")):
+            if expected is not None and expected != actual:
+                raise ValueError(label + " changed; restart comparison")
+        report = compare_report(before, after, query, offset)
+        text = (json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n"
+                if args.format == "json" else compare_markdown(report))
+        encoded = text.encode("utf-8")
+        if len(encoded) > COMPARE_MAX_OUTPUT:
+            raise ValueError("comparison report exceeds 4 MiB; use a smaller page or narrower disclosure")
+    except (ValueError, OSError, UnicodeError, RecursionError, TypeError, KeyError, AttributeError, OverflowError) as exc:
+        print("FAIL:", ascii(str(exc))[:4096], file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search"])
-    parser.add_argument("--root", type=Path, default=ROOT,
+    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare"])
+    parser.add_argument("--root", type=Path, default=None,
                         help="Existing host-local library root (no writes for check)")
     parser.add_argument("--expect-empty", action="store_true",
                         help="Check that a starter has zero canonical records")
     parser.add_argument("--title", help="Literal candidate query for reconcile only")
-    parser.add_argument("--id", help="Exact record ID for relationships or search")
+    parser.add_argument("--id", help="Exact record ID for relationships, search or compare")
     parser.add_argument("--format", choices=["markdown", "json"],
-                        help="Relationship, prioritization, capture or search format (default: markdown)")
+                        help="Relationship, prioritization, capture, search or comparison format (default: markdown)")
     parser.add_argument("--context", action="store_true",
                         help="Opt in to read-only dossier validation with check")
     parser.add_argument("--basis", action="store_true", help="Current prioritization catalog fingerprint")
@@ -2288,7 +2863,35 @@ if __name__ == "__main__":
     parser.add_argument("--source-sha")
     parser.add_argument("--expect-basis")
     parser.add_argument("--expect-query")
+
+    parser.add_argument("--before-root", type=Path)
+    parser.add_argument("--after-root", type=Path)
+    parser.add_argument("--before-sha")
+    parser.add_argument("--after-sha")
+    parser.add_argument("--allow-schema-drift", action="store_true")
+    parser.add_argument("--record-type", action="append", choices=("idea", "feature"))
+    parser.add_argument("--change", action="append", choices=COMPARE_CLASSES)
+    parser.add_argument("--domain", action="append", choices=COMPARE_DOMAINS)
+    parser.add_argument("--include-unchanged", action="store_true")
+    parser.add_argument("--details", action="store_true")
+    parser.add_argument("--context-excerpts", action="store_true")
+    parser.add_argument("--expect-before-basis")
+    parser.add_argument("--expect-after-basis")
+    parser.add_argument("--expect-comparison")
     args = parser.parse_args()
+    if args.action == "compare":
+        if (args.root is not None or args.context or args.title is not None or args.expect_empty or args.basis or
+                any(getattr(args, name) is not None for name in ("term", "phrase", "match", "field", "filter",
+                    "sort", "direction", "source_sha", "expect_basis", "expect_query")) or
+                args.include_context or args.categories or args.excerpt):
+            parser.error("compare does not accept legacy or search-only arguments")
+        raise SystemExit(compare(args, parser))
+    if (any(getattr(args, name) is not None for name in ("before_root", "after_root", "before_sha", "after_sha",
+            "record_type", "change", "domain", "expect_before_basis", "expect_after_basis", "expect_comparison")) or
+            args.allow_schema_drift or args.include_unchanged or args.details or args.context_excerpts):
+        parser.error("comparison arguments require compare")
+    if args.root is None:
+        args.root = ROOT
     if args.action == "search":
         if args.context or args.title is not None or args.expect_empty or args.basis:
             parser.error("search does not accept --context, --title, --expect-empty or --basis")

@@ -572,5 +572,61 @@ class HardeningTests(unittest.TestCase):
         self.assertNotIn("Traceback", diagnostic)
 
 
+
+    def compare_negative(self, *flags, expected=1):
+        import subprocess
+        result = subprocess.run([sys.executable, str(ROOT / "tools/library.py"), "compare",
+                                 "--before-root", str(self.root), "--after-root", str(self.root),
+                                 "--format", "json", *flags], capture_output=True)
+        self.assertEqual(result.returncode, expected, result.stderr.decode("utf-8", errors="replace"))
+        self.assertEqual(result.stdout, b"")
+        self.assertNotIn(b"Traceback", result.stderr)
+        return result.stderr.decode("utf-8", errors="replace")
+
+    def test_compare_incompatible_empty_schema_and_unsafe_inputs(self):
+        path = self.root / "ideas/schema/v1/idea.schema.json"
+        original = path.read_bytes()
+        spec = json.loads(original)
+        spec["properties"]["title"]["type"] = "integer"
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        self.assertIn("incompatible standard v1", self.compare_negative("--allow-schema-drift"))
+        path.write_bytes(original)
+        bad = self.root / "ideas/records/IDEA-999999.json"
+        bad.write_text('{"id": "IDEA-999999", "id": "IDEA-999999"}', encoding="utf-8")
+        self.assertIn("before catalog", self.compare_negative("--id", "IDEA-000001"))
+        bad.unlink()
+        bad.mkdir()
+        self.compare_negative()
+
+    def test_compare_usage_and_legacy_isolation(self):
+        import subprocess
+        for flags in (("--root", str(self.root)), ("--term", "x"), ("--context-excerpts",),
+                      ("--before-sha", "bad"), ("--limit", "0"), ("--offset", "1")):
+            with self.subTest(flags=flags):
+                self.compare_negative(*flags, expected=2)
+        for command in ("check", "build", "reconcile", "relationships", "prioritize", "capture", "search"):
+            run = subprocess.run([sys.executable, str(ROOT / "tools/library.py"), command,
+                                  "--before-root", str(self.root)], capture_output=True)
+            self.assertEqual(run.returncode, 2)
+        run = subprocess.run([sys.executable, str(ROOT / "tools/library.py"), "compare"], capture_output=True)
+        self.assertEqual(run.returncode, 2)
+
+    def test_compare_output_limit_no_partial_report(self):
+        import contextlib
+        import io
+        args = library.argparse.Namespace(before_root=self.root, after_root=self.root, before_sha=None,
+            after_sha=None, id=None, record_type=None, change=None, domain=None, include_unchanged=False,
+            details=False, context_excerpts=False, allow_schema_drift=False, limit=None, offset=None,
+            expect_before_basis=None, expect_after_basis=None, expect_comparison=None, format="json")
+        old = library.COMPARE_MAX_OUTPUT
+        try:
+            library.COMPARE_MAX_OUTPUT = 100
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(library.compare(args, library.argparse.ArgumentParser()), 1)
+            self.assertEqual(out.getvalue(), "")
+        finally:
+            library.COMPARE_MAX_OUTPUT = old
+
 if __name__ == "__main__":
     unittest.main()
