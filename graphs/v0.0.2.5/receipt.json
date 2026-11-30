@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/Provenistem",
+  "source_commit": "45d0d7a7bf55650d8f71cbfbf1fec656c99c319e",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "931698687dcc94d6b6371224761eca57f7ebb8a1b79a3d17ffe223a97a14bd59",
+  "nodes": 9,
+  "edges": 12,
+  "feature_links": {
+    "feature:workspace-replay": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    }
+  },
+  "source_files": [
+    ".github/workflows/veraphify.yml",
+    "README.md",
+    "scripts/replay-archives.py"
+  ],
+  "source_sha256": {
+    ".github/workflows/veraphify.yml": "b4416440520e8a9e59bd8f66ce75fa7909d0dc69dce7d44e84d42455043aa860",
+    "README.md": "a6041e3ef7beb8259d94eaef1e676eaff875b2614d2ca2e2a8f1e0e7bb23d526",
+    "scripts/replay-archives.py": "2a7ea97e700def14a03ab2e405fe4604d93adc3e495f885ea58d9898feb561d3"
+  },
+  "mcp_verified": true
+}

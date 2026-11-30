@@ -1,0 +1,40 @@
+{
+  "repository": "vixttha/Provenistem",
+  "source_commit": "45d0d7a7bf55650d8f71cbfbf1fec656c99c319e",
+  "title": "Provenistem v0.0.2.5 workspace-only checkpoint",
+  "source_files": [
+    ".github/workflows/veraphify.yml",
+    "README.md",
+    "scripts/replay-archives.py"
+  ],
+  "features": [
+    {
+      "id": "workspace-replay",
+      "label": "Canonical Veraphify workspace migration and replay",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "## Issue #22 — canonical workspace migration"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "scripts/replay-archives.py",
+          "anchor": "def main():"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": ".github/workflows/veraphify.yml",
+          "anchor": "- name: Standalone replay without Graphify or product checkout"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "scripts/replay-archives.py",
+          "anchor": "def main():"
+        }
+      ]
+    }
+  ]
+}
