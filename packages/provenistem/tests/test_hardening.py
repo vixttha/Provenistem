@@ -700,5 +700,114 @@ class HardeningTests(unittest.TestCase):
                     if path.exists():
                         path.unlink()
 
+
+    def test_history_invalid_descriptors_and_legacy_isolation(self):
+        import subprocess
+        base = [sys.executable, str(ROOT / "tools/library.py")]
+        good = json.dumps({"root": str(self.root)})
+        for bad in ('{"root":"a","root":"b"}', '{"root":""}', '{"root":"a","gap_before":true}',
+                    '{"root":"a","source_time":"2026-02-30T12:00:00Z"}',
+                    '{"root":"a","source_sha":"not-a-sha"}', '{"root":"a","unknown":true}'):
+            result = subprocess.run(base + ["history", "--snapshot", bad, "--snapshot", good], capture_output=True)
+            self.assertEqual((result.returncode, result.stdout), (2, b""), bad)
+        for action in ("check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare"):
+            result = subprocess.run(base + [action, "--snapshot", good], capture_output=True)
+            self.assertEqual(result.returncode, 2)
+        for flags in (["--root", str(self.root)], ["--offset", "1"], ["--context-excerpts"], ["--id", "FEAT-000001"]):
+            result = subprocess.run(base + ["history", "--snapshot", good, "--snapshot", good] + flags, capture_output=True)
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+
+    def test_history_complete_validation_and_consistent_claims(self):
+        import shutil
+        import subprocess
+        after = Path(self.temp.name) / "after"
+        shutil.copytree(self.root, after)
+        row = self.example("idea")
+        self.write("ideas", row)
+        def run(claim):
+            descriptors = [{"root": str(x), **({"source_sha": "a" * 40} if claim else {})}
+                           for x in (self.root, after)]
+            return subprocess.run([sys.executable, str(ROOT / "tools/library.py"), "history",
+                "--snapshot", json.dumps(descriptors[0]), "--snapshot", json.dumps(descriptors[1]),
+                "--id", "IDEA-999999"], capture_output=True)
+        result = run(True)
+        self.assertEqual((result.returncode, result.stdout), (1, b""))
+        self.assertIn(b"inconsistent claimed source", result.stderr)
+        row["related_ideas"] = ["IDEA-999999"]
+        (after / "ideas/records" / (row["id"] + ".json")).write_text(json.dumps(row), encoding="utf-8")
+        result = run(False)
+        self.assertEqual((result.returncode, result.stdout), (1, b""))
+        self.assertIn(b"observation 2", result.stderr)
+
+    def test_history_resource_refusal_has_no_partial_stdout(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        descriptor = json.dumps({"root": str(self.root)})
+        argv = ["--snapshot", descriptor, "--snapshot", descriptor, "--format", "json"]
+        for name, limit in (("HISTORY_MAX_OUTPUT", 100), ("HISTORY_MAX_BYTES", 1)):
+            out = io.StringIO()
+            with patch.object(library, name, limit), contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(library.history(argv), 1)
+            self.assertEqual(out.getvalue(), "")
+
+
+
+    def test_history_remaining_aggregate_limits_and_snapshot_bounds(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        idea = self.example("idea")
+        other = dict(idea, id="IDEA-000002", related_ideas=[])
+        idea["related_ideas"] = [other["id"]]
+        self.write("ideas", idea)
+        self.write("ideas", other)
+        descriptor = json.dumps({"root": str(self.root)})
+        argv = ["--snapshot", descriptor, "--snapshot", descriptor, "--format", "json"]
+        for name, limit in (("HISTORY_MAX_RECORDS", 3), ("HISTORY_MAX_EDGES", 1),
+                            ("HISTORY_MAX_RECURRENCE", 1)):
+            output = io.StringIO()
+            diagnostic = io.StringIO()
+            with patch.object(library, name, limit), contextlib.redirect_stdout(output), contextlib.redirect_stderr(diagnostic):
+                self.assertEqual(library.history(argv), 1, name)
+            self.assertEqual(output.getvalue(), "")
+            self.assertIn("limit", diagnostic.getvalue())
+        parser = library.history_parser()
+        for count in (1, 33):
+            args = parser.parse_args(["--snapshot", descriptor] * count)
+            with self.assertRaises(ValueError):
+                library.history_request(args)
+        args = parser.parse_args(["--snapshot", descriptor] * 32)
+        descriptors, query = library.history_request(args)
+        self.assertEqual(len(descriptors), 32)
+        self.assertEqual(query["to_observation"], 32)
+
+    def test_history_sequence_binding_exact_fields_and_relocation(self):
+        import hashlib
+        import shutil
+        source = self.root
+        relocated = Path(self.temp.name) / "relocated"
+        shutil.copytree(source, relocated)
+        def report(roots, gap=False):
+            args = library.history_parser().parse_args([
+                "--snapshot", json.dumps({"root": str(roots[0])}),
+                "--snapshot", json.dumps({"root": str(roots[1]), "gap_before": gap}),
+                "--format", "json"])
+            descriptors, query = library.history_request(args)
+            return library.history_report(descriptors, query, 0)
+        first = report([source, source])
+        moved = report([source, relocated])
+        self.assertEqual(first["sequence_digest"], moved["sequence_digest"])
+        self.assertEqual(len(first["sequence"]), 2)
+        payload = [{k: v for k, v in item.items() if k not in ("idea_count", "feature_count")}
+                   for item in first["sequence"]]
+        expected = hashlib.sha256(("provenistem-history-sequence-sha256-v1\0" +
+                                  json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
+                                 .encode("utf-8")).hexdigest()
+        self.assertEqual(first["sequence_digest"]["digest"], expected)
+        self.assertNotEqual(report([source, relocated], True)["sequence_digest"], first["sequence_digest"])
+        self.assertNotIn("root", first["sequence"][0])
+
+
 if __name__ == "__main__":
     unittest.main()
