@@ -628,5 +628,30 @@ class HardeningTests(unittest.TestCase):
         finally:
             library.COMPARE_MAX_OUTPUT = old
 
+
+    def test_compare_schema_const_type_drift_rejected_even_empty(self):
+        path = self.root / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        spec["properties"]["schema_version"]["const"] = 1.0
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        self.assertIn("incompatible standard v1", self.compare_negative("--allow-schema-drift"))
+
+    def test_compare_after_input_invalid_despite_filter(self):
+        import shutil
+        import subprocess
+        after = Path(self.temp.name) / "after"
+        shutil.copytree(self.root, after)
+        row = self.example("idea")
+        path = after / "ideas/records" / (row["id"] + ".json")
+        row["related_ideas"] = ["IDEA-999999"]
+        path.write_text(json.dumps(row), encoding="utf-8")
+        result = subprocess.run([sys.executable, str(ROOT / "tools/library.py"), "compare",
+            "--before-root", str(self.root), "--after-root", str(after), "--id", "FEAT-999999"],
+            capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"after catalog", result.stderr)
+        self.assertNotIn(b"Traceback", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()

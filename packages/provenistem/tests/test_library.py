@@ -1486,7 +1486,7 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(result["dossier"]["classification"], "modified")
         self.assertNotIn("excerpts", result["dossier"])
         result = self.compare_cli(a, b, "--details", "--context-excerpts")["results"][0]
-        self.assertEqual(result["dossier"]["excerpts"]["after"]["change_start"], 201)
+        self.assertEqual(result["dossier"]["excerpts"]["after"]["change_start"], 200)
         self.assertLessEqual(len(result["dossier"]["excerpts"]["after"]["text"]), 160)
 
     def test_compare_filters_global_totals_and_binding(self):
@@ -1525,6 +1525,79 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(report["results"][0]["after"]["side"], "after")
         self.assertEqual(report["before"]["source_sha"], "a"*40)
         self.assertIn("no evidence authentication", report["authority"])
+
+
+    def test_compare_schema_representation_and_annotation_changes(self):
+        a, b = self.compare_fixture()
+        path = b / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        spec["required"].reverse()
+        spec["properties"]["kind"]["enum"].reverse()
+        path.write_text(json.dumps(spec, sort_keys=True), encoding="utf-8")
+        result = self.compare_cli(a, b)["schema_comparison"]["idea"]
+        self.assertEqual(result["classification"], "representation_only")
+        self.assertFalse(result["annotations_changed"])
+        spec["title"] = "Synthetic annotated schema"
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        result = self.compare_cli(a, b)["schema_comparison"]["idea"]
+        self.assertTrue(result["annotation_only_changed"])
+        self.assertFalse(result["validation_structure_changed"])
+        spec["properties"]["host_note"] = {"type": "string", "title": "Synthetic note"}
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        result = self.compare_cli(a, b, "--allow-schema-drift")["schema_comparison"]["idea"]
+        self.assertEqual(result["classification"], "compatible_drift")
+        self.assertTrue(result["annotations_changed"])
+
+    def test_compare_occurrence_order_with_additions_and_removals(self):
+        for a, b, added, removed, sequence in (
+                (["a", "b"], ["b", "a", "c"], 1, 0, "mixed"),
+                (["c", "a", "b"], ["b", "a"], 0, 1, "mixed"),
+                (["a", "b"], ["a", "b", "c"], 1, 0, "additions"),
+                (["a", "a", "b"], ["a", "b", "a"], 0, 0, "reordered")):
+            result = library.compare_occurrences(a, b, True)
+            self.assertEqual((result["added_count"], result["removed_count"], result["sequence"]),
+                             (added, removed, sequence))
+        bounded = library.compare_occurrences([], list(range(25)), True)
+        self.assertEqual(bounded["added_count"], 25)
+        self.assertEqual(len(bounded["added"]["entries"]), 20)
+        self.assertTrue(bounded["added"]["truncated"])
+
+    def test_compare_dossier_administrative_separators_and_removal(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        for root, separator in ((a, "\n"), (b, "\n\n\n")):
+            self.compare_put(root, row)
+            path = root / "context/ideas" / (row["id"] + ".md")
+            path.parent.mkdir(parents=True)
+            path.write_text(f"# {row['id']} — Context\n{separator}[Canonical record](../../ideas/records/{row['id']}.json)\n{separator}Stable body.\n", encoding="utf-8")
+        dossier = self.compare_cli(a, b, "--details", "--context-excerpts")["results"][0]["dossier"]
+        self.assertEqual(dossier["classification"], "modified")
+        self.assertFalse(dossier["body_changed"])
+        self.assertNotIn("excerpts", dossier)
+        (b / "context/ideas" / (row["id"] + ".md")).unlink()
+        dossier = self.compare_cli(a, b, "--details", "--context-excerpts")["results"][0]["dossier"]
+        self.assertEqual(dossier["classification"], "removed")
+        self.assertIsNone(dossier["after"])
+        self.assertIsNone(dossier["excerpts"]["after"])
+
+    def test_compare_actual_status_transitions_and_associated_facts(self):
+        a, b = self.compare_fixture()
+        idea = example("idea")
+        feature = example("feature")
+        feature["idea_ids"] = [idea["id"]]
+        for root in (a, b):
+            self.compare_put(root, idea)
+        self.compare_put(a, feature)
+        feature["lifecycle_status"] = "planned"
+        feature["implementation_status"] = "planned"
+        self.compare_put(b, feature)
+        report = self.compare_cli(a, b, "--domain", "relationships")
+        self.assertEqual(report["progress"]["feature"]["lifecycle_status"]["transitions"],
+                         [{"before": "proposed", "after": "planned", "count": 1}])
+        self.assertEqual(report["relationships"]["canonical_edges"]["added"], 0)
+        self.assertEqual(report["results"][0]["id"], idea["id"])
+        self.assertEqual(report["results"][0]["classification"], "unchanged")
+        self.assertTrue(report["results"][0]["derived_relationship_affected"])
 
 if __name__ == "__main__":
     unittest.main()

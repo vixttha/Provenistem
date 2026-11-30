@@ -618,5 +618,32 @@ class AdopterProfiles(unittest.TestCase):
             self.assertEqual(len(adopter.candidates(ROOT, profile)), count)
             self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
 
+
+    def test_compare_extension_exact_numbers_null_empty_and_pointer(self):
+        import subprocess
+        before = self.root / "before"
+        path = self.host / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        schema["properties"]["a/b~c"] = {}
+        schema["properties"]["other"] = {}
+        path.write_text(json.dumps(schema), encoding="utf-8")
+        shutil.copytree(self.host, before)
+        row = self.example("idea")
+        row["a/b~c"] = None
+        row["other"] = []
+        (before / "ideas/records" / (row["id"] + ".json")).write_text(json.dumps(row), encoding="utf-8")
+        row["a/b~c"] = True
+        row["other"] = 1
+        self.put("ideas", row)
+        cmd = [sys.executable, str(ROOT / "tools/library.py"), "compare", "--before-root", str(before),
+               "--after-root", str(self.host), "--details", "--format", "json"]
+        result = subprocess.run(cmd, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", errors="replace"))
+        changes = {f["path"]: f for f in json.loads(result.stdout)["results"][0]["field_changes"]}
+        self.assertEqual(changes["/a~1b~0c"]["before"]["state"], "null")
+        self.assertEqual(changes["/a~1b~0c"]["after"]["type"], "boolean")
+        self.assertEqual(changes["/other"]["before"]["state"], "empty")
+        self.assertEqual(changes["/other"]["after"]["type"], "number")
+
 if __name__ == "__main__":
     unittest.main()

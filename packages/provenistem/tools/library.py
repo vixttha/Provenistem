@@ -2330,8 +2330,23 @@ def compare_schema_projection(spec, annotations=False):
         elif key in ("required", "enum"):
             unique = {json_identity(v): v for v in value}
             result[key] = sorted(unique.values(), key=lambda v: compare_value_digest(v))
+        elif key == "const":
+            # Existing shape() requires the same concrete type for const.
+            # Numerical JSON equality alone would hide integer/Decimal drift.
+            result[key] = [type(value).__name__, compare_typed(value)]
         else:
             result[key] = value
+    return result
+
+
+def compare_schema_annotations(spec, parts=()):
+    result = {}
+    if "title" in spec:
+        result[compare_pointer(*parts, "title")] = spec["title"]
+    for key, child in spec.get("properties", {}).items():
+        result.update(compare_schema_annotations(child, parts + ("properties", key)))
+    if "items" in spec:
+        result.update(compare_schema_annotations(spec["items"], parts + ("items",)))
     return result
 
 
@@ -2358,7 +2373,7 @@ def compare_schema_report(before, after, allow):
     for kind in ("idea", "feature"):
         a, b = before["schemas"][kind], after["schemas"][kind]
         same = json_identity(compare_schema_projection(a)) == json_identity(compare_schema_projection(b))
-        annotations = json_identity(compare_schema_projection(a, True)) != json_identity(compare_schema_projection(b, True))
+        annotations = json_identity(compare_schema_annotations(a)) != json_identity(compare_schema_annotations(b))
         path = f"{kind}s/schema/v1/{kind}.schema.json"
         left, right = before["files"][path], after["files"][path]
         if not same and not allow:
@@ -2366,6 +2381,7 @@ def compare_schema_report(before, after, allow):
         result[kind] = {"classification": "compatible_drift" if not same else
                         "identical" if left == right else "representation_only",
                         "validation_structure_changed": not same,
+                        "annotations_changed": annotations,
                         "annotation_only_changed": same and annotations,
                         "before": {"path": path, "digest": left, "side": "before"},
                         "after": {"path": path, "digest": right, "side": "after"}}
@@ -2390,7 +2406,10 @@ def compare_load(root, side, claimed_sha):
                 ident = Path(path).stem
                 lines = raw.decode("utf-8").split("\n")
                 first = next(i for i in range(1, len(lines)) if lines[i].strip())
-                body = "\n".join(lines[first + 1:])
+                # Blank separators around the administrative header/backlink
+                # do not count as body content; preserve all later whitespace.
+                body_start = next(i for i in range(first + 1, len(lines)) if lines[i].strip())
+                body = "\n".join(lines[body_start:])
                 dossiers[ident] = {"path": path, "digest": files[path], "body": body,
                                    "body_digest": hashlib.sha256(body.encode("utf-8")).hexdigest()}
             elif "/schema/" in path:
@@ -2490,9 +2509,23 @@ def compare_occurrences(a, b, details=False, membership=False):
     common = sum(min(n, counts_b.get(k, 0)) for k, n in counts_a.items())
     added, removed = len(b) - common, len(a) - common
     ordered_equal = json_identity(a) == json_identity(b)
+    # Compare the stable earliest-occurrence projections of shared values;
+    # duplicate values have no independent identity, so no replacement pairing.
+    def common_order(sequence, other_counts):
+        remaining = dict(other_counts)
+        result = []
+        for value in sequence:
+            key = json_identity(value)
+            if remaining.get(key, 0):
+                remaining[key] -= 1
+                result.append(key)
+        return result
+    order_changed = common_order(a, counts_b) != common_order(b, counts_a)
+    sequence = ("unchanged" if ordered_equal else "reordered" if not added and not removed else
+                "mixed" if (added and removed) or order_changed else "additions" if added else "removals")
     result = {"before_count": len(a), "after_count": len(b), "added_count": added,
               "removed_count": removed, "unchanged_count": common,
-              "sequence": "unchanged" if ordered_equal else "reordered" if not added and not removed else "mixed" if added and removed else "additions" if added else "removals",
+              "sequence": sequence, "common_order_changed": order_changed,
               "membership_only": membership}
     if details:
         for label, source, other, count in (("added", b, counts_a, added), ("removed", a, counts_b, removed)):
