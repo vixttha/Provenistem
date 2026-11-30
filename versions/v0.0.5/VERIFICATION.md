@@ -1,0 +1,3 @@
+# Verification scope — v0.0.5
+
+Product .16: 7f16b16415fcc3620106c18eaac1b3e47211569b; catalog: 6a15bbfc2f96511bb0aec802179dd7e589b45578; prior README receipt: 7af5b414132974005786885a546d86c7ee7c473a. Prior .4 evidence remains at [historical receipt](../../evidence/v0.0.4/README.md). Recheck inherited criteria; do not claim .15 walkthroughs verify .16. Ordinary docs and consumer checks on existing public Ubuntu and Windows. AC-24 local render limitations remain until verified or explicitly accepted. Prepare public layout without updating main; separate discovery mismatch and package wording disposition. No invented branding, advanced qualification or release.

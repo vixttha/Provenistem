@@ -3,7 +3,7 @@ on:
   push:
     branches: [readme-hq]
     paths:
-      - 'versions/v0.0.4/**'
+      - 'versions/v0.0.5/**'
       - '.github/workflows/readme-candidate.yml'
 permissions:
   contents: read
@@ -20,12 +20,12 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: a7b46c2889551ce8558526ecbed7e13d43c97f04
+          ref: 7f16b16415fcc3620106c18eaac1b3e47211569b
           path: pinned-product
           persist-credentials: false
       - name: Check documentation structure
-        run: python versions/v0.0.4/check_docs.py
+        run: python versions/v0.0.5/check_docs.py
       - name: Replay documented synthetic example
-        run: python versions/v0.0.4/examples/check_walkthrough.py pinned-product/packages/provenistem
+        run: python versions/v0.0.5/examples/check_walkthrough.py pinned-product/packages/provenistem
       - name: Replay clean consumer adoption
-        run: python versions/v0.0.4/examples/check_adoption.py pinned-product/packages/provenistem
+        run: python versions/v0.0.5/examples/check_adoption.py pinned-product/packages/provenistem
