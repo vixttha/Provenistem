@@ -122,3 +122,7 @@ Review performed in this workflow, not independent agent attestation. No advance
 - This acceptance records the README candidate only. It does not authorize merging into product `main`, moving a production branch, homepage promotion, release publication, or product changes. Those actions remain separate decisions.
 
 This acceptance record is an evidence-only follow-up. The accepted candidate commit and its four-file correction scope remain byte-for-byte unchanged.
+
+## PROV-REL-016 r1 — archive erratum and lifecycle synchronization
+
+Owner-authorized R01–R11 only. The accepted `958c101e914486764ae33659c55ff4d7ba46c12e` and original manifest are immutable records of candidate state. The current version index now records subsequent acceptance with AC-24 conditional. Erratum: in the accepted archive `versions/v0.0.5/docs/ENGINEERING-ASSURANCE.md` lines 7–9, the Markdown separator belongs immediately after the header, before the first data row. The separate public preview already has correct table structure and direct run #8 links. No archive bytes have been corrected retroactively. No homepage promotion or release authorized. Preserve legacy discovery metadata verbatim, disclose the unresolved missing root guide, and preserve the existing engineering-law link and anchor in public layout.
