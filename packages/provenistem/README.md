@@ -192,3 +192,7 @@ python tools/library.py compare --before-root catalog-a --after-root catalog-b -
 ```
 
 The comparison reports exact ID additions/removals, semantic and representation-only changes, independent dossier/relationship effects, recorded status distributions and bounded deterministic pages. Both catalogs validate before output; neither is modified. Claimed revision labels and evidence remain unauthenticated. No Git/network/model dependency, automatic migration, approval or release authority. See [catalog revision comparison v1](LIBRARY-AGENT-GUIDE.md#catalog-revision-comparison-v1) for schema compatibility, filters, dual catalog basis/request bindings, limits and manual methodology.
+
+### Optional historical idea intelligence
+
+The read-only history action compares an explicitly ordered sequence of prepared catalog states, exposing observed idea presence, decision/rationale changes, exact recurrence, evidence, dossiers and direct/derived relationships. It provides Markdown and JSON with bounded navigation and revision-bound continuation. No automatic Git traversal, authority determination or historical reconstruction. See the historical decision intelligence section of [LIBRARY-AGENT-GUIDE.md](LIBRARY-AGENT-GUIDE.md) for the descriptor contract and limits. Manual historical review remains available without Python.

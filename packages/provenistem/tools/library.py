@@ -2946,7 +2946,478 @@ def compare(args, parser):
     return 0
 
 
+
+# Optional historical observation intelligence (v1).
+HISTORY_SEQUENCE = "provenistem-history-sequence-sha256-v1"
+HISTORY_REQUEST = "provenistem-history-request-sha256-v1"
+HISTORY_MAX_RECORDS = 100000
+HISTORY_MAX_BYTES = 256 * 1024 * 1024
+HISTORY_MAX_EDGES = 1000000
+HISTORY_MAX_RECURRENCE = 250000
+HISTORY_MAX_OUTPUT = 4 * 1024 * 1024
+HISTORY_DIMENSIONS = ("existence", "description", "decision", "lifecycle", "implementation",
+                      "testing", "rationale", "evidence", "contradiction_reference", "context",
+                      "relationships", "associated_features", "recurrence", "representation",
+                      "gap", "timestamp_difference")
+
+
+def history_parser():
+    parser = argparse.ArgumentParser(description="Read-only historical idea observations",
+                                     allow_abbrev=False)
+    parser.add_argument("--snapshot", action="append", required=True)
+    parser.add_argument("--id")
+    parser.add_argument("--from-observation", type=int)
+    parser.add_argument("--to-observation", type=int)
+    parser.add_argument("--change", action="append", choices=COMPARE_CLASSES)
+    parser.add_argument("--domain", action="append", choices=COMPARE_DOMAINS)
+    parser.add_argument("--history-dimension", action="append", choices=HISTORY_DIMENSIONS)
+    for name in ("include-initial", "include-unchanged", "allow-schema-drift", "details",
+                 "context-excerpts"):
+        parser.add_argument("--" + name, action="store_true")
+    parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--offset", type=int, default=0)
+    parser.add_argument("--expect-sequence")
+    parser.add_argument("--expect-history")
+    parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    return parser
+
+
+def history_request(args):
+    if not 2 <= len(args.snapshot) <= 32:
+        raise ValueError("history requires 2–32 observations")
+    descriptors = []
+    allowed = {"root", "label", "source_sha", "source_time", "source_ref", "gap_before"}
+    for ordinal, raw in enumerate(args.snapshot, 1):
+        if len(raw.encode("utf-8")) > 8192:
+            raise ValueError("snapshot descriptor exceeds 8 KiB")
+        value = parse_json(raw)
+        if not isinstance(value, dict) or not value.keys() <= allowed or "root" not in value:
+            raise ValueError("invalid snapshot descriptor fields")
+        if not valid_unicode(value):
+            raise ValueError("invalid snapshot descriptor Unicode")
+        item = {"ordinal": ordinal, "label": None, "source_sha": None,
+                "source_time": None, "source_ref": None, "gap_before": False}
+        for key in ("root", "label", "source_sha", "source_time", "source_ref"):
+            if key not in value:
+                continue
+            v = value[key]
+            if not isinstance(v, str) or not v.strip() or any(ord(c) < 32 or ord(c) == 127 for c in v):
+                raise ValueError("invalid snapshot " + key)
+            if len(v.encode("utf-8")) > {"root": 8192, "label": 256, "source_sha": 40,
+                                         "source_time": 20, "source_ref": 1024}[key]:
+                raise ValueError("oversized snapshot " + key)
+            item[key] = v
+        if item["source_sha"] is not None and not re.fullmatch("[0-9a-f]{40}", item["source_sha"]):
+            raise ValueError("invalid claimed source SHA")
+        if item["source_time"] is not None and not priority_review_timestamp(item["source_time"]):
+            raise ValueError("invalid claimed source timestamp")
+        if "gap_before" in value:
+            if type(value["gap_before"]) is not bool or (ordinal == 1 and value["gap_before"]):
+                raise ValueError("invalid gap_before")
+            item["gap_before"] = value["gap_before"]
+        descriptors.append(item)
+    if args.id is not None and not re.fullmatch(r"IDEA-[0-9]{6}", args.id):
+        raise ValueError("history requires an exact idea ID")
+    start = 1 if args.from_observation is None else args.from_observation
+    end = len(descriptors) if args.to_observation is None else args.to_observation
+    if not 1 <= start <= end <= len(descriptors):
+        raise ValueError("invalid observation range")
+    if not 1 <= args.limit <= 500 or args.offset < 0:
+        raise ValueError("invalid page size or offset")
+    if args.context_excerpts and not args.details:
+        raise ValueError("--context-excerpts requires --details")
+    if args.offset and (args.expect_sequence is None or args.expect_history is None):
+        raise ValueError("continuation requires both expected digests")
+    for digest in (args.expect_sequence, args.expect_history):
+        if digest is not None and not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError("invalid expected digest")
+    if sum(len(v or []) for v in (args.change, args.domain, args.history_dimension)) > 64:
+        raise ValueError("too many filter clauses")
+    query = {"id": args.id, "from_observation": start, "to_observation": end,
+             "change": sorted(set(args.change or [])), "domain": sorted(set(args.domain or [])),
+             "history_dimension": sorted(set(args.history_dimension or [])), "limit": args.limit,
+             "include_initial": args.include_initial, "include_unchanged": args.include_unchanged,
+             "allow_schema_drift": args.allow_schema_drift, "details": args.details,
+             "context_excerpts": args.context_excerpts}
+    if len(json.dumps([descriptors, query], ensure_ascii=True, separators=(",", ":")).encode("utf-8")) > 128 * 1024:
+        raise ValueError("normalized history request exceeds 128 KiB")
+    return descriptors, query
+
+
+def history_count_inputs(snapshot, totals):
+    totals["records"] += len(snapshot["rows"])
+    totals["edges"] += sum(len(r["related_ideas"]) for r in snapshot["ideas"].values())
+    totals["edges"] += sum(len(r["idea_ids"]) for r in snapshot["features"].values())
+    if totals["records"] > HISTORY_MAX_RECORDS or totals["edges"] > HISTORY_MAX_EDGES:
+        raise ValueError("aggregate historical records or relationships exceed limit")
+    for path, digest in snapshot["files"].items():
+        raw = priority_bytes(snapshot["root"], snapshot["root"] / path,
+                             MAX_DOSSIER_BYTES if path.startswith("context/") else MAX_RECORD_BYTES)
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("historical file changed during input accounting")
+        totals["bytes"] += len(raw)
+        if totals["bytes"] > HISTORY_MAX_BYTES:
+            raise ValueError("aggregate normalized historical input exceeds limit")
+
+
+def history_projections(snapshot, ident):
+    row = snapshot["ideas"][ident]
+    path = f"ideas/records/{ident}.json"
+    values = {"semantic_record": compare_value_digest(compare_semantic(row, "idea")),
+              "record_representation": snapshot["files"][path],
+              "title": compare_value_digest(row["title"]),
+              "summary": compare_value_digest(row["summary"]),
+              "origin_source": compare_value_digest(row["origin"]["source"]),
+              "evidence": compare_value_digest(row["evidence"])}
+    if "decision" in row:
+        values["decision"] = compare_value_digest(row["decision"])
+        values["decision_reason"] = compare_value_digest(row["decision"]["reason"])
+    dossier = snapshot["dossiers"].get(ident)
+    if dossier is not None:
+        values["dossier_full"] = dossier["digest"]
+        values["dossier_body"] = dossier["body_digest"]
+    return values
+
+
+def history_recurrence(snapshot, ident, ordinal, seen, last):
+    result = []
+    for projection, digest in sorted(history_projections(snapshot, ident).items()):
+        key = (ident, projection, digest)
+        track = (ident, projection)
+        prior, absent = last.get(track, (0, 0))
+        if prior and prior < ordinal - 1:
+            absent = ordinal - 1
+        old = seen.get(key)
+        if old is None:
+            if len(seen) >= HISTORY_MAX_RECURRENCE:
+                raise ValueError("historical recurrence entry limit exceeded")
+            seen[key] = [ordinal, ordinal, 1]
+        else:
+            first, recent, count = old
+            if recent < ordinal - 1:
+                path = (f"context/ideas/{ident}.md" if projection.startswith("dossier_")
+                        else f"ideas/records/{ident}.json")
+                result.append({"projection": projection, "digest": digest, "path": path,
+                               "observation": ordinal, "first_matching_observation": first,
+                               "last_matching_observation": recent, "earlier_matches": count,
+                               "separated_by_absence": absent > recent})
+            old[1] = ordinal
+            old[2] += 1
+        last[track] = (ordinal, absent)
+    return result
+
+
+def history_status(row):
+    if row is None:
+        return None
+    return {"lifecycle_status": row["lifecycle_status"],
+            "implementation_status": row["implementation_status"],
+            "testing_status": row["testing"]["status"],
+            "testing_outcome": row["testing"].get("outcome")}
+
+
+def history_associated(before, after, ident, details):
+    left = set(before["groups"].get(ident, {}).get("associated_features", []))
+    right = set(after["groups"].get(ident, {}).get("associated_features", []))
+    count, changes = 0, []
+    for feature in sorted(left & right):
+        a = history_status(before["features"][feature])
+        b = history_status(after["features"][feature])
+        if a != b:
+            count += 1
+            if details and len(changes) < 20:
+                path = f"features/records/{feature}.json"
+                changes.append({"id": feature, "before": a, "after": b, "path": path,
+                                "before_digest": before["files"][path],
+                                "after_digest": after["files"][path]})
+    return {"changed_count": count, "changes": changes, "truncated": details and count > len(changes),
+            "details_included": details, "derived": True,
+            "membership_changed": left != right}
+
+
+def history_state(snapshot, ident, ordinal, details):
+    row = snapshot["ideas"].get(ident)
+    if row is None:
+        return {"observation": ordinal, "present": False, "state": "record_absent"}
+    path = f"ideas/records/{ident}.json"
+    decision = row.get("decision")
+    dossier = snapshot["dossiers"].get(ident)
+    return {"observation": ordinal, "present": True, "path": path,
+            "digest": snapshot["files"][path], "title": row["title"][:200],
+            "title_truncated": len(row["title"]) > 200,
+            "summary": row["summary"][:240], "summary_truncated": len(row["summary"]) > 240,
+            "status": history_status(row), "origin_created_by": row["origin"]["created_by"],
+            "origin_source": compare_descriptor(row["origin"]["source"], True, details),
+            "decision": {"state": "missing"} if decision is None else {
+                "state": "known", "decided_by": decision["decided_by"],
+                "decided_at": decision["decided_at"],
+                "reason": compare_descriptor(decision["reason"], True, details)},
+            "dossier": None if dossier is None else dict(dossier, observation=ordinal),
+            "evidence_count": len(row["evidence"]),
+            "contradiction_reference_count": sum(e["relation"] == "contradicts" for e in row["evidence"])}
+
+
+def history_qualify(value, before, after):
+    """Qualify inherited side-relative references without mutating old reports."""
+    if isinstance(value, dict):
+        if value.get("side") in ("before", "after"):
+            value["observation"] = before if value["side"] == "before" else after
+        for child in value.values():
+            history_qualify(child, before, after)
+    elif isinstance(value, list):
+        for child in value:
+            history_qualify(child, before, after)
+
+
+def history_dimensions(before, after, ident, comparison, recurrence, gap):
+    a, b = before["ideas"].get(ident), after["ideas"].get(ident)
+    domains = set(comparison["domains"])
+    dims = domains & set(HISTORY_DIMENSIONS)
+    x, y = a or {}, b or {}
+    # Keep description broader than the rationale-bearing fields only where the
+    # existing comparison domain records that fact.
+    rationale_a = [x.get(k) for k in ("title", "summary", "benefits", "risks")] + [
+        x.get("origin", {}).get("source"), x.get("decision", {}).get("reason")]
+    rationale_b = [y.get(k) for k in ("title", "summary", "benefits", "risks")] + [
+        y.get("origin", {}).get("source"), y.get("decision", {}).get("reason")]
+    if json_identity(rationale_a) != json_identity(rationale_b) or comparison["dossier"]["body_changed"]:
+        dims.add("rationale")
+    ca = [e for e in x.get("evidence", []) if e["relation"] == "contradicts"]
+    cb = [e for e in y.get("evidence", []) if e["relation"] == "contradicts"]
+    contradictions = compare_occurrences(ca, cb)
+    if contradictions["sequence"] != "unchanged":
+        dims.add("contradiction_reference")
+    da, db = x.get("decision"), y.get("decision")
+    if da is not None and db is not None and da["decided_at"] == db["decided_at"] and json_identity(da) != json_identity(db):
+        dims.add("timestamp_difference")
+    associated = history_associated(before, after, ident, False)
+    if associated["membership_changed"] or associated["changed_count"]:
+        dims.update(("associated_features", "relationships"))
+    if recurrence:
+        dims.add("recurrence")
+    if gap:
+        dims.add("gap")
+    return sorted(dims), associated, ca, cb
+
+
+def history_match(query, ordinal, ident, classification, domains, dimensions, affected):
+    if not query["from_observation"] <= ordinal <= query["to_observation"]:
+        return False
+    if query["id"] is not None and query["id"] != ident:
+        return False
+    filtered = any(query[k] for k in ("change", "domain", "history_dimension"))
+    if classification is None:
+        return query["include_initial"] and not filtered
+    return ((not query["change"] or classification in query["change"]) and
+            (not query["domain"] or bool(set(query["domain"]) & set(domains))) and
+            (not query["history_dimension"] or bool(set(query["history_dimension"]) & set(dimensions))) and
+            (filtered or affected or query["include_unchanged"] or query["id"] is not None))
+
+
+def history_report(descriptors, query, offset, expect_sequence=None, expect_history=None):
+    sequence, pairs, results = [], [], []
+    seen, last, known, claims = {}, {}, set(), {}
+    presence = []
+    totals = {"records": 0, "edges": 0, "bytes": 0}
+    summary = {"observations": len(descriptors), "pairs": len(descriptors) - 1,
+               "unique_ideas": 0, "declared_gaps": 0, "initial_presence": 0,
+               "classifications": dict.fromkeys(COMPARE_CLASSES, 0),
+               "dimensions": dict.fromkeys(HISTORY_DIMENSIONS, 0),
+               "affected_transitions": 0, "appearances": 0, "disappearances": 0,
+               "reappearances": 0, "recurrence_groups": 0, "recurring_projections": 0}
+    matched, retained_bytes = 0, 0
+    previous = None
+    request_digest = {"algorithm": HISTORY_REQUEST, "digest": compare_digest(HISTORY_REQUEST, query)}
+    if expect_history is not None and expect_history != request_digest["digest"]:
+        raise ValueError("history request changed; restart history")
+    def add(row):
+        nonlocal retained_bytes
+        retained_bytes += len(json.dumps(row, ensure_ascii=True, sort_keys=True).encode("utf-8"))
+        if retained_bytes > HISTORY_MAX_OUTPUT:
+            raise ValueError("history report exceeds 4 MiB; use a smaller page")
+        results.append(row)
+    for descriptor in descriptors:
+        ordinal = descriptor["ordinal"]
+        current = compare_load(Path(descriptor["root"]).absolute(), f"observation {ordinal}",
+                               descriptor["source_sha"])
+        history_count_inputs(current, totals)
+        basis = current["basis"]
+        claim = descriptor["source_sha"]
+        if claim is not None:
+            if claim in claims and claims[claim] != basis["digest"]:
+                raise ValueError("inconsistent claimed source SHA and catalog basis")
+            claims[claim] = basis["digest"]
+        sequence.append({k: v for k, v in descriptor.items() if k != "root"} |
+                        {"basis": basis, "idea_count": len(current["ideas"]),
+                         "feature_count": len(current["features"])})
+        if query["id"] is not None:
+            presence.append(query["id"] in current["ideas"])
+        gap = descriptor["gap_before"]
+        if previous is None:
+            summary["initial_presence"] = len(current["ideas"])
+            for ident in sorted(current["ideas"]):
+                history_recurrence(current, ident, ordinal, seen, last)
+                if history_match(query, ordinal, ident, None, [], [], False):
+                    if offset <= matched < offset + query["limit"]:
+                        add({"id": ident, "row_type": "initial", "observation": ordinal,
+                             "classification": None, "presence": "initial_presence",
+                             "domains": [], "dimensions": [],
+                             "after": history_state(current, ident, ordinal, query["details"])})
+                    matched += 1
+        else:
+            schemas = compare_schema_report(previous, current, query["allow_schema_drift"])
+            history_qualify(schemas, ordinal - 1, ordinal)
+            pair = {"before": ordinal - 1, "after": ordinal,
+                    "coverage": "declared_gap" if gap else "continuity_unestablished",
+                    "schema_comparison": schemas, "before_ideas": len(previous["ideas"]),
+                    "after_ideas": len(current["ideas"]), "classifications": dict.fromkeys(COMPARE_CLASSES, 0),
+                    "affected_transitions": 0}
+            summary["declared_gaps"] += int(gap)
+            for ident in sorted(previous["ideas"].keys() | current["ideas"].keys()):
+                a, b = ident in previous["ideas"], ident in current["ideas"]
+                recurrence = history_recurrence(current, ident, ordinal, seen, last) if b else []
+                state = ("continued_presence" if a and b else "disappearance" if a else
+                         "reappearance" if ident in known else "appearance")
+                if state in ("appearance", "reappearance"):
+                    summary["appearances"] += 1
+                if state == "reappearance":
+                    summary["reappearances"] += 1
+                if state == "disappearance":
+                    summary["disappearances"] += 1
+                comparison = compare_record(previous, current, ident, materialize=False)
+                dims, assoc, ca, cb = history_dimensions(previous, current, ident, comparison, recurrence, gap)
+                domains = set(comparison["domains"])
+                if assoc["changed_count"]:
+                    domains.add("relationships")
+                domains = sorted(domains)
+                affected = comparison["affected"] or bool(recurrence) or bool(assoc["changed_count"])
+                classification = comparison["classification"]
+                summary["classifications"][classification] += 1
+                pair["classifications"][classification] += 1
+                summary["affected_transitions"] += int(affected)
+                pair["affected_transitions"] += int(affected)
+                for dim in dims:
+                    summary["dimensions"][dim] += 1
+                summary["recurrence_groups"] += int(bool(recurrence))
+                summary["recurring_projections"] += len(recurrence)
+                if history_match(query, ordinal, ident, classification, domains, dims, affected):
+                    if offset <= matched < offset + query["limit"]:
+                        row = compare_record(previous, current, ident, query["details"], query["context_excerpts"])
+                        history_qualify(row, ordinal - 1, ordinal)
+                        row.update({"row_type": "transition", "observation": ordinal,
+                                    "before_observation": ordinal - 1, "presence": state,
+                                    "dimensions": dims, "domains": domains, "affected": affected,
+                                    "recurrence": recurrence, "coverage": pair["coverage"],
+                                    "before_state": history_state(previous, ident, ordinal - 1, query["details"]),
+                                    "after_state": history_state(current, ident, ordinal, query["details"]),
+                                    "associated_status_changes": history_associated(previous, current, ident, query["details"]),
+                                    "contradiction_references": compare_occurrences(ca, cb, query["details"]),
+                                    "evidence_occurrences": compare_occurrences(
+                                        previous["ideas"].get(ident, {}).get("evidence", []),
+                                        current["ideas"].get(ident, {}).get("evidence", []), query["details"])})
+                        if assoc["changed_count"]:
+                            row["derived_relationship_affected"] = True
+                        add(row)
+                    matched += 1
+            pairs.append(pair)
+        known.update(current["ideas"])
+        previous = current
+    summary["unique_ideas"] = len(known)
+    summary["input_usage"] = totals
+    # Bind only normalized descriptors and bases, never absolute local roots.
+    binding = [{k: v for k, v in item.items() if k not in ("idea_count", "feature_count")}
+               for item in sequence]
+    sequence_digest = {"algorithm": HISTORY_SEQUENCE, "digest": compare_digest(HISTORY_SEQUENCE, binding)}
+    if expect_sequence is not None and expect_sequence != sequence_digest["digest"]:
+        raise ValueError("history sequence changed; restart history")
+    selection = None
+    if query["id"] is not None:
+        selection = {"id": query["id"], "found": query["id"] in known,
+                     "presence": [{"observation": i, "present": v,
+                                   "state": ("initial_presence" if v else "continued_absence") if i == 1 else
+                                   ("continued_presence" if presence[i-2] and v else
+                                    "disappearance" if presence[i-2] else
+                                    "reappearance" if v and any(presence[:i-1]) else
+                                    "appearance" if v else "continued_absence")}
+                                  for i, v in enumerate(presence, 1)]}
+    more = offset + len(results) < matched
+    return {"schema_version": 1, "sequence": sequence, "sequence_digest": sequence_digest,
+            "adjacent_pairs": pairs, "request": query, "request_digest": request_digest,
+            "summary": summary, "selection": selection,
+            "pagination": {"total": matched, "returned": len(results), "offset": offset,
+                           "limit": query["limit"], "has_more": more,
+                           "next_offset": offset + len(results) if more else None},
+            "results": results,
+            "diagnostics": ["Supplied order only; intervening history is not established.",
+                            "Same-project lineage and claimed source metadata are not authenticated.",
+                            "Stable trusted inputs assumed; digests are not atomic isolation.",
+                            "Recurrence uses SHA-256 collision resistance; no inferred intent.",
+                            "Bounded logical resources, not a strict peak memory or confidentiality guarantee."],
+            "authority": "Recorded observations only; no independent evidence, actor, decision or approval authentication."}
+
+
+def history_markdown(report):
+    summary = report["summary"]
+    out = ["# Historical idea observations (derived)", "", "> " + report["authority"], "",
+           f"Observations: {summary['observations']}; unique ideas: {summary['unique_ideas']}; "
+           f"affected transitions: {summary['affected_transitions']}; declared gaps: {summary['declared_gaps']}.",
+           "Sequence digest: " + report["sequence_digest"]["digest"],
+           "Request digest: " + report["request_digest"]["digest"], "",
+           "## Observations", "", "| Ordinal | Label | Catalog basis |", "| ---: | --- | --- |"]
+    for item in report["sequence"]:
+        out.append(f"| {item['ordinal']} | {search_plain(item['label'] or '(unlabelled)')} | {item['basis']['digest']} |")
+    out += ["", "## Selected history", "", "| Observation | Idea | Presence | Classification | Dimensions |",
+            "| ---: | --- | --- | --- | --- |"]
+    for row in report["results"]:
+        out.append(f"| {row['observation']} | {row['id']} | {row['presence']} | "
+                   f"{row['classification'] or 'baseline'} | {search_plain(', '.join(row['dimensions']))} |")
+    for row in report["results"]:
+        out += ["", f"### Observation {row['observation']}: {row['id']}"]
+        state = row.get("after_state", row.get("after", {}))
+        out.append("- Title: " + search_plain(state.get("title", "(absent)")))
+        for field in row.get("field_changes", []):
+            out.append("- " + search_plain(field["path"]) + ": " +
+                       field["before"]["state"] + " → " + field["after"]["state"])
+            for side in ("before", "after"):
+                val = field[side]
+                if "preview" in val:
+                    out.append("  - " + side + ": " + search_plain(val["preview"]) +
+                               (" (truncated)" if val["truncated"] else ""))
+        for rec in row.get("recurrence", []):
+            out.append(f"- Recurring {rec['projection']}: previously observed at {rec['last_matching_observation']}; not inferred restoration.")
+    out += ["", "Complete structured report (inert data):", ""]
+    out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
+    return "\n".join(out) + "\n"
+
+
+def history(argv):
+    parser = history_parser()
+    args = parser.parse_args(argv)
+    try:
+        descriptors, query = history_request(args)
+    except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError) as exc:
+        parser.error(ascii(str(exc))[:4096])
+    try:
+        report = history_report(descriptors, query, args.offset, args.expect_sequence, args.expect_history)
+        text = (json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n"
+                if args.format == "json" else history_markdown(report))
+        encoded = text.encode("utf-8")
+        if len(encoded) > HISTORY_MAX_OUTPUT:
+            raise ValueError("history report exceeds 4 MiB; use a smaller page or narrower disclosure")
+    except (ValueError, OSError, UnicodeError, RecursionError, TypeError, KeyError,
+            AttributeError, OverflowError, StopIteration) as exc:
+        print("FAIL:", ascii(str(exc))[:4096], file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "history":
+        raise SystemExit(history(sys.argv[2:]))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare"])
     parser.add_argument("--root", type=Path, default=None,

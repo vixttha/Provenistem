@@ -1638,5 +1638,120 @@ class LibraryTemplateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "before catalog dossier: dossier changed"):
             library.compare_dossier_text(snapshot, dossier, "before")
 
+
+    def history_cli(self, roots, *flags):
+        args = [sys.executable, str(ROOT / "tools/library.py"), "history"]
+        for root in roots:
+            descriptor = root if isinstance(root, dict) else {"root": str(root)}
+            args += ["--snapshot", json.dumps(descriptor)]
+        return subprocess.run(args + list(flags), capture_output=True)
+
+    def test_history_recurrence_presence_and_baseline(self):
+        import shutil
+        a, b = self.compare_fixture()
+        c = a.parent / "history-c"
+        d = a.parent / "history-d"
+        shutil.copytree(a, c)
+        shutil.copytree(a, d)
+        row = example("idea")
+        for root in (a, d):
+            self.compare_put(root, row)
+        changed = copy.deepcopy(row)
+        changed["summary"] += " Different recorded rationale."
+        self.compare_put(b, changed)
+        result = self.history_cli([a, b, c, d], "--id", row["id"], "--include-initial", "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual([r["presence"] for r in report["results"]],
+                         ["initial_presence", "continued_presence", "disappearance", "reappearance"])
+        rec = {r["projection"]: r for r in report["results"][-1]["recurrence"]}
+        self.assertEqual(rec["summary"]["last_matching_observation"], 1)
+        self.assertTrue(rec["summary"]["separated_by_absence"])
+        self.assertEqual(report["summary"]["reappearances"], 1)
+        self.assertEqual(report["summary"]["unique_ideas"], 1)
+        self.assertEqual([x["present"] for x in report["selection"]["presence"]], [True, True, False, True])
+
+    def test_history_order_gap_filters_and_binding(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        self.compare_put(a, row)
+        row["summary"] += " Revised history."
+        self.compare_put(b, row)
+        roots = [{"root": str(a), "source_time": "2026-11-29T12:00:00Z"},
+                 {"root": str(b), "source_time": "2026-11-28T12:00:00Z", "gap_before": True},
+                 {"root": str(b)}]
+        options = ("--id", row["id"], "--limit", "1", "--format", "json")
+        run = self.history_cli(roots, *options)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        self.assertEqual(report["adjacent_pairs"][0]["coverage"], "declared_gap")
+        self.assertEqual(report["pagination"]["total"], 2)
+        self.assertEqual(report["summary"]["classifications"]["unchanged"], 1)
+        bindings = ("--offset", "1", "--expect-sequence", report["sequence_digest"]["digest"],
+                    "--expect-history", report["request_digest"]["digest"])
+        next_page = self.history_cli(roots, *options, *bindings)
+        self.assertEqual(next_page.returncode, 0, next_page.stderr)
+        self.assertEqual(json.loads(next_page.stdout)["results"][0]["classification"], "unchanged")
+        roots[1]["label"] = "Changed metadata"
+        stale = self.history_cli(roots, *options, *bindings)
+        self.assertEqual((stale.returncode, stale.stdout), (1, b""))
+
+    def test_history_decision_recurrence_is_not_authority(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        row["lifecycle_status"] = "adopted"
+        row["decision"] = {"decided_by": "owner", "decided_at": "2026-11-29T12:00:00Z", "reason": "Synthetic decision A."}
+        self.compare_put(a, row)
+        row["decision"]["reason"] = "Synthetic decision B."
+        self.compare_put(b, row)
+        result = self.history_cli([a, b, a, a], "--id", row["id"], "--details", "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIn("timestamp_difference", report["results"][0]["dimensions"])
+        self.assertIn("decision", {r["projection"] for r in report["results"][1]["recurrence"]})
+        self.assertEqual(report["results"][2]["recurrence"], [])
+        self.assertIn("no independent", report["authority"])
+
+    def test_history_associated_status_swap_and_markdown_parity(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        for root in (a, b):
+            self.compare_put(root, row)
+        for root, statuses in ((a, ("proposed", "planned")), (b, ("planned", "proposed"))):
+            for i, state in enumerate(statuses, 1):
+                feature = example("feature")
+                feature["id"] = f"FEAT-{i:06d}"
+                feature["idea_ids"] = [row["id"]]
+                feature["lifecycle_status"] = state
+                feature["implementation_status"] = "planned" if state == "planned" else "not_planned"
+                self.compare_put(root, feature)
+        options = ("--details", "--history-dimension", "associated_features")
+        raw = self.history_cli([a, b], *options, "--format", "json")
+        self.assertEqual(raw.returncode, 0, raw.stderr)
+        report = json.loads(raw.stdout)
+        transition = report["results"][0]
+        self.assertEqual(transition["classification"], "unchanged")
+        self.assertEqual(transition["associated_status_changes"]["changed_count"], 2)
+        self.assertTrue(transition["derived_relationship_affected"])
+        md = self.history_cli([a, b], *options)
+        self.assertEqual(md.returncode, 0, md.stderr)
+        block = md.stdout.decode("utf-8").split("Complete structured report (inert data):\n\n", 1)[1]
+        self.assertEqual(json.loads("\n".join(x[4:] for x in block.splitlines())), report)
+
+    def test_history_both_absent_and_empty_selection(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        self.compare_put(b, row)
+        result = self.history_cli([a, a, b], "--id", row["id"], "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(len(report["results"]), 1)
+        self.assertEqual(report["results"][0]["observation"], 3)
+        self.assertEqual(report["selection"]["presence"][1]["state"], "continued_absence")
+        missing = self.history_cli([a, b], "--id", "IDEA-999999", "--format", "json")
+        self.assertEqual(missing.returncode, 0, missing.stderr)
+        self.assertEqual(json.loads(missing.stdout)["results"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

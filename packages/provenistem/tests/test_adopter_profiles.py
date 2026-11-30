@@ -645,5 +645,24 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(changes["/other"]["before"]["state"], "empty")
         self.assertEqual(changes["/other"]["after"]["type"], "number")
 
+
+    def test_history_existing_profiles_and_host_preservation(self):
+        self.put("ideas", self.example("idea"))
+        folder = self.host / "capture"
+        folder.mkdir()
+        (folder / "proposal.json").write_text("Synthetic host-owned data", encoding="utf-8")
+        before = {p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()}
+        descriptor = json.dumps({"root": str(self.host)})
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.history(["--snapshot", descriptor, "--snapshot", descriptor,
+                                              "--include-unchanged", "--format", "json"]), 0)
+        self.assertEqual(json.loads(output.getvalue())["results"][0]["classification"], "unchanged")
+        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+            self.assertEqual(len(adopter.candidates(ROOT, profile)), count)
+            self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
+        self.assertEqual({p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()}, before)
+
+
 if __name__ == "__main__":
     unittest.main()

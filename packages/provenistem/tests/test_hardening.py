@@ -700,5 +700,57 @@ class HardeningTests(unittest.TestCase):
                     if path.exists():
                         path.unlink()
 
+
+    def test_history_invalid_descriptors_and_legacy_isolation(self):
+        import subprocess
+        base = [sys.executable, str(ROOT / "tools/library.py")]
+        good = json.dumps({"root": str(self.root)})
+        for bad in ('{"root":"a","root":"b"}', '{"root":""}', '{"root":"a","gap_before":true}',
+                    '{"root":"a","source_time":"2026-02-30T12:00:00Z"}',
+                    '{"root":"a","source_sha":"not-a-sha"}', '{"root":"a","unknown":true}'):
+            result = subprocess.run(base + ["history", "--snapshot", bad, "--snapshot", good], capture_output=True)
+            self.assertEqual((result.returncode, result.stdout), (2, b""), bad)
+        for action in ("check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare"):
+            result = subprocess.run(base + [action, "--snapshot", good], capture_output=True)
+            self.assertEqual(result.returncode, 2)
+        for flags in (["--root", str(self.root)], ["--offset", "1"], ["--context-excerpts"], ["--id", "FEAT-000001"]):
+            result = subprocess.run(base + ["history", "--snapshot", good, "--snapshot", good] + flags, capture_output=True)
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+
+    def test_history_complete_validation_and_consistent_claims(self):
+        import shutil
+        import subprocess
+        after = Path(self.temp.name) / "after"
+        shutil.copytree(self.root, after)
+        row = self.example("idea")
+        self.write("ideas", row)
+        def run(claim):
+            descriptors = [{"root": str(x), **({"source_sha": "a" * 40} if claim else {})}
+                           for x in (self.root, after)]
+            return subprocess.run([sys.executable, str(ROOT / "tools/library.py"), "history",
+                "--snapshot", json.dumps(descriptors[0]), "--snapshot", json.dumps(descriptors[1]),
+                "--id", "IDEA-999999"], capture_output=True)
+        result = run(True)
+        self.assertEqual((result.returncode, result.stdout), (1, b""))
+        self.assertIn(b"inconsistent claimed source", result.stderr)
+        row["related_ideas"] = ["IDEA-999999"]
+        (after / "ideas/records" / (row["id"] + ".json")).write_text(json.dumps(row), encoding="utf-8")
+        result = run(False)
+        self.assertEqual((result.returncode, result.stdout), (1, b""))
+        self.assertIn(b"observation 2", result.stderr)
+
+    def test_history_resource_refusal_has_no_partial_stdout(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        descriptor = json.dumps({"root": str(self.root)})
+        argv = ["--snapshot", descriptor, "--snapshot", descriptor, "--format", "json"]
+        for name, limit in (("HISTORY_MAX_OUTPUT", 100), ("HISTORY_MAX_BYTES", 1)):
+            out = io.StringIO()
+            with patch.object(library, name, limit), contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(library.history(argv), 1)
+            self.assertEqual(out.getvalue(), "")
+
+
 if __name__ == "__main__":
     unittest.main()
