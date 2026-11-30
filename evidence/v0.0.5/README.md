@@ -109,3 +109,16 @@ Public preview is a single-parent commit based on accepted .16. Exactly 16 paths
 - RDA-007: exact scheduled tools/license_guard.py clarified; original terms unchanged.
 
 Review performed in this workflow, not independent agent attestation. No advanced qualification, product regression rerun, release or homepage promotion. Separate exact owner acceptance required.
+
+
+## Owner acceptance — 2026-11-30
+
+**Disposition: ACCEPTED WITH DOCUMENTED RESIDUAL LIMITATION.** The owner accepted the exact README v0.0.5 candidate `958c101e914486764ae33659c55ff4d7ba46c12e`, retaining the conditional AC-24 limitation described above.
+
+- Accepted candidate: [`958c101e914486764ae33659c55ff4d7ba46c12e`](https://github.com/vixttha/Provenistem/commit/958c101e914486764ae33659c55ff4d7ba46c12e)
+- Exact-candidate ordinary Ubuntu/Windows workflow: [run #8](https://github.com/vixttha/Provenistem/actions/runs/46368730227) — successful on both platforms.
+- Accepted residual limitation: live GitHub rendering of the homepage and rendered review of all supporting documentation pages remain unverified. AC-24 is not represented as an unconditional pass.
+- Separate public-layout preview: [`c74f21dcceba75b47fd9e3c092092284e5ef99a0`](https://github.com/vixttha/Provenistem/commit/c74f21dcceba75b47fd9e3c092092284e5ef99a0) — retained as an unpromoted, unreferenced preview based on accepted product v0.0.2.16.
+- This acceptance records the README candidate only. It does not authorize merging into product `main`, moving a production branch, homepage promotion, release publication, or product changes. Those actions remain separate decisions.
+
+This acceptance record is an evidence-only follow-up. The accepted candidate commit and its four-file correction scope remain byte-for-byte unchanged.
