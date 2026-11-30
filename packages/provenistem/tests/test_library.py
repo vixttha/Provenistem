@@ -1980,9 +1980,12 @@ class LibraryTemplateTests(unittest.TestCase):
         first = example("idea")
         second = copy.deepcopy(first)
         second["id"] = "IDEA-000002"
+        third = copy.deepcopy(first)
+        third["id"] = "IDEA-000003"
         first["related_ideas"] = [second["id"]]
         self.compare_put(root, first)
         self.compare_put(root, second)
+        self.compare_put(root, third)
         feature_one = example("feature")
         feature_one["id"] = "FEAT-000001"
         feature_one["idea_ids"] = [second["id"]]
@@ -2005,6 +2008,9 @@ class LibraryTemplateTests(unittest.TestCase):
                          [first["id"], second["id"]])
         selected_feature = self.traceability_cli(root, "--id", "FEAT-000001")
         self.assertEqual([row["id"] for row in selected_feature["features"]], ["FEAT-000001"])
+        empty_idea = self.traceability_cli(root, "--id", third["id"])
+        self.assertEqual(empty_idea["features"], [])
+        self.assertEqual(empty_idea["pagination"]["total_matches"], 0)
         self.traceability_cli(root, "--id", "IDEA-999999", expected=1)
 
     def test_traceability_all_seven_observations_preserve_independent_states(self):
@@ -2076,7 +2082,6 @@ class LibraryTemplateTests(unittest.TestCase):
         _, root = self.compare_fixture()
         idea = example("idea")
         self.compare_put(root, idea)
-        rows = []
         for number, lifecycle, implementation, testing in (
                 (1, "proposed", "not_planned", "untested"),
                 (2, "planned", "planned", "planned"),
@@ -2102,7 +2107,6 @@ class LibraryTemplateTests(unittest.TestCase):
                      "source_sha": "f" * 40, "source_path": "tests/test_main.py", "receipt": "test"},
                 ]
             self.compare_put(root, row)
-            rows.append(row)
 
         combined = self.traceability_cli(
             root, "--filter", "lifecycle_status=planned",
@@ -2136,16 +2140,22 @@ class LibraryTemplateTests(unittest.TestCase):
         feature = example("feature")
         feature["idea_ids"] = [idea["id"]]
         feature["title"] = "<script>feature</script> [external](https://evil.invalid) | pipe"
-        feature["acceptance_criteria"] = ["Do not execute <script> or follow [this](https://evil.invalid)."]
-        feature["evidence"] = [{
+        feature["acceptance_criteria"] = [
+            "First criterion: do not execute <script>.",
+            "Second criterion: do not follow [this](https://evil.invalid).",
+        ]
+        evidence = {
             "kind": "other", "claim": "Keep [evidence](https://evil.invalid) inert.",
             "source_sha": "a" * 40, "source_path": "notes/evidence.md", "receipt": "receipt"
-        }]
+        }
+        feature["evidence"] = [evidence, dict(evidence)]
         self.compare_put(root, feature)
         report = self.traceability_cli(root, "--details")
         row = report["features"][0]
         self.assertEqual(row["acceptance_criteria"]["items"], feature["acceptance_criteria"])
         self.assertEqual(row["evidence_summary"]["items"], feature["evidence"])
+        self.assertEqual(row["evidence_summary"]["total"], 2)
+        self.assertEqual(row["evidence_summary"]["by_kind"]["other"], 2)
         self.assertEqual(row["originating_ideas"][0]["id"], idea["id"])
         self.assertEqual(row["release_membership"], "NOT_ASSERTED")
         self.assertNotIn("criterion_fulfillment", row)
@@ -2204,6 +2214,41 @@ class LibraryTemplateTests(unittest.TestCase):
         schema["properties"]["schema_version"]["const"] = 2
         feature_schema_path.write_text(json.dumps(schema), encoding="utf-8")
         self.traceability_cli(root, expected=1)
+
+
+    def test_traceability_default_includes_every_feature_lifecycle_state(self):
+        _, root = self.compare_fixture()
+        states = [
+            ("proposed", "not_planned"),
+            ("planned", "planned"),
+            ("in_progress", "in_progress"),
+            ("implemented", "implemented"),
+            ("verified", "implemented"),
+            ("deprecated", "removed"),
+            ("retired", "removed"),
+        ]
+        for number, (lifecycle, implementation) in enumerate(states, 1):
+            row = example("feature")
+            row["id"] = f"FEAT-{number:06d}"
+            row["lifecycle_status"] = lifecycle
+            row["implementation_status"] = implementation
+            if implementation == "implemented":
+                row["evidence"] = [{
+                    "kind": "implementation", "claim": "Recorded implementation.",
+                    "source_sha": "a" * 40, "source_path": "src/feature.py", "receipt": "implementation"
+                }]
+            if lifecycle == "verified":
+                row["testing"] = {"status": "tested", "outcome": "pass", "refs": ["CI run"]}
+                row["evidence"].append({
+                    "kind": "test", "claim": "Source-bound passing test.",
+                    "source_sha": "b" * 40, "source_path": "tests/test_feature.py", "receipt": "test"
+                })
+            self.compare_put(root, row)
+        report = self.traceability_cli(root)
+        self.assertEqual([row["id"] for row in report["features"]],
+                         [f"FEAT-{number:06d}" for number in range(1, 8)])
+        self.assertEqual({row["recorded_status"]["lifecycle"] for row in report["features"]},
+                         {state for state, _ in states})
 
 
 if __name__ == "__main__":
