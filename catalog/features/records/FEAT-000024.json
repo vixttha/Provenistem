@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000024",
+  "title": "Feature traceability matrix",
+  "summary": "Optional read-only feature-centric traceability over validated standard-v1 catalogs, showing direct originating ideas, independent recorded statuses, acceptance criteria, evidence occurrences and deterministic gap observations, with exact-ID and finite filtering, fingerprint-bound pagination and shared Markdown/JSON output.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000019"
+  ],
+  "acceptance_criteria": [
+    "Derive one row per feature from canonical records, preserve direct relationships, independent lifecycle, implementation and testing states, ordered acceptance criteria and evidence occurrences, and seven deterministic record-level observations. Do not infer fulfillment, evidence authenticity, approval or release membership.",
+    "Provide optional dependency-free helper and manual procedure, exact-ID and reverse selection, finite filters, stable order, digest-bound continuation, bounded Markdown/JSON reports and read-only fail-closed behavior.",
+    "Preserve the approved six-file implementation envelope, all 214 baseline portable tests and 11 lifecycle tests, existing adoption profiles and licensing. Qualify the exact candidate and actual main merge on public Ubuntu and Windows runners."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46478773010",
+      "https://github.com/vixttha/Provenistem/actions/runs/46478773078",
+      "https://github.com/vixttha/Provenistem/actions/runs/46478775004",
+      "https://github.com/vixttha/Provenistem/actions/runs/46478772941",
+      "https://github.com/vixttha/Provenistem/actions/runs/46480536019",
+      "https://github.com/vixttha/Provenistem/actions/runs/46480538084"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved PR #53 merged with exact accepted candidate tree 19623d7b2345a47fb071a7972d8da43ec611df59; six approved product files only.",
+      "source_sha": "92d5add8a141110afe0ff89ba8523667b184b549",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/53"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push passed 227 source and 227 copied package tests per OS, 11 lifecycle and 10 modularity tests per OS, populated adopter and historical MIT compatibility checks.",
+      "source_sha": "92d5add8a141110afe0ff89ba8523667b184b549",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46480536019"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push engineering-law contract passed on Ubuntu and Windows.",
+      "source_sha": "92d5add8a141110afe0ff89ba8523667b184b549",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46480538084"
+    },
+    {
+      "kind": "audit",
+      "claim": "Same-agent pre-merge audit accepted 35 of 36 criteria with final production synchronization pending; ordinary verification is not independent attestation or exhaustive proof. Stable trusted checkout, no atomic concurrent-writer isolation, output bounds not peak memory, no evidence authentication or confidentiality guarantee.",
+      "source_sha": "7c88f646b82f694760b21473abd3cad4ae5e3453",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/53#issuecomment-7287270975"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact-head CodeRabbit completed successfully with no actionable comments and minimal merge and security architecture risk.",
+      "source_sha": "7c88f646b82f694760b21473abd3cad4ae5e3453",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/53#issuecomment-7286874136"
+    },
+    {
+      "kind": "other",
+      "claim": "Version snapshot v0.0.2.17 created at verified production merge; snapshot does not assert release membership.",
+      "source_sha": "92d5add8a141110afe0ff89ba8523667b184b549",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.17"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}
