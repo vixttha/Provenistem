@@ -3415,7 +3415,368 @@ def history(argv):
     return 0
 
 
+
+# Feature traceability v1: deterministic, read-only derived matrix.
+TRACEABILITY_REQUEST_ALGORITHM = "provenistem-traceability-request-sha256-v1"
+TRACEABILITY_MAX_QUERY = 128 * 1024
+TRACEABILITY_MAX_OUTPUT = 4 * 1024 * 1024
+TRACEABILITY_GAPS = (
+    "no_originating_idea", "implementation_not_planned", "implementation_incomplete",
+    "no_recorded_evidence", "no_implementation_evidence", "testing_incomplete",
+    "testing_nonpass",
+)
+TRACEABILITY_FILTERS = {
+    "lifecycle_status": {"proposed", "planned", "in_progress", "implemented",
+                         "verified", "deprecated", "retired"},
+    "implementation_status": {"not_planned", "planned", "in_progress", "implemented", "removed"},
+    "testing_status": {"untested", "planned", "in_progress", "tested"},
+    "testing_outcome": {"pass", "fail", "mixed", "inconclusive"},
+    "originating_idea": None,
+    "evidence_kind": {"implementation", "test", "audit", "other"},
+    "has_originating_idea": {"true", "false"},
+    "has_evidence": {"true", "false"},
+}
+
+
+def traceability_digest(query):
+    body = json.dumps(query, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256((TRACEABILITY_REQUEST_ALGORITHM + "\0" + body).encode("utf-8")).hexdigest()
+
+
+def traceability_parser():
+    parser = argparse.ArgumentParser(description="Read-only feature traceability matrix",
+                                     allow_abbrev=False)
+    parser.add_argument("--root", type=Path, default=ROOT,
+                        help="Existing catalog root; no files are written")
+    parser.add_argument("--id", help="Exact feature ID or originating idea ID")
+    parser.add_argument("--filter", action="append",
+                        help="Finite field=value filter; repeat for OR within a field and AND across fields")
+    parser.add_argument("--gap", action="append", choices=TRACEABILITY_GAPS,
+                        help="Select features with an approved record-level observation")
+    parser.add_argument("--details", action="store_true",
+                        help="Include complete ordered acceptance criteria, evidence and testing references")
+    parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--offset", type=int, default=0)
+    parser.add_argument("--expect-basis")
+    parser.add_argument("--expect-query")
+    parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    return parser
+
+
+def traceability_request(args):
+    if args.id is not None:
+        search_identifier(args.id)
+    clauses = args.filter or []
+    gaps = args.gap or []
+    if len(clauses) + len(gaps) > 64:
+        raise ValueError("at most 64 supplied filter and gap clauses")
+    filters = {}
+    for clause in clauses:
+        field, sep, value = clause.partition("=")
+        if not sep or field not in TRACEABILITY_FILTERS:
+            raise ValueError("unsupported traceability filter; use field=value")
+        search_text(value)
+        allowed = TRACEABILITY_FILTERS[field]
+        if allowed is not None and value not in allowed:
+            raise ValueError("invalid filter value for " + field)
+        if field == "originating_idea":
+            search_identifier(value, "IDEA")
+        filters.setdefault(field, set()).add(value)
+    if not 1 <= args.limit <= 500 or args.offset < 0:
+        raise ValueError("limit must be 1–500 and offset nonnegative")
+    if args.offset and (args.expect_basis is None or args.expect_query is None):
+        raise ValueError("nonzero offset requires both expected digests")
+    for value in (args.expect_basis, args.expect_query):
+        if value is not None and not re.fullmatch(r"[a-f0-9]{64}", value):
+            raise ValueError("expected digest must be 64 lowercase hexadecimal characters")
+    query = {
+        "id": args.id,
+        "filters": {key: sorted(values) for key, values in sorted(filters.items())},
+        "gaps": sorted(set(gaps)),
+        "details": bool(args.details),
+        "limit": args.limit,
+    }
+    encoded = json.dumps(query, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    if len(encoded) > TRACEABILITY_MAX_QUERY:
+        raise ValueError("normalized traceability request exceeds 128 KiB")
+    return query, args.offset
+
+
+def traceability_observations(row):
+    observations = []
+    if not row["idea_ids"]:
+        observations.append("no_originating_idea")
+    implementation = row["implementation_status"]
+    if implementation == "not_planned":
+        observations.append("implementation_not_planned")
+    if implementation in ("planned", "in_progress"):
+        observations.append("implementation_incomplete")
+    evidence = row["evidence"]
+    if not evidence:
+        observations.append("no_recorded_evidence")
+    if implementation == "implemented" and not any(
+            item["kind"] == "implementation" for item in evidence):
+        observations.append("no_implementation_evidence")
+    testing = row["testing"]
+    if testing["status"] in ("untested", "planned", "in_progress"):
+        observations.append("testing_incomplete")
+    if testing["status"] == "tested" and testing.get("outcome") in (
+            "fail", "mixed", "inconclusive"):
+        observations.append("testing_nonpass")
+    return observations
+
+
+def traceability_filter_matches(row, filters):
+    testing = row["testing"]
+    values = {
+        "lifecycle_status": row["lifecycle_status"],
+        "implementation_status": row["implementation_status"],
+        "testing_status": testing["status"],
+        "testing_outcome": testing.get("outcome"),
+        "originating_idea": row["idea_ids"],
+        "evidence_kind": [item["kind"] for item in row["evidence"]],
+        "has_originating_idea": "true" if row["idea_ids"] else "false",
+        "has_evidence": "true" if row["evidence"] else "false",
+    }
+    return search_filter_matches(values, filters) is not None
+
+
+def traceability_feature(row, ideas, observations, details):
+    testing = row["testing"]
+    refs = testing.get("refs")
+    reference_summary = {
+        "state": "present" if refs else "absent",
+        "count": len(refs or []),
+    }
+    if details:
+        reference_summary["items"] = list(refs or [])
+    originating = []
+    for ident in row["idea_ids"]:
+        idea = ideas[ident]
+        idea_testing = idea["testing"]
+        originating.append({
+            "id": ident,
+            "title": idea["title"],
+            "path": f"ideas/records/{ident}.json",
+            "recorded_status": {
+                "lifecycle": idea["lifecycle_status"],
+                "implementation": idea["implementation_status"],
+                "testing": {
+                    "status": idea_testing["status"],
+                    "outcome": search_state(idea_testing.get("outcome")),
+                },
+            },
+        })
+    criteria = {"count": len(row["acceptance_criteria"])}
+    if details:
+        criteria["items"] = list(row["acceptance_criteria"])
+    kinds = ("implementation", "test", "audit", "other")
+    evidence_summary = {
+        "total": len(row["evidence"]),
+        "by_kind": {kind: sum(1 for item in row["evidence"] if item["kind"] == kind)
+                    for kind in kinds},
+    }
+    if details:
+        evidence_summary["items"] = [dict(item) for item in row["evidence"]]
+    return {
+        "id": row["id"],
+        "title": row["title"],
+        "kind": row["kind"],
+        "path": f"features/records/{row['id']}.json",
+        "originating_ideas": originating,
+        "recorded_status": {
+            "lifecycle": row["lifecycle_status"],
+            "implementation": row["implementation_status"],
+            "testing": {
+                "status": testing["status"],
+                "outcome": search_state(testing.get("outcome")),
+                "references": reference_summary,
+            },
+        },
+        "acceptance_criteria": criteria,
+        "evidence_summary": evidence_summary,
+        "observations": list(observations),
+        "release_membership": row["release_membership"],
+    }
+
+
+def traceability_report(snapshot, query, offset):
+    ideas = snapshot["ideas"]
+    features = snapshot["features"]
+    groups = snapshot["groups"]
+    if query["id"] is not None and query["id"] not in ideas and query["id"] not in features:
+        raise ValueError("unknown canonical record ID: " + query["id"])
+    for ident in query["filters"].get("originating_idea", []):
+        if ident not in ideas:
+            raise ValueError("unknown originating idea filter target: " + ident)
+    if query["id"] in features if query["id"] is not None else False:
+        candidates = [query["id"]]
+    elif query["id"] is not None:
+        candidates = sorted(groups[query["id"]]["associated_features"])
+    else:
+        candidates = sorted(features)
+    matched = []
+    observation_counts = {name: 0 for name in TRACEABILITY_GAPS}
+    for ident in candidates:
+        row = features[ident]
+        observations = traceability_observations(row)
+        if query["gaps"] and not set(observations).intersection(query["gaps"]):
+            continue
+        if not traceability_filter_matches(row, query["filters"]):
+            continue
+        matched.append((ident, row, observations))
+        for observation in observations:
+            observation_counts[observation] += 1
+    total = len(matched)
+    page = matched[offset:offset + query["limit"]]
+    return {
+        "report_schema_version": 1,
+        "scope": {
+            "relationships": "direct_declared_only",
+            "evidence": "recorded_references_not_authenticated",
+            "acceptance_criteria": "recorded_not_fulfillment",
+            "release_membership": "NOT_ASSERTED",
+            "persistence": "read_only_no_files_written",
+            "authority": "Derived traceability of validated standard-v1 records; no evidence authentication, "
+                         "criterion fulfillment, approval or release authority.",
+        },
+        "basis": snapshot["basis"],
+        "query": query,
+        "query_digest": {
+            "algorithm": TRACEABILITY_REQUEST_ALGORITHM,
+            "digest": traceability_digest(query),
+        },
+        "summary": {
+            "catalog_counts": {"ideas": len(ideas), "features": len(features)},
+            "total_features": len(features),
+            "matching_features": total,
+            "returned_features": len(page),
+            "observation_counts": observation_counts,
+        },
+        "pagination": {
+            "total_matches": total,
+            "returned": len(page),
+            "offset": offset,
+            "limit": query["limit"],
+            "has_more": offset + len(page) < total,
+            "next_offset": offset + len(page) if offset + len(page) < total else None,
+        },
+        "features": [traceability_feature(row, ideas, observations, query["details"])
+                     for _, row, observations in page],
+    }
+
+
+def traceability_markdown(report):
+    page = report["pagination"]
+    out = [
+        "# Feature traceability matrix (derived)",
+        "",
+        "> " + report["scope"]["authority"],
+        "> Feature and idea records remain authoritative; this report is not persisted.",
+        "",
+        f"Matching features: {page['total_matches']}; returned: {page['returned']}; "
+        f"offset: {page['offset']}; limit: {page['limit']}.",
+        "Catalog basis: " + report["basis"]["digest"],
+        "Request digest: " + report["query_digest"]["digest"],
+        "",
+        "| Feature | Title | Originating ideas | Lifecycle | Implementation | Testing | Evidence | Observations |",
+        "| --- | --- | --- | --- | --- | --- | ---: | --- |",
+    ]
+    for row in report["features"]:
+        ident = row["id"]
+        ideas = ", ".join(f"{item['id']} — {item['title']}" for item in row["originating_ideas"])
+        testing = row["recorded_status"]["testing"]
+        outcome = testing["outcome"]
+        outcome_text = outcome["value"] if outcome["state"] == "known" else "not recorded"
+        test_text = testing["status"] + " / " + outcome_text
+        observations = ", ".join(row["observations"]) if row["observations"] else "none recorded"
+        out.append(
+            f"| [{ident}]({row['path']}) | {search_plain(row['title'])} | "
+            f"{search_plain(ideas) if ideas else 'none recorded'} | "
+            f"{search_plain(row['recorded_status']['lifecycle'])} | "
+            f"{search_plain(row['recorded_status']['implementation'])} | "
+            f"{search_plain(test_text)} | {row['evidence_summary']['total']} | "
+            f"{search_plain(observations)} |"
+        )
+    if report["query"]["details"]:
+        for row in report["features"]:
+            out += ["", "## " + row["id"], "", "Title: " + search_plain(row["title"]),
+                    "Lifecycle: " + search_plain(row["recorded_status"]["lifecycle"]),
+                    "Implementation: " + search_plain(row["recorded_status"]["implementation"]),
+                    "Testing: " + search_plain(row["recorded_status"]["testing"]["status"]),
+                    "Release membership: " + search_plain(row["release_membership"]),
+                    "", "### Direct originating ideas", ""]
+            if row["originating_ideas"]:
+                for idea in row["originating_ideas"]:
+                    out.append(f"- [{idea['id']}]({idea['path']}) — {search_plain(idea['title'])}; "
+                               f"lifecycle {search_plain(idea['recorded_status']['lifecycle'])}; "
+                               f"implementation {search_plain(idea['recorded_status']['implementation'])}; "
+                               f"testing {search_plain(idea['recorded_status']['testing']['status'])}.")
+            else:
+                out.append("- None recorded.")
+            out += ["", "### Acceptance criteria", ""]
+            criteria = row["acceptance_criteria"].get("items", [])
+            if criteria:
+                out.extend("- " + search_plain(item) for item in criteria)
+            else:
+                out.append("- Not disclosed; use --details to include complete criteria.")
+            refs = row["recorded_status"]["testing"]["references"].get("items", [])
+            out += ["", "### Testing references", ""]
+            out.extend("- " + search_plain(item) for item in refs) if refs else out.append("- None recorded.")
+            out += ["", "### Evidence occurrences", ""]
+            evidence = row["evidence_summary"].get("items", [])
+            if evidence:
+                for ordinal, item in enumerate(evidence, 1):
+                    out.append(
+                        f"- Occurrence {ordinal}: kind {search_plain(item['kind'])}; "
+                        f"claim {search_plain(item['claim'])}; source SHA {search_plain(item['source_sha'])}; "
+                        f"source path {search_plain(item['source_path'])}; receipt {search_plain(item['receipt'])}."
+                    )
+            else:
+                out.append("- No evidence occurrences recorded.")
+            out += ["", "### Observations", ""]
+            out.extend("- " + search_plain(item) for item in row["observations"])
+            if not row["observations"]:
+                out.append("- None.")
+    out += ["", "Complete structured report (inert data):", ""]
+    out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
+    return "\n".join(out) + "\n"
+
+
+def traceability(argv):
+    parser = traceability_parser()
+    args = parser.parse_args(argv)
+    try:
+        query, offset = traceability_request(args)
+    except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError) as exc:
+        parser.error(ascii(str(exc))[:4096])
+    try:
+        snapshot = compare_load(args.root.absolute(), "traceability", None)
+        digest = traceability_digest(query)
+        if args.expect_basis is not None and args.expect_basis != snapshot["basis"]["digest"]:
+            raise ValueError("catalog basis changed; restart traceability")
+        if args.expect_query is not None and args.expect_query != digest:
+            raise ValueError("query digest changed; restart traceability")
+        report = traceability_report(snapshot, query, offset)
+        result = (json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n"
+                  if args.format == "json" else traceability_markdown(report))
+        encoded = result.encode("utf-8")
+        if len(encoded) > TRACEABILITY_MAX_OUTPUT:
+            raise ValueError("traceability report exceeds 4 MiB; use a smaller page or narrower selection")
+    except (ValueError, OSError, UnicodeError, RecursionError, TypeError, KeyError,
+            AttributeError, OverflowError, StopIteration) as exc:
+        print("FAIL:", ascii(str(exc))[:4096], file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "traceability":
+        raise SystemExit(traceability(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == "history":
         raise SystemExit(history(sys.argv[2:]))
     parser = argparse.ArgumentParser(description=__doc__)
