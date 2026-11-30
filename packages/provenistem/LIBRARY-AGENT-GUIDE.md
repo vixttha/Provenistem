@@ -331,7 +331,7 @@ Observations may overlap. Existing validation still runs first. In particular, t
 
 ### Report and authority
 
-The report has report_schema_version 1, scope, basis, normalized query, query_digest, summary, pagination and features. Feature projections retain exact canonical identity, direct originating-idea order, recorded status values, acceptance-criteria count, evidence counts by kind, observations and literal release membership. --details adds the complete ordered criteria, evidence occurrences and testing references.
+The report has report_schema_version 1, scope, basis, normalized query, query_digest, summary, pagination and features. Feature projections retain exact canonical identity, direct originating-idea order, recorded status values, acceptance-criteria count, evidence counts by kind, observations and literal release membership. --details adds the complete ordered criteria, evidence occurrences and testing references. Summary counts and observation counts describe all matching features before pagination, not only the current page.
 
 The Markdown table uses safe catalog-relative links derived from validated canonical IDs. Record-controlled prose, criteria, claims, receipts and paths are rendered as inert data. The Markdown report ends with the complete structured JSON report so the two formats share one underlying representation. The encoded report is limited to 4 MiB; an oversized report fails without partial successful stdout.
 
