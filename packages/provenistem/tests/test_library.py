@@ -2086,7 +2086,7 @@ class LibraryTemplateTests(unittest.TestCase):
             row["id"] = f"FEAT-{number:06d}"
             row["lifecycle_status"] = lifecycle
             row["implementation_status"] = implementation
-            row["idea_ids"] = [idea["id"]]
+            row["idea_ids"] = [] if number == 1 else [idea["id"]]
             row["testing"] = {"status": testing}
             if number == 3:
                 row["evidence"] = [{
@@ -2112,7 +2112,7 @@ class LibraryTemplateTests(unittest.TestCase):
         test_evidence = self.traceability_cli(root, "--filter", "evidence_kind=test")
         self.assertEqual([row["id"] for row in test_evidence["features"]], ["FEAT-000004"])
         no_origin = self.traceability_cli(root, "--filter", "has_originating_idea=false")
-        self.assertEqual(no_origin["features"], [])
+        self.assertEqual([row["id"] for row in no_origin["features"]], ["FEAT-000001"])
         nonpass = self.traceability_cli(root, "--filter", "testing_outcome=fail")
         self.assertEqual([row["id"] for row in nonpass["features"]], ["FEAT-000004"])
         gap_union = self.traceability_cli(root, "--gap", "testing_incomplete",
