@@ -1,0 +1,264 @@
+{
+  "repository": "vixttha/Provenistem",
+  "source_commit": "465ec8272b08d1231ce04a371adbca57ee8ac08c",
+  "title": "Provenistem v0.0.2.10 selected feature evidence",
+  "source_files": [
+    "ENGINEERING-LAWS.md",
+    "packages/provenistem/LIBRARY-AGENT-GUIDE.md",
+    "packages/provenistem/README.md",
+    "packages/provenistem/docs/LIFECYCLE.md",
+    "packages/provenistem/tests/test_adopter_profiles.py",
+    "packages/provenistem/tests/test_library.py",
+    "packages/provenistem/tests/test_modularity_contract.py",
+    "packages/provenistem/tools/library.py",
+    "packages/provenistem/tools/license_guard.py"
+  ],
+  "features": [
+    {
+      "id": "record-validation",
+      "label": "Validate canonical idea and feature records",
+      "documented_in": [
+        {
+          "path": "packages/provenistem/README.md",
+          "anchor": "## Quick use (GitHub website only)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def read_records(root, section, schema):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def read_records(root, section, schema):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_library.py",
+          "anchor": "def test_examples_pass_schema(self):"
+        }
+      ]
+    },
+    {
+      "id": "linked-records",
+      "label": "Check links between features and ideas",
+      "documented_in": [
+        {
+          "path": "packages/provenistem/docs/LIFECYCLE.md",
+          "anchor": "## Canonical ownership"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "if target not in ideas:"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "if target not in ideas:"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_library.py",
+          "anchor": "def test_missing_idea_link_is_rejected(self):"
+        }
+      ]
+    },
+    {
+      "id": "generated-indexes",
+      "label": "Generate and check Markdown indexes",
+      "documented_in": [
+        {
+          "path": "packages/provenistem/README.md",
+          "anchor": "## Quick use (GitHub website only)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def index(kind, rows, *, linked=True):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def index(kind, rows, *, linked=True):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_library.py",
+          "anchor": "def test_navigation_build_resolves_records_and_preserves_bytes(self):"
+        }
+      ]
+    },
+    {
+      "id": "evidence-status",
+      "label": "Require evidence for verified feature status",
+      "documented_in": [
+        {
+          "path": "packages/provenistem/docs/LIFECYCLE.md",
+          "anchor": "## Delivery and testing"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "if row.get(\"lifecycle_status\") == \"verified\":"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "if row.get(\"lifecycle_status\") == \"verified\":"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_library.py",
+          "anchor": "def test_false_verified_feature_rejected(self):"
+        }
+      ]
+    },
+    {
+      "id": "catalog-reconciliation",
+      "label": "Read-only literal and related record reconciliation",
+      "documented_in": [
+        {
+          "path": "packages/provenistem/LIBRARY-AGENT-GUIDE.md",
+          "anchor": "## Reconcile an evolving discussion before allocating IDs"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def reconcile(root, title):"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def reconcile(root, title):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_library.py",
+          "anchor": "def test_reconcile_populated_stale_catalog_is_read_only(self):"
+        }
+      ]
+    },
+    {
+      "id": "engineering-laws",
+      "label": "Reconcile engineering laws with standalone scope",
+      "documented_in": [
+        {
+          "path": "ENGINEERING-LAWS.md",
+          "anchor": "# Six architectural laws"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "ENGINEERING-LAWS.md",
+          "anchor": "## Decision reconciliation — v0.0.2.6 candidate"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_modularity_contract.py",
+          "anchor": "def test_laws_reconcile_with_existing_scope_and_integration_decisions(self):"
+        }
+      ]
+    },
+    {
+      "id": "prospective-license-guard",
+      "label": "Preserve approved licensing and adopter notices",
+      "documented_in": [
+        {
+          "path": "packages/provenistem/README.md",
+          "anchor": "## Prospective licensing and adoption"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "packages/provenistem/tools/license_guard.py",
+          "anchor": "def verify_notices(source, expected):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "anchor": "def test_legal_notice_tampering_blocks_all_profiles(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "packages/provenistem/tools/license_guard.py",
+          "anchor": "def verify_notices(source, expected):"
+        }
+      ]
+    },
+    {
+      "id": "clickable-navigation",
+      "label": "Clickable catalog navigation",
+      "documented_in": [
+        {
+          "path": "packages/provenistem/README.md",
+          "anchor": "### Clickable catalog navigation"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def record_link(ident):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_library.py",
+          "anchor": "def test_navigation_build_resolves_records_and_preserves_bytes(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def record_link(ident):"
+        }
+      ]
+    },
+    {
+      "id": "reverse-relationships",
+      "label": "Direct and reverse relationship views",
+      "documented_in": [
+        {
+          "path": "packages/provenistem/README.md",
+          "anchor": "### Optional relationship views (repository-native)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def relationship_report(ideas, features, ident=None):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "packages/provenistem/tests/test_library.py",
+          "anchor": "def test_relationship_direct_reverse_and_cycle(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "packages/provenistem/tools/library.py",
+          "anchor": "def relationship_report(ideas, features, ident=None):"
+        }
+      ]
+    }
+  ]
+}
