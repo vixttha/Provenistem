@@ -196,3 +196,25 @@ The comparison reports exact ID additions/removals, semantic and representation-
 ### Optional historical idea intelligence
 
 The read-only history action compares an explicitly ordered sequence of prepared catalog states, exposing observed idea presence, decision/rationale changes, exact recurrence, evidence, dossiers and direct/derived relationships. It provides Markdown and JSON with bounded navigation and revision-bound continuation. No automatic Git traversal, authority determination or historical reconstruction. See the historical decision intelligence section of [LIBRARY-AGENT-GUIDE.md](LIBRARY-AGENT-GUIDE.md) for the descriptor contract and limits. Manual historical review remains available without Python.
+
+
+### Optional feature traceability matrix
+
+Inspect how canonical Features connect to their directly originating Ideas, what implementation and testing states are recorded, and which evidence occurrences are present. The matrix is a read-only derived view; canonical idea and feature JSON records remain authoritative.
+
+Manual inspection does not require Python. Read each feature record, resolve its exact idea_ids against the canonical idea records, preserve lifecycle/implementation/testing as separate states, and distinguish recorded acceptance criteria from verified fulfillment. For reverse navigation, scan exact direct idea_ids matches only. Do not infer transitive relationships.
+
+The optional helper is available in the existing Tools and Full adoption profiles:
+
+    python tools/library.py traceability
+    python tools/library.py traceability --id FEAT-000005
+    python tools/library.py traceability --id IDEA-000004
+    python tools/library.py traceability --filter lifecycle_status=implemented --filter testing_status=untested
+    python tools/library.py traceability --gap testing_incomplete
+    python tools/library.py traceability --details --format json
+
+Markdown is the default; JSON contains the same report. Use --root to select an existing catalog. Use --limit and --offset for bounded pages; continuation requires the exact reported catalog basis and request digest. The helper validates the complete standard-v1 catalog, including recognized contextual dossiers, and never writes records, indexes, dossiers or reports.
+
+The seven observations are no_originating_idea, implementation_not_planned, implementation_incomplete, no_recorded_evidence, no_implementation_evidence, testing_incomplete and testing_nonpass. They are deterministic descriptions of recorded fields, may overlap, and are not severity ratings. Existing catalog validation remains authoritative and is never weakened to create a matrix row.
+
+The matrix does not authenticate evidence, infer acceptance-criteria fulfillment, grant approval, calculate completion scores or change release membership. Recorded release membership remains NOT_ASSERTED. See the Feature traceability matrix v1 section in LIBRARY-AGENT-GUIDE.md for the complete manual procedure, filters, report contract, digest binding, resource limits and failure behavior.
