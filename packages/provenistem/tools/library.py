@@ -2402,6 +2402,14 @@ def compare_load(root, side, claimed_sha):
     """Reconcile the exact normalized comparison inputs with the existing basis."""
     try:
         basis, ideas, features, refs = priority_catalog(root)
+        # A row introduced between inventory enumeration and validation must
+        # not appear in a successful report without a fingerprinted file.
+        listed = ({f"ideas/records/{ident}.json" for ident in ideas} |
+                  {f"features/records/{ident}.json" for ident in features})
+        fingerprinted = {path for path in refs if path.startswith(
+            ("ideas/records/", "features/records/"))}
+        if listed != fingerprinted:
+            raise ValueError("catalog record membership changed during comparison read; retry on stable snapshot")
         schemas, files, dossiers = {}, {}, {}
         digest = hashlib.sha256()
         digest.update(PRIORITY_ALGORITHM.encode("ascii") + b"\0")

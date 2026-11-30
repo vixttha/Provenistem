@@ -664,5 +664,41 @@ class HardeningTests(unittest.TestCase):
         # The same schema on both sides, even with no records, must fail.
         self.assertIn("incompatible required properties", self.compare_negative())
 
+    def test_compare_rejects_records_missing_from_fingerprinted_inventory(self):
+        from unittest.mock import patch
+        # Model the precise enumeration/validation window without relying on
+        # thread timing. Exercise actual inventory and fingerprint code.
+        idea = self.example("idea")
+        self.write("ideas", idea)
+        original_validate = library.validate
+        for kind, side in (("idea", "before"), ("feature", "after")):
+            with self.subTest(kind=kind, side=side):
+                row = self.example(kind)
+                if kind == "idea":
+                    row["id"] = "IDEA-000002"
+                else:
+                    row["idea_ids"] = [idea["id"]]
+                section = kind + "s"
+                path = self.root / section / "records" / (row["id"] + ".json")
+                self.assertFalse(path.exists())
+
+                def validate_with_insert(root):
+                    self.write(section, row)
+                    return original_validate(root)
+
+                try:
+                    with patch.object(library, "validate", side_effect=validate_with_insert):
+                        with self.assertRaisesRegex(ValueError,
+                                side + " catalog: catalog record membership changed"):
+                            library.compare_load(self.root, side, None)
+                    self.assertTrue(path.is_file())
+                    # Once stable, the same record is valid and fingerprinted.
+                    stable = library.compare_load(self.root, side, None)
+                    self.assertIn(row["id"], stable["rows"])
+                    self.assertIn(path.relative_to(self.root).as_posix(), stable["files"])
+                finally:
+                    if path.exists():
+                        path.unlink()
+
 if __name__ == "__main__":
     unittest.main()
