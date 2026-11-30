@@ -1,15 +1,28 @@
 # README v0.0.5 — synchronization review receipt
 
-**Verdict:** documentation synchronization implemented and ordinary checks passed. Public layout prepared, not promoted. AC-24 remains conditional. No unconditional acceptance or release authorization.
+**Verdict:** corrected documentation candidate prepared; final exact-candidate ordinary checks passed on Ubuntu and Windows. Public layout preview rebuilt from the corrected candidate, not promoted. AC-24 remains conditional. No unconditional acceptance or release authorization.
 
 - Previous README HQ head: `7af5b414132974005786885a546d86c7ee7c473a`
 - Previous exact README v0.0.4: `a073e8beeef90cc141d8fff77e46cf2b73e96103`
-- Tested README v0.0.5 candidate: `eef1443958b50390ab19617ea645a1c1559c32f2`
+- Original README v0.0.5 candidate: `eef1443958b50390ab19617ea645a1c1559c32f2`
+- First correction-pass candidate: `651c1066fa0497b1e549ea4b1362a418211a10f8` (ordinary run #7 succeeded on Ubuntu and Windows)
+- Final corrected README v0.0.5 candidate: `958c101e914486764ae33659c55ff4d7ba46c12e` (ordinary run #8 succeeded on Ubuntu and Windows)
 - Accepted product/parent: `7f16b16415fcc3620106c18eaac1b3e47211569b` (v0.0.2.16)
 - Catalog: `6a15bbfc2f96511bb0aec802179dd7e589b45578`
-- Public layout preview: `0d3c74291aebed8f0ff3c0928da0e899c288eb33`, tree `5db873eea121f86cf14165208e3bd7eec6674727` (unreferenced commit object; no branch or main update; object retention is not guaranteed indefinitely)
+- Public layout preview rebuilt from the final candidate: `c74f21dcceba75b47fd9e3c092092284e5ef99a0`, tree `e9a7a830feb6321cb26fa7d43d86608b6519616c`, parent `.16` `7f16b16415fcc3620106c18eaac1b3e47211569b` (unreferenced commit object; no branch or main update; object retention is not guaranteed indefinitely)
 - [Actual .16 product portable run](https://github.com/vixttha/Provenistem/actions/runs/46355882217) and [engineering-law run](https://github.com/vixttha/Provenistem/actions/runs/46355882299): all four actual jobs successful. [Canonical feature record](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/records/FEAT-000023.json) supports recorded test counts and accepted resource limitations.
-- [Exact .16 README ordinary run](https://github.com/vixttha/Provenistem/actions/runs/46357645901) succeeded on both platforms, logs read back: 53 local links, 50 techniques, 24 topics, no images; blank validation, relationships, draft priorities, pending capture, bound search, comparison; history of three ordered observations with decision change, recurrence, bound continuation and bytes unchanged; clean Basic 23 / Tools 26 / Full 33, exact copy, local record/index/doc preserved, source unchanged.
+- [First correction-pass run #7](https://github.com/vixttha/Provenistem/actions/runs/46368584472) succeeded 2/2. [Final exact-candidate README run #8](https://github.com/vixttha/Provenistem/actions/runs/46368730227) succeeded 2/2 at `958c101e914486764ae33659c55ff4d7ba46c12e`; both Ubuntu and Windows logs were read back: 55 local links, 50 techniques, 24 topics, no images; blank validation, relationships, draft priorities, pending capture, bound search, comparison; history of three ordered observations with decision change, recurrence, bound continuation and bytes unchanged; clean Basic 23 / Tools 26 / Full 33, exact copy, local record/index/doc preserved, source unchanged.
+
+## Bounded correction delta
+
+| File | Correction |
+| --- | --- |
+| `versions/v0.0.5/docs/ENGINEERING-ASSURANCE.md` | Removed stale pending wording; linked the exact-candidate Ubuntu/Windows workflow history for the synthetic walkthrough and clean consumer replay |
+| `versions/v0.0.5/manifest.json` | Replaced stale pending validation with final ordinary-check success, the conditional AC-24 disposition and the separate unpromoted-preview boundary |
+| `versions/v0.0.5/VERIFICATION.md` | Recorded the precise local desktop/mobile review, known narrow-layout behavior, unverified live GitHub/supporting-page rendering and conditional AC-24 status |
+| `versions/README.md` | Marked the 48-technique Option F note superseded; reconciled v0.0.5 to the inherited 50-technique Option D selection and Option C documentation-synchronization approach |
+
+The final public preview contains the corrected Engineering Assurance guide and pins README v0.0.5 to the final candidate commit. The preview remains an unreferenced commit based on accepted product .16; it has not run its own CI and has not been promoted.
 
 ## Twelve work items
 
@@ -54,7 +67,7 @@
 | AC-20 Prior product regressions preserved | Pass | Accepted source and snapshot unchanged; no fresh full product regression run |
 | AC-21 Ordinary Ubuntu and Windows replay | Pass | Actual exact HQ candidate Ubuntu and Windows success |
 | AC-22 Clean consumer adoption passes | Pass | Independent copy inventory and copied tools execution on both OSes |
-| AC-23 Links and anchors resolve | Scoped pass | 53 HQ local link occurrences; 51 preview local and 32 pinned product/catalog/archive file links; 50 pinned technique links. Known history source heading and example anchors checked; no exhaustive live endpoint testing |
+| AC-23 Links and anchors resolve | Scoped pass | 55 HQ local link occurrences; 51 preview local and 32 pinned product/catalog/archive file-link occurrences (20 unique pinned file targets individually retrieved); 50 pinned technique links in the candidate technique map. Known history source heading and example anchors checked; no exhaustive live endpoint testing |
 | AC-24 Desktop and narrow rendering reviewed | Conditional | Hash-matched local HQ/public home previews at 1280/375, light/dark; page and tables fit, mobile table word wrapping and 395px command content in 343px scroll area. Live GitHub and all supporting-page renders unobserved |
 | AC-25 Primary navigation keyboard-accessible | Scoped pass | Four primary links reachable in intended Tab order in local previews, not assistive technology certification |
 | AC-26 Licensing privacy evidence distinctions accurate | Scoped pass | Exact scheduled restricted module and MIT grants clarified, privacy review bounded; no legal review or secret-scan claim |
@@ -77,11 +90,11 @@ Public preview is a single-parent commit based on accepted .16. Exactly 16 paths
 | docs/ARCHITECTURE.md | `4b1feb7b1235e9a27f2a46adafd245306a110536` |
 | docs/CAPABILITIES.md | `6762ffe3ed914a533de243622c8e8972c192c6c4` |
 | docs/DEVELOPMENT.md | `3a82fd1ca40bc6202040bcea063192239531c338` |
-| docs/ENGINEERING-ASSURANCE.md | `ee2eb5566ab0a44341ea744b0116c7d3d6292dd7` |
+| docs/ENGINEERING-ASSURANCE.md | `5f347495031941eb49cc32d8c5fe990bdb704f20` |
 | docs/GETTING-STARTED.md | `e8b640dce7c1da7eaea5d945f1aa7c218f10293f` |
 | docs/README.md | `94a85ee24f3e21b23cca96068975084430e5a22f` |
 | docs/TECHNICAL-REFERENCE.md | `11ca09cabf3a5acd8e3f75798515a05643464c4f` |
-| docs/VERSION-HISTORY.md | `1322290cc391320909a0090f8f69f5d1cd7d50f3` |
+| docs/VERSION-HISTORY.md | `b9de3ee546fe052b7f08b07060cbd5e3d6d80c48` |
 | examples/README.md | `ed6bad2bab9a5818591c7096a7338911b8175097` |
 | examples/check_adoption.py | `32112f43ddab69682577589e0a0b1b51330bc3b4` |
 | examples/check_walkthrough.py | `4c85586dbc23dd64edb0de1d7e73dd1c54528eb2` |
