@@ -1753,5 +1753,26 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(json.loads(missing.stdout)["results"], [])
 
 
+
+    def test_history_initial_absence_is_not_continued_absence(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        self.compare_put(b, row)
+        result = self.history_cli([a, a, b, a, a, b], "--id", row["id"],
+                                  "--include-initial", "--format", "json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual([x["state"] for x in report["selection"]["presence"]],
+                         ["record_absent", "continued_absence", "appearance",
+                          "disappearance", "continued_absence", "reappearance"])
+        self.assertEqual([r["observation"] for r in report["results"]], [3, 4, 6])
+        self.assertEqual(report["summary"]["initial_presence"], 0)
+        self.assertEqual(report["summary"]["appearances"], 2)
+        self.assertEqual(report["summary"]["reappearances"], 1)
+        self.assertEqual(report["summary"]["disappearances"], 1)
+        self.assertEqual(report["summary"]["classifications"]["added"], 2)
+        self.assertEqual(report["summary"]["classifications"]["removed"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

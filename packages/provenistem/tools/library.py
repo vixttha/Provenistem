@@ -3334,7 +3334,7 @@ def history_report(descriptors, query, offset, expect_sequence=None, expect_hist
     if query["id"] is not None:
         selection = {"id": query["id"], "found": query["id"] in known,
                      "presence": [{"observation": i, "present": v,
-                                   "state": ("initial_presence" if v else "continued_absence") if i == 1 else
+                                   "state": ("initial_presence" if v else "record_absent") if i == 1 else
                                    ("continued_presence" if presence[i-2] and v else
                                     "disappearance" if presence[i-2] else
                                     "reappearance" if v and any(presence[:i-1]) else
