@@ -6,6 +6,7 @@
 - [Synchronization plan](versions/v0.0.5/DEVELOPMENT-PLAN.md)
 - [Publication preparation](versions/v0.0.5/PUBLICATION-PLAN.md)
 - [Verification scope](versions/v0.0.5/VERIFICATION.md)
+- [Exact candidate synchronization receipt](evidence/v0.0.5/README.md)
 - [Version history](versions/README.md)
 - [v0.0.4 historical receipt](evidence/v0.0.4/README.md)
 - [Agent instructions](AGENTS.md)
