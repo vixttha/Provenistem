@@ -3,7 +3,7 @@ on:
   push:
     branches: [readme-hq]
     paths:
-      - 'versions/v0.0.2/**'
+      - 'versions/v0.0.3/**'
       - '.github/workflows/readme-candidate.yml'
 permissions:
   contents: read
@@ -20,5 +20,7 @@ jobs:
         with:
           ref: a7b46c2889551ce8558526ecbed7e13d43c97f04
           path: pinned-product
+      - name: Verify neutral presentation
+        run: python versions/v0.0.3/check_neutral.py
       - name: Replay documented synthetic example
-        run: python versions/v0.0.2/check_walkthrough.py pinned-product/packages/provenistem
+        run: python versions/v0.0.3/check_walkthrough.py pinned-product/packages/provenistem
