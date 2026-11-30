@@ -2,7 +2,7 @@ name: Provenistem Graphify archives
 
 on:
   push:
-    branches: [Veraphify]
+    branches: [Veraphify, review/veraphify-production-sync]
   pull_request:
     branches: [Veraphify]
   workflow_dispatch:
@@ -44,6 +44,8 @@ jobs:
         run: python scripts/verify-runtime.py
       - name: Build, replay, and verify eighteen version archives
         run: bash scripts/build-archives.sh "$RUNNER_TEMP/graphify-kit/versions/v0.0.8" "$RUNNER_TEMP/provenistem-evidence"
+      - name: Build the separate production snapshot
+        run: python scripts/production.py build "$RUNNER_TEMP/graphify-kit/versions/v0.0.8" "$RUNNER_TEMP/provenistem-evidence/production"
       - name: Check all committed maps and durable pins
         run: |
           python scripts/replay-archives.py "$RUNNER_TEMP/provenistem-evidence"
@@ -83,4 +85,5 @@ jobs:
         shell: bash
         run: |
           python scripts/replay-archives.py "$RUNNER_TEMP/provenistem-replay"
+          python scripts/production.py replay "$RUNNER_TEMP/provenistem-replay/production"
           test -z "$(git status --porcelain)"
