@@ -1599,5 +1599,44 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(report["results"][0]["classification"], "unchanged")
         self.assertTrue(report["results"][0]["derived_relationship_affected"])
 
+
+    def test_compare_combined_progress_preserves_applicability(self):
+        a, b = self.compare_fixture()
+        idea = example("idea")
+        feature = example("feature")
+        feature["idea_ids"] = [idea["id"]]
+        for root in (a, b):
+            self.compare_put(root, idea)
+            self.compare_put(root, feature)
+        idea["importance"] = "high"
+        feature["lifecycle_status"] = "planned"
+        feature["implementation_status"] = "planned"
+        self.compare_put(b, idea)
+        self.compare_put(b, feature)
+        report = self.compare_cli(a, b)
+        combined = report["progress"]["combined"]
+        self.assertEqual(sum(combined["lifecycle_status"]["before"].values()), 2)
+        self.assertEqual(combined["importance"]["before"]["inapplicable"], 1)
+        self.assertEqual(combined["importance"]["after"]["high"], 1)
+        self.assertEqual(combined["lifecycle_status"]["transitions"],
+                         [{"before": "proposed", "after": "planned", "count": 1}])
+        markdown = self.compare_cli(a, b, "--details", fmt="markdown")
+        self.assertIn("| lifecycle_status | proposed | planned | 1 |", markdown)
+
+    def test_compare_dossier_text_is_lazy_and_digest_checked(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        self.compare_put(a, row)
+        path = a / "context/ideas" / (row["id"] + ".md")
+        path.parent.mkdir(parents=True)
+        path.write_text(f"# {row['id']} — Context\n\n[Canonical record](../../ideas/records/{row['id']}.json)\n\nInitial body.\n", encoding="utf-8")
+        snapshot = library.compare_load(a, "before", None)
+        dossier = snapshot["dossiers"][row["id"]]
+        self.assertNotIn("body", dossier)
+        self.assertEqual(library.compare_dossier_text(snapshot, dossier, "before"), "Initial body.\n")
+        path.write_bytes(path.read_bytes() + b"Changed.\n")
+        with self.assertRaisesRegex(ValueError, "before catalog dossier: dossier changed"):
+            library.compare_dossier_text(snapshot, dossier, "before")
+
 if __name__ == "__main__":
     unittest.main()

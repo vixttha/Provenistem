@@ -2388,6 +2388,14 @@ def compare_schema_report(before, after, allow):
     return result
 
 
+def compare_dossier_body(raw):
+    lines = raw.decode("utf-8").split("\n")
+    first = next(i for i in range(1, len(lines)) if lines[i].strip())
+    # Exclude administrative blank separators; preserve later body whitespace.
+    start = next(i for i in range(first + 1, len(lines)) if lines[i].strip())
+    return "\n".join(lines[start:])
+
+
 def compare_load(root, side, claimed_sha):
     """Reconcile the exact normalized comparison inputs with the existing basis."""
     try:
@@ -2404,13 +2412,8 @@ def compare_load(root, side, claimed_sha):
             files[path] = hashlib.sha256(raw).hexdigest()
             if path.startswith("context/"):
                 ident = Path(path).stem
-                lines = raw.decode("utf-8").split("\n")
-                first = next(i for i in range(1, len(lines)) if lines[i].strip())
-                # Blank separators around the administrative header/backlink
-                # do not count as body content; preserve all later whitespace.
-                body_start = next(i for i in range(first + 1, len(lines)) if lines[i].strip())
-                body = "\n".join(lines[body_start:])
-                dossiers[ident] = {"path": path, "digest": files[path], "body": body,
+                body = compare_dossier_body(raw)
+                dossiers[ident] = {"path": path, "digest": files[path],
                                    "body_digest": hashlib.sha256(body.encode("utf-8")).hexdigest()}
             elif "/schema/" in path:
                 kind = "idea" if path.startswith("ideas/") else "feature"
@@ -2432,7 +2435,7 @@ def compare_load(root, side, claimed_sha):
                     raise ValueError("incompatible standard record")
         if ideas.keys() & features.keys():
             raise ValueError("ambiguous canonical record identity")
-        return {"basis": basis, "source_sha": claimed_sha, "ideas": ideas, "features": features,
+        return {"root": root, "basis": basis, "source_sha": claimed_sha, "ideas": ideas, "features": features,
                 "rows": rows, "groups": search_lookups(ideas, features), "schemas": schemas,
                 "files": files, "dossiers": dossiers}
     except (ValueError, OSError, UnicodeError, RecursionError, AttributeError, TypeError, KeyError,
@@ -2599,7 +2602,19 @@ def compare_field_changes(a, b, kind, details):
     return out
 
 
-def compare_dossier(a, b, excerpts):
+def compare_dossier_text(snapshot, item, side):
+    if item is None:
+        return ""
+    try:
+        raw = priority_bytes(snapshot["root"], snapshot["root"] / item["path"], MAX_DOSSIER_BYTES)
+        if hashlib.sha256(raw).hexdigest() != item["digest"]:
+            raise ValueError("dossier changed during comparison")
+        return compare_dossier_body(raw)
+    except (ValueError, OSError, UnicodeError, StopIteration) as exc:
+        raise ValueError(side + " catalog dossier: " + str(exc)) from exc
+
+
+def compare_dossier(a, b, excerpts, before, after):
     classification = ("absent" if a is None and b is None else "added" if a is None else
                       "removed" if b is None else "unchanged" if a["digest"] == b["digest"] else "modified")
     result = {"classification": classification,
@@ -2607,7 +2622,8 @@ def compare_dossier(a, b, excerpts):
     for side, item in (("before", a), ("after", b)):
         result[side] = None if item is None else {k: item[k] for k in ("path", "digest", "body_digest")} | {"side": side}
     if excerpts and result["body_changed"]:
-        left, right = (a or {}).get("body", ""), (b or {}).get("body", "")
+        left = compare_dossier_text(before, a, "before")
+        right = compare_dossier_text(after, b, "after")
         prefix = 0
         while prefix < min(len(left), len(right)) and left[prefix] == right[prefix]:
             prefix += 1
@@ -2671,7 +2687,8 @@ def compare_record(before, after, ident, details=False, excerpts=False, material
         domains.add("existence")
     if classification == "representation_only":
         domains.add("representation")
-    dossier = compare_dossier(before["dossiers"].get(ident), after["dossiers"].get(ident), excerpts)
+    dossier = compare_dossier(before["dossiers"].get(ident), after["dossiers"].get(ident), excerpts,
+                               before, after)
     if dossier["classification"] not in ("unchanged", "absent"):
         domains.add("context")
     relations = compare_relations(before, after, ident, details)
@@ -2743,6 +2760,28 @@ def compare_progress(before, after):
                                             for k in sorted(counts[0].keys() | counts[1].keys())},
                                   "transitions": [{"before": x, "after": y, "count": n}
                                                   for (x, y), n in sorted(transitions.items())]}
+    combined = {}
+    for field in result["idea"]:
+        counts = [{}, {}]
+        transitions = {}
+        for kind in ("idea", "feature"):
+            item = result[kind][field]
+            if item.get("state") == "inapplicable":
+                for i, snapshot in enumerate((before, after)):
+                    counts[i]["inapplicable"] = len(snapshot["features"])
+                continue
+            for i, side in enumerate(("before", "after")):
+                for key, count in item[side].items():
+                    counts[i][key] = counts[i].get(key, 0) + count
+            for transition in item["transitions"]:
+                key = (transition["before"], transition["after"])
+                transitions[key] = transitions.get(key, 0) + transition["count"]
+        combined[field] = {"before": counts[0], "after": counts[1],
+                           "delta": {k: counts[1].get(k, 0) - counts[0].get(k, 0)
+                                     for k in sorted(counts[0].keys() | counts[1].keys())},
+                           "transitions": [{"before": a, "after": b, "count": n}
+                                           for (a, b), n in sorted(transitions.items())]}
+    result["combined"] = combined
     return result
 
 
@@ -2821,7 +2860,22 @@ def compare_markdown(report):
            "| Classification | Global count |", "| --- | ---: |"]
     for key, n in totals["classifications"].items():
         out.append(f"| {key} | {n} |")
-    out += ["", "| ID | Classification | Before title | After title | Domains |", "| --- | --- | --- | --- | --- |"]
+    out += ["", "## Schema and relationship summary", "",
+            "| Schema | Classification | Validation structure changed | Annotations changed |",
+            "| --- | --- | --- | --- |"]
+    for kind, schema in report["schema_comparison"].items():
+        out.append(f"| {kind} | {schema['classification']} | {schema['validation_structure_changed']} | {schema['annotations_changed']} |")
+    edges = report["relationships"]["canonical_edges"]
+    out += ["", f"Stored edges: {edges['before']} before, {edges['after']} after; "
+            f"{edges['added']} added, {edges['removed']} removed.", "",
+            "## Recorded status changes", "",
+            "| Field | Before | After | Count |", "| --- | --- | --- | ---: |"]
+    for field, item in report["progress"]["combined"].items():
+        for transition in item["transitions"]:
+            out.append(f"| {field} | {search_plain(transition['before'])} | "
+                       f"{search_plain(transition['after'])} | {transition['count']} |")
+    out += ["", "## Selected records", "",
+            "| ID | Classification | Before title | After title | Domains |", "| --- | --- | --- | --- | --- |"]
     for row in report["results"]:
         out.append(f"| {row['id']} | {row['classification']} | " +
                    search_plain(row["before"].get("title", "(absent)")) + " | " +
@@ -2831,7 +2885,22 @@ def compare_markdown(report):
         out += ["", "### " + row["id"], ""]
         for side in ("before", "after"):
             out.append(f"- {side}: " + search_plain(row[side].get("path", "(absent)")))
-        out.append("- Fields: " + search_plain(", ".join(x["path"] for x in row["field_changes"])))
+        for field in row["field_changes"]:
+            out.append("- " + search_plain(field["path"]) + ": " +
+                       search_plain(field["before"]["state"]) + " → " + search_plain(field["after"]["state"]))
+            if report["request"]["details"]:
+                for side in ("before", "after"):
+                    value = field[side]
+                    if "preview" in value:
+                        out.append("  - " + side + " preview: " + search_plain(value["preview"]) +
+                                   (" (truncated)" if value["truncated"] else ""))
+            if "collection" in field:
+                item = field["collection"]
+                out.append(f"  - Occurrences: {item['added_count']} added, {item['removed_count']} removed; {item['sequence']}.")
+        for group, relation in row["relationships"].items():
+            if relation["added_count"] or relation["removed_count"]:
+                out.append(f"- {group} ({'derived' if relation['derived'] else 'stored'}): "
+                           f"{relation['added_count']} added, {relation['removed_count']} removed.")
         out.append("- Dossier: " + row["dossier"]["classification"])
     out += ["", "Complete structured report (inert data):", ""]
     out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
