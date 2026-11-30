@@ -2186,6 +2186,11 @@ class LibraryTemplateTests(unittest.TestCase):
                                        "--expect-basis", first["basis"]["digest"],
                                        "--expect-query", first["query_digest"]["digest"])
         self.assertEqual(beyond["features"], [])
+        beyond_markdown = self.traceability_cli(
+            root, "--limit", "1", "--offset", "9",
+            "--expect-basis", first["basis"]["digest"],
+            "--expect-query", first["query_digest"]["digest"], fmt="markdown")
+        self.assertIn("No features on this page.", beyond_markdown)
         self.traceability_cli(root, "--limit", "1", "--expect-query",
                               "0" * 64, expected=1)
         self.traceability_cli(root, "--limit", "1", "--expect-basis",
