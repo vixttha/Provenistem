@@ -8,8 +8,8 @@ import tempfile
 from pathlib import Path
 
 source = Path(sys.argv[1]).resolve()
-def run(script, args, code=0, cwd=source):
-    proc = subprocess.run([sys.executable, "-X", "utf8", "-B", str(source / "tools" / script), *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+def run(script, args, code=0, cwd=source, package=source):
+    proc = subprocess.run([sys.executable, "-X", "utf8", "-B", str(package / "tools" / script), *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
     if proc.returncode != code:
         raise RuntimeError(f"{script} expected {code}, got {proc.returncode}: {proc.stdout[:1000]} {proc.stderr[:1000]}")
     return proc.stdout
@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix="provenistem-consumer-") as tmp:
         assert len(copied) == count and set(copied) == {e["path"] for e in plan["entries"]}
         assert all(copied[k] == source_before[k] for k in copied)
         if profile != "basic":
-            run("library.py", ["check","--root",str(target),"--expect-empty"],cwd=target)
+            run("library.py", ["check","--root",str(target),"--expect-empty"],cwd=target,package=target)
         local = target / "docs/ADOPTION.md"
         local.write_text("Synthetic consumer-owned document\n",encoding="utf-8")
         record = target / "ideas/records/IDEA-000001.json"

@@ -16,12 +16,12 @@ The core is usable manually. Optional dependency-free Python utilities provide v
 
 | Capability | Description |
 | --- | --- |
-| Catalog management | Record ideas, features, lifecycle and testing states. |
-| Context and relationships | Preserve rationale in optional dossiers and navigate declared links. |
-| Prioritization | Review explicit assessments and advisory recommendations. |
-| Conversation capture | Preflight proposed changes before any authorized edit. |
-| Search and discovery | Retrieve records by literal expressions and structured filters. |
-| Revision comparison | Inspect recorded changes between two prepared catalogs. |
+| Records | Record ideas, features, lifecycle and testing states. |
+| Context and links | Preserve rationale in optional dossiers and navigate declared links. |
+| Priorities | Review explicit assessments and advisory recommendations. |
+| Capture | Preflight proposed changes before any authorized edit. |
+| Search | Retrieve records by literal expressions and structured filters. |
+| Comparison | Inspect recorded changes between two prepared catalogs. |
 
 [Explore capabilities](docs/CAPABILITIES.md) and the [synthetic example](examples/README.md).
 
