@@ -664,5 +664,38 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual({p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()}, before)
 
 
+    def test_traceability_existing_profiles_and_host_preservation(self):
+        idea = self.example("idea")
+        feature = self.example("feature")
+        feature["idea_ids"] = [idea["id"]]
+        self.put("ideas", idea)
+        self.put("features", feature)
+        packet = self.host / "capture/proposal.json"
+        packet.parent.mkdir(parents=True)
+        packet.write_text("Synthetic host-owned proposal.", encoding="utf-8")
+
+        def snapshot(root):
+            return {p.relative_to(root): p.read_bytes()
+                    for p in root.rglob("*") if p.is_file()}
+
+        before = snapshot(self.host)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.traceability(
+                ["--root", str(self.host), "--format", "json"]), 0)
+        report = json.loads(output.getvalue())
+        self.assertEqual([row["id"] for row in report["features"]], [feature["id"]])
+        self.assertEqual(snapshot(self.host), before)
+
+        self.assertNotIn(Path("tools/library.py"), adopter.candidates(ROOT, "basic"))
+        for profile, count in (("tools", 26), ("full", 33), ("auto", 33)):
+            with self.subTest(profile=profile):
+                files = adopter.candidates(ROOT, profile)
+                self.assertEqual(len(files), count)
+                self.assertIn(Path("tools/library.py"), files)
+                self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
+        self.assertEqual(snapshot(self.host), before)
+
+
 if __name__ == "__main__":
     unittest.main()

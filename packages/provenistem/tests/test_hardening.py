@@ -1,7 +1,10 @@
 """Portable v0.0.2 offline negative tests. No release or external trust claims."""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 import sys
 
@@ -807,6 +810,71 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(first["sequence_digest"]["digest"], expected)
         self.assertNotEqual(report([source, relocated], True)["sequence_digest"], first["sequence_digest"])
         self.assertNotIn("root", first["sequence"][0])
+
+
+    def traceability_negative_cli(self, *flags, expected=2, action="traceability"):
+        import subprocess
+        command = [sys.executable, "-B", str(ROOT / "tools/library.py"), action,
+                   "--root", str(self.root), *flags]
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, expected,
+                         result.stderr.decode("utf-8", errors="replace"))
+        self.assertEqual(result.stdout, b"")
+        self.assertTrue(result.stderr)
+        return result.stderr.decode("utf-8", errors="replace")
+
+    def test_traceability_invalid_queries_fail_without_success_output(self):
+        cases = [
+            ("--id", "../outside"), ("--id", "idea-000001"),
+            ("--filter", "unknown=value"),
+            ("--filter", "lifecycle_status=unknown"),
+            ("--filter", "originating_idea=FEAT-000001"),
+            ("--filter", "has_evidence=yes"),
+            ("--gap", "unknown"),
+            ("--limit", "0"), ("--limit", "501"), ("--offset", "-1"),
+            ("--offset", "1"),
+            ("--offset", "1", "--expect-basis", "a" * 64),
+            ("--expect-basis", "invalid"), ("--expect-query", "invalid"),
+            tuple(["--filter", "has_evidence=true"] * 65),
+        ]
+        for flags in cases:
+            with self.subTest(flags=flags[:2]):
+                self.traceability_negative_cli(*flags, expected=2)
+        self.traceability_negative_cli("--id", "IDEA-999999", expected=1)
+        self.traceability_negative_cli("--filter", "originating_idea=IDEA-999999", expected=1)
+        self.traceability_negative_cli("--gap", "testing_incomplete", expected=2, action="search")
+
+    def test_traceability_validates_unselected_records_before_reporting(self):
+        valid = self.example("feature")
+        invalid = self.example("feature")
+        invalid["id"] = "FEAT-000002"
+        invalid["testing"] = "malformed testing state"
+        self.write("features", valid)
+        self.write("features", invalid)
+        self.traceability_negative_cli("--id", valid["id"], expected=1)
+
+    def test_traceability_output_and_request_limits_fail_without_partial_output(self):
+        output = io.StringIO()
+        diagnostic = io.StringIO()
+        with patch.object(library, "TRACEABILITY_MAX_OUTPUT", 1):
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(diagnostic):
+                self.assertEqual(library.traceability(
+                    ["--root", str(self.root), "--format", "json"]), 1)
+        self.assertEqual(output.getvalue(), "")
+        self.assertIn("4 MiB", diagnostic.getvalue())
+
+        parser = library.traceability_parser()
+        args = parser.parse_args(["--root", str(self.root)])
+        with patch.object(library, "TRACEABILITY_MAX_QUERY", 1):
+            with self.assertRaisesRegex(ValueError, "128 KiB"):
+                library.traceability_request(args)
+
+    def test_traceability_rejects_incompatible_standard_schema_even_when_empty(self):
+        path = self.root / "features/schema/v1/feature.schema.json"
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        schema["properties"]["schema_version"]["const"] = 2
+        path.write_text(json.dumps(schema), encoding="utf-8")
+        self.traceability_negative_cli("--format", "json", expected=1)
 
 
 if __name__ == "__main__":
