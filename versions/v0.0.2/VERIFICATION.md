@@ -40,3 +40,7 @@ Status: candidate, not accepted or published. Product source a7b46c2889551ce8558
 - AC-15: Candidate separate from homepage — candidate review required
 
 Ordinary CI is isolated to readme-hq and uses GitHub-hosted Ubuntu and Windows. No product regression rerun, advanced qualification, independent-agent attestation or homepage publication. The actual CI run, rendered review and final Head verdict must be reported from observed evidence, not inferred from the existence of a workflow. A static SVG/text review is not an actual GitHub desktop or narrow-width render.
+
+## First replay and bounded correction
+
+[First ordinary run](https://github.com/vixttha/Provenistem/actions/runs/46352098313) failed on both platforms in the documentation checker: the query digest object was passed to subprocess instead of its digest string; Windows also decoded non-UTF-8 output. Corrected the checker to invoke the pinned helper in UTF-8 mode with bytecode writes disabled, extract the exact query digest, and strengthen pending-capture, search identity and comparison assertions. No product files changed. A new run is required; the first result remains failure.

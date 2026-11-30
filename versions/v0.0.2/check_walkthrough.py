@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PACKAGE = Path(sys.argv[1]).resolve()
 def invoke(root, *args, report=False):
-    p = subprocess.run([sys.executable, str(PACKAGE / "tools/library.py"), *args],
+    p = subprocess.run([sys.executable, "-X", "utf8", "-B", str(PACKAGE / "tools/library.py"), *args],
                        cwd=root, capture_output=True, text=True, encoding="utf-8")
     if p.returncode:
         raise RuntimeError(f"{args}: {p.returncode}: {p.stderr[:1000]}")
@@ -67,18 +67,21 @@ def main():
         pri = invoke(after,"prioritize","--root",str(after),"--format","json",report=True)
         assert "IDEA-000001" in json.dumps(pri)
         cap = invoke(after,"capture","--root",str(after),"--format","json",report=True)
-        assert "C000001" in json.dumps(cap)
+        assert cap["freshness"] == "current" and cap["summary"]["review_state"] == {"pending":1}
+        assert cap["items"][0]["item"]["id"] == "C000001"
         req = ["search","--root",str(after),"--term","offline","--limit","1","--format","json"]
         page = invoke(after,*req,report=True)
         assert page["pagination"]["total_matches"] == 2 and page["pagination"]["next_offset"] == 1
         search_basis = page["basis"]
         if isinstance(search_basis,dict): search_basis = search_basis["digest"]
-        second = invoke(after,*req,"--offset","1","--expect-basis",search_basis,"--expect-query",page["query_digest"],report=True)
+        second = invoke(after,*req,"--offset","1","--expect-basis",search_basis,"--expect-query",page["query_digest"]["digest"],report=True)
         assert len(page["results"]) == len(second["results"]) == 1
-        assert page["results"][0] != second["results"][0] and not second["pagination"]["has_more"]
+        assert {page["results"][0]["id"], second["results"][0]["id"]} == {"IDEA-000001", "FEAT-000001"}
+        assert not second["pagination"]["has_more"]
         assert all(x in json.dumps([page,second]) for x in ("IDEA-000001","FEAT-000001"))
         comparison = invoke(after,"compare","--before-root",str(before),"--after-root",str(after),"--format","json",report=True)
-        assert "FEAT-000001" in json.dumps(comparison["results"]) and "added" in json.dumps(comparison["results"])
+        assert any(row["id"] == "FEAT-000001" and row["classification"] == "added" for row in comparison["results"])
+        assert comparison["summary"]["combined"]["canonical_edges"]["added"] == 1
         assert prior == (digest_tree(before),digest_tree(after)), "read-only commands changed input bytes"
     print("README walkthrough passed: blank check, synthetic validation, relationships, draft priority, pending capture, bound search pages, comparison and byte preservation")
 
