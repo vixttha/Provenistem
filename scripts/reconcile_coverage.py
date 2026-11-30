@@ -82,6 +82,10 @@ def reconcile(checkout, dest):
             for f in ([prod[ident]] if ident in prod else [])+[f for _,f,_ in reversed(historical)]:
                 for ref in f.get(relation,[]):
                     candidates.setdefault((ref["path"],ref["anchor"]),ref)
+            # Explicit replacement of the historical single-line PACKAGE_TOPLEVEL declaration.
+            if ident=="adoption-copy-integrity" and relation=="changed_in":
+                ref={"path":PKG+"tools/adopter.py","anchor":"PACKAGE_BASIC_FILES = ("}
+                candidates.setdefault((ref["path"],ref["anchor"]),ref)
             # Named regression families supplement exact historical test references.
             if relation=="tested_by" and ident in FAMILIES:
                 prefix="def test_"+FAMILIES[ident]+"_"

@@ -84,7 +84,7 @@ def replay(out,collect=False):
     require(all(result[k]==pin[k] for k in ("source","graph_sha256","receipt_sha256","archive_sha256")),"verification pin mismatch")
     for feature,expected in pin["lookup_citations"].items():
         got=cli("lookup",options+["--feature",feature])
-        require(got["source"]==pin["source"] and got["citations"]==expected,"citation mismatch: "+feature)
+        require(got["source"]==pin["source"] and sorted(got["citations"],key=lambda r:(r["path"],r["line"]))==expected,"citation mismatch: "+feature)
     cli("verify",base+["--source",pin["source"],"--archive-sha256","0"*64],reject="Archive SHA-256 mismatch")
     cli("verify",base+["--source","0"*40,"--archive-sha256",pin["archive_sha256"]],reject="Archive source commit mismatch")
     require(before=={p.name:digest(p) for p in archive.glob("*.json")},"archive modified")
