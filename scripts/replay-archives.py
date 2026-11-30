@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import json
-import os
 import re
 import subprocess
 from pathlib import Path
@@ -10,7 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = ("v0.0.1", "v0.0.2", "v0.0.2.1", "v0.0.2.2", "v0.0.2.3", "v0.0.2.4", "v0.0.2.5", "v0.0.2.6", "v0.0.2.7", "v0.0.2.8", "v0.0.2.9", "v0.0.2.10", "v0.0.2.11", "v0.0.2.12", "v0.0.2.13", "v0.0.2.14", "v0.0.2.15", "v0.0.2.16")
 PROJECT = "vixttha/Provenistem"
-INDEX = "packages/provenistem/tools/library.py"
 
 
 def require(condition, message):
@@ -40,16 +38,11 @@ def invoke(action, options, *, reject=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--collect", action="store_true",
-                        help="bootstrap only: collect candidate pins; not final qualification")
     args = parser.parse_args()
-    # Temporary candidate-only bootstrap. Remove before strict integration.
-    if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" and os.environ.get("GITHUB_HEAD_REF") == "review/veraphify-forward-graphs" and os.environ.get("GITHUB_BASE_REF") == "Veraphify":
-        args.collect = True
     root = args.output.resolve()
     committed = load(ROOT / "archive-pins.json")
     require(set(committed) <= set(VERSIONS), "unknown committed version")
-    require(args.collect or set(committed) == set(VERSIONS), "incomplete committed pins")
+    require(set(committed) == set(VERSIONS), "incomplete committed pins")
     require(set(VERSIONS[:2]) <= set(committed), "historical pins required")
     before = {p.name: digest(p) for p in (root / "archive").glob("*.json")}
     require(len(before) == len(VERSIONS), "archive inventory mismatch")
@@ -65,18 +58,13 @@ def main():
         require(row["source"] == manifest["source_commit"], f"{version}: source mismatch")
         require(all(re.fullmatch("[a-f0-9]{64}", row[k]) for k in
                     ("graph_sha256", "receipt_sha256", "archive_sha256")), "invalid digest")
-        if version in committed:
-            require(row == committed[version], f"{version}: durable pin mismatch")
-        else:
-            require(args.collect, "missing durable pin")
+        require(row == committed[version], f"{version}: durable pin mismatch")
         for name in ("graph", "receipt"):
             path = root / version / (name + ".json")
             require(digest(path) == row[name + "_sha256"], f"{version}: {name} mismatch")
             checked = ROOT / "graphs" / version / (name + ".json")
-            if checked.exists():
-                require(path.read_bytes() == checked.read_bytes(), f"{version}: committed map mismatch")
-            else:
-                require(args.collect, f"{version}: committed map absent")
+            require(checked.is_file(), f"{version}: committed map absent")
+            require(path.read_bytes() == checked.read_bytes(), f"{version}: committed map mismatch")
         base = ["--archive", str(root / "archive"), "--project", PROJECT,
                 "--version", version]
         options = base + ["--source", row["source"], "--archive-sha256", row["archive_sha256"]]
@@ -93,16 +81,9 @@ def main():
         invoke("verify", base + ["--source", "0" * 40, "--archive-sha256", row["archive_sha256"]],
                reject="Archive source commit mismatch")
         print("ARCHIVE_PIN " + json.dumps({"version": version, **row}, sort_keys=True))
-        if args.collect and version not in committed:
-            for name in ("graph", "receipt"):
-                data = (root / version / (name + ".json")).read_bytes().decode("utf-8")
-                for offset in range(0, len(data), 1000):
-                    print("MAP_CHUNK " + json.dumps({"version": version, "name": name,
-                          "offset": offset, "text": data[offset:offset+1000]}, ensure_ascii=True))
     require(before == {p.name: digest(p) for p in (root / "archive").glob("*.json")},
             "read-only replay changed archive")
-    print("REPLAY PASS: eighteen archives; exact digests, citations, negative controls and read-only preservation"
-          + (" (collection only)" if args.collect else ""))
+    print("REPLAY PASS: eighteen archives; exact digests, citations, negative controls and read-only preservation")
 
 
 if __name__ == "__main__":

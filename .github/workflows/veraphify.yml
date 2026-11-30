@@ -42,7 +42,7 @@ jobs:
         run: python provenistem/tools/library.py check --expect-empty
       - name: Verify standalone runtime provenance
         run: python scripts/verify-runtime.py
-      - name: Build, replay, and verify six version archives
+      - name: Build, replay, and verify eighteen version archives
         run: bash scripts/build-archives.sh "$RUNNER_TEMP/graphify-kit/versions/v0.0.8" "$RUNNER_TEMP/provenistem-evidence"
       - name: Check all committed maps and durable pins
         run: |
