@@ -18,13 +18,13 @@ def digest(root):
 with tempfile.TemporaryDirectory(prefix="provenistem-consumer-") as tmp:
     base = Path(tmp)
     source_before = digest(source)
-    for profile, count in (("basic",23),("tools",26),("full",33)):
+    for profile, count in (("basic",24),("tools",27),("full",34)):
         target = base / profile
         args = [str(target), "--source", str(source), "--profile", profile]
         plan = json.loads(run("adopter.py", args))
         assert plan["status"] == "NEW_DESTINATION" and plan["writes"] is False and not target.exists()
         assert len(plan["entries"]) == count and all(e["action"] == "ADD" for e in plan["entries"])
-        entries = ["README.md","LICENSE","PROVENISTEM-LICENSE.md","PROVENISTEM-NOTICE.md","LIBRARY-AGENT-GUIDE.md","ideas","features","docs","templates"]
+        entries = ["README.md","LICENSE","MIT-LICENSE.md","PROVENISTEM-LICENSE.md","PROVENISTEM-NOTICE.md","LIBRARY-AGENT-GUIDE.md","ideas","features","docs","templates"]
         if profile != "basic": entries.append("tools")
         if profile == "full": entries.append("tests")
         target.mkdir()
