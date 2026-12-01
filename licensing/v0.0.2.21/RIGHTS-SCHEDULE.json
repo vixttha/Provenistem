@@ -3,7 +3,7 @@
   "spec": "PROV-LIC-021 Revision 1",
   "status": "NON_OPERATIVE_REVIEW_ONLY",
   "baseline": "5a34c56647466a446c5eda7efed8a97fecf262c3",
-  "review_source": "84bcbc5790ba07de918532cc4df74023c4efe7cb",
+  "review_source": "48fe36404b5e3b936e51b1e364f0c531feeff162",
   "authority": "Prior grant retained; no new grant; exact rights-holder confirmation and operative wording pending",
   "entries": [
     {
@@ -23,9 +23,9 @@
       "id": "RS-002",
       "path": "packages/provenistem/tools/adopter.py",
       "baseline_blob": "bb30068725c14a4e7f8f176808af54312fe1747e",
-      "reviewed_blob": "f0f7219e48c73718d97eb77720386bdfd88c7622",
-      "sha256": "cb15b8f41c3fea3c76abfab8bbb84fd94ae5e943b878c8a0bc23dc5f84ffd8fd",
-      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..84bcbc5790ba07de918532cc4df74023c4efe7cb; scope limited to added original protectable expression if later confirmed",
+      "reviewed_blob": "6c781fb8413b64817dc7da43ae33eb564bcaaa59",
+      "sha256": "cfb9a20662bd43f9140bd2349eb02a4197d9a65005e10d148f6db16ffb8374e4",
+      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..48fe36404b5e3b936e51b1e364f0c531feeff162; scope limited to added original protectable expression if later confirmed",
       "rights_class": "R03/R09-pending",
       "prior_grants": "All previous applicable MIT grants",
       "covered_portions": "NONE newly operative; candidate-only delta, rights and exact protectable portions pending",
@@ -38,7 +38,7 @@
       "baseline_blob": "ca58966b24cde9add4ebd4e4a3052d1a7c3a048d",
       "reviewed_blob": "9b9208611e9a6e57c1fda9c5e26b18106c34a7f9",
       "sha256": "18a0105cd231f92502745ddaf5c39861432771609975b3442616b80f1e263f41",
-      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..84bcbc5790ba07de918532cc4df74023c4efe7cb; scope limited to added original protectable expression if later confirmed",
+      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..48fe36404b5e3b936e51b1e364f0c531feeff162; scope limited to added original protectable expression if later confirmed",
       "rights_class": "R03/R09-pending",
       "prior_grants": "All previous applicable MIT grants",
       "covered_portions": "NONE newly operative; candidate-only delta, rights and exact protectable portions pending",
@@ -51,7 +51,7 @@
       "baseline_blob": "36dfe757318e35f9d1da8a0bf6f683177642ebf9",
       "reviewed_blob": "e1c9c27fd91e542259b8d5390eb228fb4c4357da",
       "sha256": "a95d707902febe1a5f2153481b1252fd5d155eebf93b1b73a23c6f925a57b55d",
-      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..84bcbc5790ba07de918532cc4df74023c4efe7cb; scope limited to added original protectable expression if later confirmed",
+      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..48fe36404b5e3b936e51b1e364f0c531feeff162; scope limited to added original protectable expression if later confirmed",
       "rights_class": "R03/R09-pending",
       "prior_grants": "All previous applicable MIT grants",
       "covered_portions": "NONE newly operative; candidate-only delta, rights and exact protectable portions pending",
@@ -62,9 +62,9 @@
       "id": "RS-005",
       "path": "packages/provenistem/docs/ADOPTION.md",
       "baseline_blob": "56ff23ee77f5e3d9cb5aa7fe56e072d082b9af64",
-      "reviewed_blob": "0d53a15c1c65cdeb55696925f42289b0d3bafa9a",
-      "sha256": "bb1da81881c43ed3ff34a326ba26968cd853fd399158eb1e1a7b44655023f3c2",
-      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..84bcbc5790ba07de918532cc4df74023c4efe7cb; scope limited to added original protectable expression if later confirmed",
+      "reviewed_blob": "54762e612f73988bf3e6f3c375334e6e3eb541cf",
+      "sha256": "7f5b1f4a03fff2c464caec149e551e883769e6fcbad9cb1053f77ec1304fa34e",
+      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..48fe36404b5e3b936e51b1e364f0c531feeff162; scope limited to added original protectable expression if later confirmed",
       "rights_class": "R03/R09-pending",
       "prior_grants": "All previous applicable MIT grants",
       "covered_portions": "NONE newly operative; candidate-only delta, rights and exact protectable portions pending",
@@ -73,8 +73,8 @@
     }
   ],
   "legal_notice": {
-    "blob": "22568992a612c4d7499e146b71f16e9ee369681d",
-    "sha256": "860b26f7b28de390cf69c9a367d0d7a6c7bf098a7251c99048e239ca9613d2ad"
+    "blob": "3391e32db7f8e8aff6543d665cc4601a53b71b58",
+    "sha256": "3b1b01c326e4c62e1b1cb0e7818979be4e1e95a54a29fa69ed4fef2cc66903f7"
   },
   "owner_declaration": "https://github.com/vixttha/Provenistem/issues/8#issuecomment-7228966383 (historical bounded declaration, not renewed title attestation)"
 }
