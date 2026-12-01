@@ -239,3 +239,12 @@ Browse exact declared Idea categories without creating a taxonomy or assigning c
     python tools/library.py search --categories --navigation --format json
 
 The optional helper validates the complete existing standard-v1 catalog and returns bounded, fingerprint-bound membership pages. Use existing search for filtering and ordinary category discovery. Markdown and JSON describe the same facts. No category records or derived reports are automatically written. Manual operation remains available without Python; see [Category-based navigation v1](LIBRARY-AGENT-GUIDE.md#category-based-navigation-v1).
+
+### Optional offline project map
+
+Explore the complete Ideas and Features catalog in a self-contained script-free HTML document, or obtain the same projected facts as JSON.
+
+    python tools/library.py project-map --root catalog
+    python tools/library.py project-map --root catalog --format json
+
+Use the actual existing library root (omit --root from the installed library). With separate retention authorization, capture successful UTF-8 HTML output to a new file and open it offline in a browser. The helper never creates or overwrites files. Exact Idea categories, direct and reverse relationships, Feature origin context (not Feature categories), disconnected records, recorded statuses, dossier availability and source fingerprints are included. Canonical JSON remains authoritative. No remote assets or peer tools; no full dossier or evidence bodies. A complete map over 16 MiB is rejected rather than truncated. Review confidentiality before sharing and regenerate when the basis changes. Manual navigation remains available without Python; see [Offline Project Map v1](LIBRARY-AGENT-GUIDE.md#offline-project-map-v1).

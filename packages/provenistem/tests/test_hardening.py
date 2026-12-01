@@ -1010,5 +1010,86 @@ class HardeningTests(unittest.TestCase):
         self.assertIn("4 MiB",diagnostic.getvalue())
 
 
+
+    def test_project_map_invalid_usage_and_other_action_isolation(self):
+        for flags in (("--format","markdown"),("--expect-basis","bad"),
+                      ("--output","index.html"),("--id","IDEA-000001"),("--navigation",),
+                      ("--categories",),("--limit","1"),("--source-sha","a"*40),("--context",),
+                      ("--for","json")):
+            with self.subTest(flags=flags):
+                self.search_negative_cli(*flags,action="project-map",expected=2)
+        self.search_negative_cli("--expect-basis","a"*64,action="project-map",expected=1)
+        for action in ("check","build","reconcile","relationships","prioritize","capture","search",
+                       "compare","history","traceability","record-page"):
+            with self.subTest(action=action):
+                self.search_negative_cli("--format","html",action=action,expected=2)
+
+    def test_project_map_rejects_invalid_catalog_and_dossiers(self):
+        row = self.example("idea")
+        row["categories"] = []
+        self.write("ideas",row)
+        self.search_negative_cli(action="project-map")
+        row = self.example("idea")
+        row["related_ideas"] = ["IDEA-999999"]
+        self.write("ideas",row)
+        self.search_negative_cli(action="project-map")
+        self.write("ideas",self.example("idea"))
+        f = self.example("feature")
+        f["idea_ids"] = ["IDEA-999999"]
+        self.write("features",f)
+        self.search_negative_cli(action="project-map")
+        (self.root/"features/records/FEAT-000001.json").unlink()
+        folder = self.root/"context/features"
+        folder.mkdir(parents=True)
+        (folder/"FEAT-000099.md").write_text("orphan",encoding="utf-8")
+        self.search_negative_cli(action="project-map")
+
+    def test_project_map_untrusted_content_inert_and_no_external_resources(self):
+        from html.parser import HTMLParser
+        payload = '"><script src="https://evil.invalid/x"></script><img src=x onerror="alert(1)"><a href="javascript:alert(1)">evil</a>\n\u202e &lt; \\ literal'
+        row = self.example("idea")
+        row.update(title=payload,summary=payload,categories=[payload])
+        self.write("ideas",row)
+        report = library.project_map_report(library.compare_load(self.root,"test",None))
+        page = library.project_map_html(report)
+
+        class Inspect(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.tags,self.attrs,self.data = [],[],[]
+
+            def handle_starttag(self,tag,attrs):
+                self.tags.append(tag)
+                self.attrs.extend(attrs)
+
+            def handle_data(self,data):
+                self.data.append(data)
+
+        parser = Inspect()
+        parser.feed(page)
+        for tag in ("script","img","iframe","form","object","embed","link","svg","base"):
+            self.assertNotIn(tag,parser.tags)
+        for name,value in parser.attrs:
+            self.assertFalse(name.startswith("on") or name in ("src","srcset","action","style"))
+            if name == "href":
+                self.assertTrue(value.startswith("#"))
+        self.assertIn("default-src 'none'; script-src 'none'",page)
+        self.assertNotIn("\u202e",page)
+        self.assertIn(r"\u202e","\n".join(parser.data))
+        self.assertIn("&lt;script",page)
+        self.assertEqual(report["records"][0]["summary"],payload)
+        self.assertEqual(report["categories"][0]["label"],payload)
+
+    def test_project_map_both_formats_refuse_oversized_output(self):
+        self.write("ideas",self.example("idea"))
+        for fmt in ("html","json"):
+            output, diagnostic = io.StringIO(),io.StringIO()
+            with patch.object(library,"PROJECT_MAP_MAX_OUTPUT",1):
+                with contextlib.redirect_stdout(output),contextlib.redirect_stderr(diagnostic):
+                    self.assertEqual(library.project_map(["--root",str(self.root),"--format",fmt]),1)
+            self.assertEqual(output.getvalue(),"")
+            self.assertIn("16 MiB",diagnostic.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

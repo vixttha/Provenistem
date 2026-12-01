@@ -2565,5 +2565,201 @@ class LibraryTemplateTests(unittest.TestCase):
                 self.assertEqual(page,"\n".join(lines)+"\n")
 
 
+
+    def project_map_cli(self, *flags, root=None, expected=0):
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                 "project-map", "--root", str(root or self.root), *flags],
+                                capture_output=True)
+        self.assertEqual(result.returncode, expected, result.stderr.decode("utf-8", errors="replace"))
+        if expected:
+            self.assertEqual(result.stdout, b"")
+            self.assertTrue(result.stderr)
+        return result.stdout
+
+    def project_map_fixture(self):
+        a = example("idea")
+        a.update(title="Idea <one>", categories=["navigation", "Navigation", "caf\u00e9", "cafe\u0301", " a "],
+                 related_ideas=["IDEA-000002"])
+        b = example("idea")
+        b.update(id="IDEA-000002", categories=["navigation"], related_ideas=[a["id"]])
+        c = example("idea")
+        c.update(id="IDEA-000003", categories=["isolated"])
+        f = example("feature")
+        f.update(idea_ids=[b["id"], a["id"]], lifecycle_status="verified",
+                 implementation_status="implemented",
+                 testing={"status":"tested","outcome":"pass","refs":["Hidden test receipt"]})
+        g = example("feature")
+        g["id"] = "FEAT-000002"
+        for row in (c,b,a):
+            self.write("ideas",row)
+        for row in (g,f):
+            self.write("features",row)
+        path = self.root / "context/ideas/IDEA-000001.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("# IDEA-000001 — Context\n\n[Canonical record](../../ideas/records/IDEA-000001.json)\n\nSECRET DOSSIER BODY\n",
+                        encoding="utf-8")
+        return a,b,c,f,g
+
+    def test_project_map_complete_inventory_directed_edges_and_isolates(self):
+        a,b,c,f,g = self.project_map_fixture()
+        report = json.loads(self.project_map_cli("--format","json"))
+        self.assertEqual(report["counts"],{"ideas":3,"features":2,"records":5,
+            "related_idea_edges":2,"originating_idea_edges":2,"edges":4,
+            "connected_records":3,"disconnected_records":2,"categories":6,
+            "idea_category_memberships":7})
+        self.assertEqual([r["id"] for r in report["records"]],sorted([x["id"] for x in (a,b,c,f,g)]))
+        self.assertEqual(report["disconnected_records"],[g["id"],c["id"]])
+        self.assertEqual(report["edges"],[
+            {"source":f["id"],"type":"originating_idea","target":a["id"]},
+            {"source":f["id"],"type":"originating_idea","target":b["id"]},
+            {"source":a["id"],"type":"related_idea","target":b["id"]},
+            {"source":b["id"],"type":"related_idea","target":a["id"]}])
+        records = {r["id"]:r for r in report["records"]}
+        self.assertEqual(records[a["id"]]["referenced_ideas"],[b["id"]])
+        self.assertEqual(records[a["id"]]["referencing_ideas"],[b["id"]])
+        self.assertEqual(records[a["id"]]["associated_features"],[f["id"]])
+        self.assertEqual(records[f["id"]]["originating_ideas"],f["idea_ids"])
+        self.assertEqual(records[f["id"]]["testing_outcome"],{"state":"known","value":"pass"})
+        self.assertEqual(records[f["id"]]["lifecycle_status"],"verified")
+        self.assertEqual(records[f["id"]]["implementation_status"],"implemented")
+        self.assertEqual(records[g["id"]]["testing_outcome"],{"state":"missing","value":None})
+        self.assertEqual(records[f["id"]]["release_membership"],"NOT_ASSERTED")
+        self.assertEqual(records[a["id"]]["dossier"],{"available":True,"path":"context/ideas/IDEA-000001.md"})
+        self.assertNotIn("SECRET DOSSIER BODY",json.dumps(report))
+        self.assertNotIn("Hidden test receipt",json.dumps(report))
+
+    def test_project_map_exact_categories_feature_context_and_extension(self):
+        a,b,c,f,g = self.project_map_fixture()
+        path = self.root / "features/schema/v1/feature.schema.json"
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        schema["properties"]["categories"] = {"type":"array","items":{"type":"string"}}
+        path.write_text(json.dumps(schema),encoding="utf-8")
+        f["categories"] = ["HOST FEATURE CATEGORY"]
+        self.write("features",f)
+        report = json.loads(self.project_map_cli("--format","json"))
+        memberships = {x["label"]:x["idea_ids"] for x in report["categories"]}
+        self.assertEqual(list(memberships),sorted(set(a["categories"]+b["categories"]+c["categories"])))
+        self.assertEqual(memberships["navigation"],[a["id"],b["id"]])
+        self.assertEqual(memberships["Navigation"],[a["id"]])
+        self.assertEqual(memberships[" a "],[a["id"]])
+        context = {x["label"]:x["features"] for x in report["feature_origin_context"]["groups"]}
+        self.assertEqual(context["navigation"],[{"feature_id":f["id"],"idea_ids":[a["id"],b["id"]]}])
+        self.assertNotIn("isolated",context)
+        self.assertEqual(report["feature_origin_context"]["without_origins"],[g["id"]])
+        record = next(x for x in report["records"] if x["id"]==f["id"])
+        self.assertEqual(record["category_presence"],"inapplicable")
+        self.assertNotIn("categories",record)
+        self.assertNotIn("HOST FEATURE CATEGORY",json.dumps(report))
+
+    def test_project_map_empty_idea_only_and_feature_only(self):
+        for kind in (None,"idea","feature"):
+            if kind:
+                row = example(kind)
+                self.write(kind+"s",row)
+            report = json.loads(self.project_map_cli("--format","json"))
+            page = self.project_map_cli().decode("utf-8")
+            self.assertEqual(report["counts"]["records"],int(kind is not None))
+            self.assertEqual(report["counts"]["connected_records"],0)
+            self.assertEqual(report["counts"]["disconnected_records"],int(kind is not None))
+            self.assertIn("Offline Project Map",page)
+            if kind:
+                self.assertIn('id="'+row["id"]+'"',page)
+                (self.root / (kind+"s/records") / (row["id"]+".json")).unlink()
+            else:
+                self.assertIn("No canonical records.",page)
+
+    def test_project_map_html_parity_anchors_semantics_and_responsive_style(self):
+        from html.parser import HTMLParser
+        self.project_map_fixture()
+        report = json.loads(self.project_map_cli("--format","json"))
+        page = self.project_map_cli().decode("utf-8")
+
+        class Inspect(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.ids,self.hrefs,self.tags,self.data,self.articles = [],[],[],[],{}
+                self.current = None
+
+            def handle_starttag(self,tag,attrs):
+                self.tags.append(tag)
+                attrs = dict(attrs)
+                if "id" in attrs:
+                    self.ids.append(attrs["id"])
+                if "href" in attrs:
+                    self.hrefs.append(attrs["href"])
+                if tag == "article":
+                    self.current = attrs["id"]
+                    self.articles[self.current] = []
+
+            def handle_endtag(self,tag):
+                if tag == "article":
+                    self.current = None
+
+            def handle_data(self,data):
+                self.data.append(data)
+                if self.current:
+                    self.articles[self.current].append(data)
+
+        parser = Inspect()
+        parser.feed(page)
+        self.assertEqual(len(parser.ids),len(set(parser.ids)))
+        self.assertTrue(all(h.startswith("#") and h[1:] in parser.ids for h in parser.hrefs))
+        self.assertEqual(set(parser.articles),{r["id"] for r in report["records"]})
+        for tag in ("main","header","nav","section","article","footer","h1","h2","dl"):
+            self.assertIn(tag,parser.tags)
+        for record in report["records"]:
+            data = "\n".join(parser.articles[record["id"]])
+            for key in ("id","title","summary","record_type","kind","lifecycle_status",
+                        "implementation_status","testing_status","path","record_digest"):
+                self.assertIn(record[key],data)
+            self.assertIn(record["testing_outcome"]["state"],data)
+            if record["dossier"]["available"]:
+                self.assertIn(record["dossier"]["path"],data)
+            if record["record_type"]=="feature":
+                self.assertIn(record["release_membership"],data)
+                self.assertIn("Not applicable",data)
+            for key in ("referenced_ideas","referencing_ideas","associated_features","originating_ideas"):
+                for target in record.get(key,[]):
+                    self.assertIn(target,data)
+        data = "\n".join(parser.data)
+        for value in (report["basis"]["algorithm"],report["basis"]["digest"],report["authority"]):
+            self.assertIn(value,data)
+        for group in report["categories"]:
+            self.assertIn(json.dumps(group["label"],ensure_ascii=True),data)
+        for edge in report["edges"]:
+            self.assertIn(edge["type"],data)
+        for value in ("@media","minmax(0,1fr)","overflow-wrap:anywhere",":focus-visible",
+                      'name="viewport"', 'lang="en"', 'href="#overview"'):
+            self.assertIn(value,page)
+        self.assertNotIn("SECRET DOSSIER BODY",page)
+        self.assertNotIn("Hidden test receipt",page)
+
+    def test_project_map_determinism_normalized_source_and_relocation(self):
+        import shutil
+        a,*_ = self.project_map_fixture()
+        path = self.root / "ideas/records/IDEA-000001.json"
+        raw = path.read_bytes().replace(b"\r\n",b"\n")
+        html = self.project_map_cli()
+        encoded = self.project_map_cli("--format","json")
+        report = json.loads(encoded)
+        digest = report["basis"]["digest"]
+        record = next(r for r in report["records"] if r["id"]==a["id"])
+        self.assertEqual(record["record_digest"],hashlib.sha256(raw).hexdigest())
+        self.assertEqual(digest,library.compare_load(self.root,"test",None)["basis"]["digest"])
+        self.assertEqual(html,self.project_map_cli("--expect-basis",digest))
+        self.assertEqual(encoded,self.project_map_cli("--format","json","--expect-basis",digest))
+        path.write_bytes(raw.replace(b"\n",b"\r\n"))
+        self.assertEqual(html,self.project_map_cli())
+        self.assertEqual(encoded,self.project_map_cli("--format","json"))
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp)/"copy"
+            shutil.copytree(self.root,target)
+            self.assertEqual(html,self.project_map_cli(root=target))
+            self.assertEqual(encoded,self.project_map_cli("--format","json",root=target))
+        a["summary"] = "Changed input"
+        self.write("ideas",a)
+        self.project_map_cli("--expect-basis",digest,expected=1)
+
+
 if __name__ == "__main__":
     unittest.main()

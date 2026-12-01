@@ -744,5 +744,28 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
 
 
+
+    def test_project_map_preserves_host_and_existing_profiles(self):
+        self.put("ideas",self.example("idea"))
+        self.put("features",self.example("feature"))
+        retained = self.host/"index.html"
+        retained.write_text("Host-owned map.",encoding="utf-8")
+        packet = self.host/"capture/proposal.json"
+        packet.parent.mkdir(parents=True)
+        packet.write_text("Host-owned packet.",encoding="utf-8")
+        before = {p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()}
+        for fmt in ("html","json"):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(library.project_map(["--root",str(self.host),"--format",fmt]),0)
+            self.assertNotIn("Host-owned map",output.getvalue())
+            self.assertNotIn("Host-owned packet",output.getvalue())
+        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+            self.assertEqual(len(adopter.candidates(ROOT,profile)),count)
+            self.assertEqual(Path("tools/library.py") in adopter.candidates(ROOT,profile),profile!="basic")
+            self.assertFalse(adopter.plan(ROOT,self.host,profile)["writes"])
+        self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
+
+
 if __name__ == "__main__":
     unittest.main()
