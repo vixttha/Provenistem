@@ -1,101 +1,82 @@
-# Provenistem
+# Schedule HQ
 
-Repository-native ideas and features tracking for humans and LLM agents. Preserve project ideas, connect them to features, retain decision context and inspect recorded progress across development sessions.
+**A portable operating template for scheduled engineering tasks.**
 
-[Documentation](docs/README.md) · [Getting started](docs/GETTING-STARTED.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering assurance](docs/ENGINEERING-ASSURANCE.md)
+Version **v0.0.0.3** · Execution evidence candidate · Working project name
 
-**Product checkpoint:** v0.0.2.16 | **Documentation:** README v0.0.5
+Schedule HQ organizes scheduled AI-assisted engineering work into five coordinated tasks. It keeps one conditional writer, four read-only monitors, revision-bound evidence and a single associated conversation. It is a template, not a hosted scheduler or an automatic permission system.
 
-## Overview
+## Quickstart
 
-Provenistem provides two reusable, host-owned libraries for ideas and features. Records remain with the project, rather than depending on a particular assistant, session, service or external platform. Stable identifiers, explicit relationships and recorded lifecycle states make prior work easier to discover and maintain.
-
-The core is usable manually. Optional dependency-free Python utilities provide validation, derived indexes and structured read-only reports. Provenistem does not grant approval, schedule work, authenticate evidence or release software.
-
-## Core capabilities
-
-| Capability | Description |
-| --- | --- |
-| Records | Record ideas, features, lifecycle and testing states. |
-| Context and links | Preserve rationale in optional dossiers and navigate declared links. |
-| Priorities | Review explicit assessments and advisory recommendations. |
-| Capture | Preflight proposed changes before any authorized edit. |
-| Search | Retrieve records by literal expressions and structured filters. |
-| Comparison | Inspect changes between two prepared catalogs. |
-| History | Trace recorded decisions and recurring ideas across ordered observations. |
-
-[Explore capabilities](docs/CAPABILITIES.md) and the [synthetic example](examples/README.md).
-
-## Architecture
-
-Human and agent readers work with canonical idea and feature records. Optional host-owned context and proposal inputs support the workflow; generated indexes and reports remain derived. History uses 2–32 explicitly prepared, ordered observations of the same logical catalog; no automatic Git traversal.
-
-```text
-Humans and agents
-        |
-        v
-Ideas <--- Features
-        |
-        v
-Derived views and reports
-```
-
-Features may reference originating ideas; ideas may reference other ideas. Neither the diagram nor a report confers write authority. See [architecture and boundaries](docs/ARCHITECTURE.md).
-
-## Getting started
-
-**[Browse an existing ideas catalog](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md)** — no installation or Python required. Browse the [features catalog](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/INDEX.md) or try a direct record example: Open [FEAT-000023](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/records/FEAT-000023.json) and follow its `idea_ids` value to [IDEA-000018](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/records/IDEA-000018.json), the originating idea. The older indexes display plain-text IDs; the JSON records declare the relationships. The project catalog is a separate, older dogfood workspace, not the current blank starter.
-
-To validate a trusted, isolated checkout of the accepted product source, use Python 3 from the portable package directory:
+Use Python 3.12 on a clean checkout of this repository. From the repository root:
 
 ```sh
-cd packages/provenistem
-python tools/library.py check --expect-empty
+python tools/check.py
+python -m unittest discover -s tests -v
 ```
 
-Exit 0 indicates a valid blank starter. Do not use the empty flag on populated catalogs. [Getting started](docs/GETTING-STARTED.md) explains the exact source and first result; [adoption](docs/ADOPTION.md) explains the Basic, Tools and Full copy profiles and non-mutating preflight.
+The first command reports `PASS: strict offline template and receipt contract; no live scheduler execution asserted`. The second runs the foundation and architecture regression suites. The template is disabled by default; no task, credential, database or paid runner is needed for these offline checks.
 
-## Documentation
+## How it works
 
-| Resource | Purpose |
+| UTC timing | Task | Authority |
+| --- | --- | --- |
+| Hourly :00 | Development Loop | One bounded write only when explicitly authorized and exclusively owned |
+| Hourly :15 | Handoff Control | Read-only |
+| Hourly :30 | Verification Watch | Read-only |
+| Hourly :45 | Audit Evidence | Read-only |
+| Every four hours | Release Control | Read-only |
+
+**Head → Worker → Validate → Internal Auditor → Head.** Missing evidence is not a pass. A task prompt is not a lease. Do not create replacement conversations, delegate to separate agents, or replay uncertain writes.
+
+## Navigation
+
+| Goal | Start here |
 | --- | --- |
-| [Getting started](docs/GETTING-STARTED.md) | First useful result |
-| [Adoption](docs/ADOPTION.md) | Copy, upgrade and preserve host data |
-| [Architecture](docs/ARCHITECTURE.md) | Canonical model and boundaries |
-| [Capabilities](docs/CAPABILITIES.md) | Supported operations and examples |
-| [Agent integration](docs/AGENT-INTEGRATION.md) | Discovery, context and authority |
-| [Technical reference](docs/TECHNICAL-REFERENCE.md) | Schemas, formats and commands |
-| [Engineering assurance](docs/ENGINEERING-ASSURANCE.md) | Evidence and compatibility |
-| [Development](docs/DEVELOPMENT.md) | Source layout and routine checks |
+| Understand the operating rules | [Workflow](WORKFLOW.md) |
+| Configure a portable schedule | [Schedule registry](schedule.json) |
+| Read the five task instructions | [Task prompts](TASKS.md) |
+| Inspect a sample receipt | [Receipt example](examples/receipt.json) |
+| View the static schedule | [Dashboard](dashboard.html) |
+| Check the original foundation | [Frozen source and evidence](freeze/v0.0.0.1.json) |
+| Find current development | [Execution evidence issue #4](https://github.com/vixttha/schedule-HQ/issues/4) |
 
-## Engineering assurance
+## Evidence and status
 
-The accepted product checkpoint is [v0.0.2.16](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b), integrated in [PR #49](https://github.com/vixttha/Provenistem/pull/49). The recorded Ubuntu and Windows post-merge validation jobs succeeded. Platform claims are limited to the tested revisions and paths; no enterprise security or compliance certification is asserted.
+The frozen template source [e0f9e7a](https://github.com/vixttha/schedule-HQ/commit/e0f9e7acab71efa71fd4898625360966a5fa08a3) passed five tests each on [Ubuntu and Windows](https://github.com/vixttha/schedule-HQ/actions/runs/45786560547). The source-specific graph has [verified archive pins](https://github.com/vixttha/schedule-HQ/blob/51b01c5ed29ca7e8c3470171b3c0e837379e9c3c/archive/v0.0.0.1-pins.json); this evidence predates the homepage publication. See the latest CI for the actual candidate revision. The historical publication remains pinned in [publication record](publication/v0.0.0.1.json). Live task execution, exclusive lease enforcement, same-conversation delivery, independent acceptance and production readiness have not been established. The .2 architecture is preserved at [the qualified merge](https://github.com/vixttha/schedule-HQ/commit/1d2028fed6ed731432fd6d8670ddb9f3e4e5a5c8).
 
-[Verification and compatibility details](docs/ENGINEERING-ASSURANCE.md)
+## Independent engineering tools
 
-## Project lifecycle
+| Tool | Dedicated branch |
+| --- | --- |
+| Version-Issues-Hub | [VIB](https://github.com/vixttha/schedule-HQ/tree/Version-Issues-Hub) |
+| Veraphify | [Veraphify](https://github.com/vixttha/schedule-HQ/tree/Veraphify) |
+| Provenistem | [Provenistem](https://github.com/vixttha/schedule-HQ/tree/Provenistem) |
+| README HQ | [Pinned reader adoption](https://github.com/vixttha/schedule-HQ/tree/f1ab0fa8634ce3a6a8a83fc50c29a051d177a62e) |
 
-[Product source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
+The [historical dependency file](dependencies.json) retains the initial installation pins; the frozen manifest identifies the qualified historical revisions. Optional tools must remain independent. GitHub is the canonical evidence source; Notion and Supabase are optional. No mandatory external service.
 
-This documentation describes the integrated product checkpoint. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
+## Development and reuse
 
-## Licensing
+Use standard public GitHub-hosted runners only. Report defects with a reproducible scenario, exact SHA and proof links. Never publish private prompts, task or conversation IDs, credentials or raw logs. The owner controls scope, integration and release. No standalone reuse license has been declared for Schedule HQ; request permission before redistribution. Upstream tools keep their own terms.
 
-See the [MIT license](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/LICENSE), [PolyForm Strict text](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/PROVENISTEM-LICENSE.md) and [scope and installation notice](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/PROVENISTEM-NOTICE.md). Historical MIT grants remain intact. The prospective PolyForm Strict restriction applies only to original licensable expression in the scheduled optional module `tools/license_guard.py` (package-relative) in an owner-authorized distribution, to the extent of rights held. Other package files remain MIT-covered to the extent of rights held, except the standard license text itself. The Basic profile does not contain the restricted module. See the notice for exact supplemental installation permissions.
+This candidate preserves the published .1 foundation. It is not a GitHub Release or a claim of production acceptance.
 
-## Engineering ecosystem
+## Architecture candidate
 
-[Owner-approved six architectural laws](ENGINEERING-LAWS.md) apply to this product. Standalone operation and owner authority remain unchanged. The product has no mandatory coordination-tool dependency.
+[Canonical schedule](config/schedule.json), [dependency lock](config/dependencies.lock.json), [approved decisions](docs/decisions/v0.0.0.2.md), [migration contract](docs/migrations/v0.0.0.2.md). Legacy root paths are retained for compatibility.
 
-## Agent capability discovery — v1
+[Offline defensive contracts](docs/architecture/contracts.md) cover authority decisions, duplicate reporting, ambiguous-write recovery, UTC slots, privacy projection and portable paths. No live host enforcement is claimed.
 
-<!-- agent-capability:v1
-{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"LIBRARY-AGENT-GUIDE.md","scope":"Ideas and features; owner decisions and progress","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
--->
+## Execution evidence candidate
 
-A compatible agent may enumerate the target repository's branch refs, resolve this branch to a commit, and read its entry point at that exact commit. Read-only discovery confers no execution, write, integration or release authority. If this branch or marker is absent, the tool is absent or legacy/unverified; continue independently. Check the target's own instructions and owner scope before any action. The marker describes a capability, not a required registry or package version.
+[Private local reference history](docs/architecture/private-history.md), [execution boundaries](docs/architecture/v0.0.0.3-execution.md), [approved stack](docs/decisions/v0.0.0.3-stack.md), [storage evaluation](docs/decisions/v0.0.0.3-storage.md), [synthetic execution example](dashboard/execution-example.html). The reference is bounded and private; the template remains disabled. No actual scheduler, delivery, shared database, exclusive host lease or independent acceptance is established.
 
-Installation convention: human or agent selects a reviewed exact source SHA, checks the dedicated target branch and collisions, follows this product's own installation guide, and records source/target SHA and preserved product state. Never merge a template workspace wholesale into product source. Existing installations require explicit reviewed upgrades; preserve local records and prior receipts. Optional evidence links do not authorize writes. No mandatory coordinator or other ecosystem tool.
+Check the generated sample and synthetic workload:
 
-**Legacy discovery limitation:** The advertised root guide is absent on the catalog branch. Do not treat the marker as a verified installation. Use the [pinned product guide](packages/provenistem/LIBRARY-AGENT-GUIDE.md) for the accepted source and confirm host paths independently. See [agent integration](docs/AGENT-INTEGRATION.md). Metadata is retained unchanged pending a separate correction decision.
+```sh
+python tools/render_history.py --check
+python tools/qualify_workload.py --output workload-receipt.json
+```
+
+The workload writes only synthetic temporary private directories and aggregate test results. Keep real history outside the worktree and never upload private history. SQL is evaluated only; PostgreSQL/Supabase remain optional candidates. The separate [README smoke template](docs/architecture/readme-smoke.json) is bound to the exact runner checkout SHA before checking the documented first action in a fresh checkout.
