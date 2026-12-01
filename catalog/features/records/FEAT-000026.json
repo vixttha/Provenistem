@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000026",
+  "title": "Category-based navigation",
+  "summary": "Optional read-only category navigation mode of existing search, with exact declared Idea memberships, canonical links, direct associated Feature counts, deterministic bounded pagination and catalog/request fingerprints. Markdown and JSON share the same facts; no new taxonomy or Feature categories.",
+  "kind": "capability",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
+  "idea_ids": [
+    "IDEA-000016"
+  ],
+  "acceptance_criteria": [
+    "Derive exact category and Idea-ID memberships from a completely validated standard-v1 catalog, preserve exact labels, canonical links, distinct global counts, recorded statuses and direct associated Feature counts; never invent Feature categories or relax required Idea category validation.",
+    "Provide manual operation and additive search --categories --navigation with deterministic bounded membership pagination, existing catalog/query fingerprint binding, shared Markdown and JSON facts, safe rendering, fail-closed output and read-only host preservation. No new action, schema, storage authority or automatic persistence.",
+    "Preserve the approved six-file envelope, all 237 prior package methods and 11 lifecycle methods, existing search behavior and query digests, adoption profiles and historical licensing; qualify exact candidate and actual production merge on ordinary public Ubuntu and Windows runners."
+  ],
+  "testing": {
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46565308722",
+      "https://github.com/vixttha/Provenistem/actions/runs/46565309041",
+      "https://github.com/vixttha/Provenistem/actions/runs/46565308820",
+      "https://github.com/vixttha/Provenistem/actions/runs/46565309002",
+      "https://github.com/vixttha/Provenistem/actions/runs/46566188252",
+      "https://github.com/vixttha/Provenistem/actions/runs/46566188415"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved PR #58 merged with exact candidate tree bae66eca3d235bfd88b0c7a5c71357c7bd5d49f0 and ordered baseline/head parents; exactly six existing files changed, prior search-function bodies preserved.",
+      "source_sha": "ea787f0fd8f763fd8a2feb2181bbee363802c74a",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/58"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push passed 246 source and 246 copied-package tests per OS, including nine new navigation tests and representative legacy output/digest comparisons, 11 lifecycle and 10 modularity tests per OS, populated adopter, historical MIT compatibility and clean checkout.",
+      "source_sha": "ea787f0fd8f763fd8a2feb2181bbee363802c74a",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46566188252"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push engineering-law contract passed both Ubuntu and Windows.",
+      "source_sha": "ea787f0fd8f763fd8a2feb2181bbee363802c74a",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46566188415"
+    },
+    {
+      "kind": "audit",
+      "claim": "Same-agent Internal Auditor accepted 23 of 24 criteria before production integration. Legacy output expectations were derived from baseline source, not separate baseline runner execution; Markdown safety checked at source level, stable trusted checkout and logical resource bounds do not guarantee strict memory/time or atomic isolation.",
+      "source_sha": "6beaa374fe7d10368694ff7ecfdf514bf3390378",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/58#issuecomment-7299323039"
+    },
+    {
+      "kind": "audit",
+      "claim": "Exact-head CodeRabbit review completed successfully with no actionable findings and minimal merge and security architecture risk.",
+      "source_sha": "6beaa374fe7d10368694ff7ecfdf514bf3390378",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/58#issuecomment-7299221724"
+    },
+    {
+      "kind": "other",
+      "claim": "Version snapshot v0.0.2.19 created at verified production merge; snapshot does not assert release membership.",
+      "source_sha": "ea787f0fd8f763fd8a2feb2181bbee363802c74a",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.19"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}

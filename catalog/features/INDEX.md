@@ -29,3 +29,4 @@
 | FEAT-000023 | Historical decision intelligence and idea evolution | verified | implemented |
 | FEAT-000024 | Feature traceability matrix | verified | implemented |
 | FEAT-000025 | Human-readable record pages | verified | implemented |
+| FEAT-000026 | Category-based navigation | verified | implemented |
