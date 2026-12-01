@@ -721,5 +721,28 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
 
 
+
+    def test_category_navigation_preserves_host_files_and_profiles(self):
+        import argparse
+        self.put("ideas",self.example("idea"))
+        packet = self.host/"capture/proposal.json"
+        packet.parent.mkdir(parents=True)
+        packet.write_text("Host-owned packet.",encoding="utf-8")
+        retained = self.host/"navigation.md"
+        retained.write_text("Host-owned stale view.",encoding="utf-8")
+        before = {p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()}
+        args = argparse.Namespace(categories=True,id=None,term=None,phrase=None,match=None,field=None,
+                                  filter=None,sort=None,direction=None,source_sha=None,include_context=False,
+                                  excerpt=False,limit=None,offset=None,expect_basis=None,expect_query=None,format="json")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.category_navigation(self.host,args,argparse.ArgumentParser()),0)
+        self.assertEqual(json.loads(output.getvalue())["pagination"]["total_matches"],1)
+        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+            self.assertEqual(len(adopter.candidates(ROOT,profile)),count)
+            self.assertFalse(adopter.plan(ROOT,self.host,profile)["writes"])
+        self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
+
+
 if __name__ == "__main__":
     unittest.main()

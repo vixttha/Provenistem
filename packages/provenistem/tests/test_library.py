@@ -2402,5 +2402,168 @@ class LibraryTemplateTests(unittest.TestCase):
         self.record_page_cli(row["id"], expected=1)
 
 
+
+    def test_category_navigation_memberships_exact_order_counts_and_direct_features(self):
+        a = example("idea")
+        a["categories"] = ["navigation", "Navigation", " navigation ", "caf\u00e9", "cafe\u0301", "a|b", " "]
+        b = example("idea")
+        b.update(id="IDEA-000002", categories=["navigation"], related_ideas=[a["id"]])
+        self.write("ideas", b)
+        self.write("ideas", a)
+        feature = example("feature")
+        feature["idea_ids"] = [a["id"], b["id"]]
+        self.write("features", feature)
+        other = example("feature")
+        other.update(id="FEAT-000002", idea_ids=[a["id"]])
+        self.write("features", other)
+        orphan = example("feature")
+        orphan["id"] = "FEAT-000003"
+        self.write("features", orphan)
+        report = self.search_cli("--categories", "--navigation")
+        self.assertEqual(report["mode"], "category_navigation")
+        expected = sorted([(x, a["id"]) for x in a["categories"]] + [("navigation", b["id"])])
+        self.assertEqual([(x["category"],x["idea_id"]) for x in report["results"]], expected)
+        self.assertEqual(report["category_summary"], {
+            "unique_categorized_ideas":2,"total_categories":7,"total_memberships":8,
+            "absent":0,"inapplicable":3})
+        self.assertEqual(report["catalog_counts"], {"ideas":2,"features":3})
+        for x in report["results"]:
+            self.assertEqual(x["associated_feature_count"], 2 if x["idea_id"] == a["id"] else 1)
+            self.assertEqual(x["category_idea_count"], 2 if x["category"] == "navigation" else 1)
+            self.assertTrue((self.root / x["path"]).is_file())
+        a["categories"].reverse()
+        self.write("ideas", a)
+        self.assertEqual(self.search_cli("--categories","--navigation")["results"], report["results"])
+
+    def test_category_navigation_empty_and_feature_extension_inapplicable(self):
+        empty = self.search_cli("--categories","--navigation")
+        self.assertEqual(empty["results"], [])
+        self.assertEqual(empty["pagination"]["total_matches"], 0)
+        self.assertIn("No matching memberships.", self.search_cli("--categories","--navigation",fmt="markdown"))
+        schema_path = self.root / "features/schema/v1/feature.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schema["properties"]["categories"] = {"type":"array","items":{"type":"string"}}
+        schema_path.write_text(json.dumps(schema),encoding="utf-8")
+        row = example("feature")
+        row["categories"] = ["never-a-feature-category"]
+        self.write("features",row)
+        report = self.search_cli("--categories","--navigation")
+        self.assertEqual(report["results"],[])
+        self.assertEqual(report["category_summary"]["inapplicable"],1)
+        self.assertEqual(report["category_summary"]["absent"],0)
+        self.assertNotIn("never-a-feature-category",json.dumps(report))
+
+    def test_category_navigation_pagination_fingerprints_and_no_transitive_counts(self):
+        for i in range(1,6):
+            row = example("idea")
+            row.update(id=f"IDEA-{i:06d}", categories=["same","other"] if i == 1 else ["same"])
+            if i > 1:
+                row["related_ideas"] = ["IDEA-000001"]
+            self.write("ideas",row)
+        feature = example("feature")
+        feature["idea_ids"] = ["IDEA-000001"]
+        self.write("features",feature)
+        whole = self.search_cli("--categories","--navigation")
+        flags = ("--categories","--navigation","--limit","2")
+        first = self.search_cli(*flags)
+        binding = ("--expect-basis",first["basis"]["digest"],"--expect-query",first["query_digest"]["digest"])
+        gathered = list(first["results"])
+        page = first
+        while page["pagination"]["has_more"]:
+            page = self.search_cli(*flags,*binding,"--offset",str(page["pagination"]["next_offset"]))
+            self.assertEqual(page["category_summary"], first["category_summary"])
+            self.assertEqual(page["query_digest"],first["query_digest"])
+            gathered.extend(page["results"])
+        self.assertEqual(gathered,whole["results"])
+        self.assertEqual(len(gathered),6)
+        self.assertEqual([x["associated_feature_count"] for x in gathered],[1,1,0,0,0,0])
+        end = self.search_cli(*flags,*binding,"--offset","999")
+        self.assertEqual(end["results"],[])
+        self.assertFalse(end["pagination"]["has_more"])
+        self.search_cli("--categories","--navigation","--limit","3",*binding,expected=1)
+        self.search_cli("--categories","--limit","2",*binding,expected=1)
+        row = example("idea")
+        row.update(id="IDEA-000006",categories=["same"])
+        self.write("ideas",row)
+        self.search_cli(*flags,*binding,expected=1)
+
+    def test_category_navigation_markdown_json_parity_and_canonical_paths(self):
+        import re
+        a = example("idea")
+        a["categories"] = ["a b", "a  b", "a|b", "x\nheading"]
+        a["title"] = "Full title " + "X"*250
+        self.write("ideas",a)
+        report = self.search_cli("--categories","--navigation")
+        page = self.search_cli("--categories","--navigation",fmt="markdown")
+        embedded = page.split("Complete structured report (inert data):\n\n",1)[1]
+        self.assertEqual(json.loads("\n".join(x[4:] for x in embedded.splitlines())),report)
+        self.assertEqual(len(re.findall(r"^## Category:",page,re.M)),4)
+        for dest in re.findall(r"\]\(([^)]+)\)",page):
+            self.assertTrue((self.root / dest).is_file(),dest)
+        self.assertTrue(all(x["title"]==a["title"] for x in report["results"]))
+
+    def test_category_navigation_legacy_search_v018_report_and_digest_contract(self):
+        # Frozen representative .18 report shape, derived from the exact baseline
+        # search_request/search_report/search_markdown source, not the new mode.
+        a = example("idea")
+        a.update(title="Browse records",summary="A simple canonical example.",categories=["Navigation","navigation"])
+        self.write("ideas",a)
+        basis = library.compare_load(self.root,"test",None)["basis"]
+        authority = ("Read-only recorded facts; no evidence authentication, source SHA verification, "
+                     "fulfillment, approval, implementation or release authority.")
+        for flags,mode,sort,filters,results,summary in (
+            (("--categories",),"categories","category",{},
+             [{"category":"Navigation","idea_count":1},{"category":"navigation","idea_count":1}],
+             {"total_categories":2,"matching_records":1,"absent":0,"inapplicable":0}),
+            (("--filter","category=navigation"),"records","id",{"category":["navigation"]},
+             [{"id":a["id"],"record_type":"idea","kind":a["kind"],
+               "path":"ideas/records/IDEA-000001.json","title":a["title"],"title_truncated":False,
+               "summary":a["summary"],"summary_truncated":False,"lifecycle_status":a["lifecycle_status"],
+               "implementation_status":a["implementation_status"],"testing_status":"untested",
+               "testing_outcome":{"state":"missing","value":None},
+               "importance":{"state":"unknown","value":"unknown"},
+               "complexity":{"state":"unknown","value":"unknown"},
+               "origin_created_by":{"state":"known","value":"human"},
+               "category_presence":"present","decision_presence":"absent","evidence_presence":"absent",
+               "context_presence":"absent","associated_feature_presence":"absent","context_path":None,
+               "exact_id_match":False,"text_matches":[],"filter_matches":{"category":["navigation"]},
+               "relationship_counts":{"originating_ideas":0,"associated_features":0,
+                                      "referenced_ideas":0,"referencing_ideas":0},
+               "associated_feature_facts":{"count":0,"lifecycle_status":{},"implementation_status":{},
+                                           "testing_status":{},"testing_outcome":{}},"excerpt":None}],None)):
+            query = {"id":None,"expressions":[],"match":"all","fields":["summary","title"],
+                     "include_context":False,"filters":filters,"sort":sort,"direction":"asc",
+                     "mode":mode,"excerpt":False,"limit":100,"source_sha":None}
+            algorithm = "provenistem-search-query-sha256-v1"
+            digest = hashlib.sha256((algorithm+"\0"+json.dumps(query,sort_keys=True,
+                                      separators=(",",":"),ensure_ascii=True)).encode("utf-8")).hexdigest()
+            expected = {"schema_version":1,"basis":basis,"query":query,
+                        "query_digest":{"algorithm":algorithm,"digest":digest},"mode":mode,"source_sha":None,
+                        "catalog_counts":{"ideas":1,"features":0},
+                        "pagination":{"total_matches":len(results),"returned":len(results),"offset":0,
+                                      "limit":100,"has_more":False,"next_offset":None},
+                        "results":results,"category_summary":summary,"diagnostics":[],"authority":authority}
+            with self.subTest(mode=mode):
+                self.assertEqual(self.search_cli(*flags),expected)
+                page = self.search_cli(*flags,fmt="markdown")
+                # Independently construct the baseline Markdown framing and visible rows.
+                lines = ["# Catalog search (derived)","","> "+authority,
+                         "> Links resolve from the catalog root; retain only with authorization.","",
+                         f"Matches: {len(results)}; returned: {len(results)}; offset: 0; limit: 100.",
+                         "Catalog basis: "+basis["digest"],"Query digest: "+digest,""]
+                if mode == "categories":
+                    lines += ["| Category | Matching ideas |","| --- | ---: |",
+                              "| Navigation | 1 |","| navigation | 1 |"]
+                else:
+                    lines += ["| ID | Title preview | Lifecycle | Implementation | Testing |",
+                              "| --- | --- | --- | --- | --- |",
+                              "| [IDEA-000001](ideas/records/IDEA-000001.json) | Browse records | captured | not\\_planned | untested |",
+                              "","### IDEA-000001","","Summary: A simple canonical example&#46;",
+                              "- category: navigation"]
+                lines += ["","Complete structured report (inert data):",""]
+                lines += ["    "+x for x in json.dumps(expected,ensure_ascii=True,indent=2,sort_keys=True).splitlines()]
+                self.assertEqual(page,"\n".join(lines)+"\n")
+
+
 if __name__ == "__main__":
     unittest.main()

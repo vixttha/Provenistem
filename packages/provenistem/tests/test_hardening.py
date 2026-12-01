@@ -938,5 +938,77 @@ class HardeningTests(unittest.TestCase):
         self.traceability_negative_cli("--id",row["id"],action="record-page",expected=1)
 
 
+
+    def test_category_navigation_rejects_conflicting_and_other_action_arguments(self):
+        for flags in (("--navigation",),("--categories","--navigation","--id","IDEA-000001"),
+                      ("--categories","--navigation","--filter","category=x"),
+                      ("--categories","--navigation","--term","x"),
+                      ("--categories","--navigation","--phrase","x"),
+                      ("--categories","--navigation","--match","all"),
+                      ("--categories","--navigation","--field","title"),
+                      ("--categories","--navigation","--include-context"),
+                      ("--categories","--navigation","--sort","id"),
+                      ("--categories","--navigation","--direction","asc"),
+                      ("--categories","--navigation","--excerpt"),
+                      ("--categories","--navigation","--source-sha","a"*40),
+                      ("--categories","--navigation","--context"),
+                      ("--categories","--navigation","--limit","501"),
+                      ("--categories","--navigation","--offset","1"),
+                      ("--categories","--navigation","--expect-basis","bad")):
+            with self.subTest(flags=flags):
+                self.search_negative_cli(*flags,expected=2)
+        for action in ("check","build","reconcile","relationships","prioritize","capture","compare",
+                       "history","traceability","record-page"):
+            with self.subTest(action=action):
+                self.search_negative_cli("--navigation",action=action,expected=2)
+
+    def test_category_navigation_invalid_catalog_metadata_and_unselected_records(self):
+        for bad in (None, [], ["repeat","repeat"], 7, [""]):
+            with self.subTest(bad=bad):
+                row = self.example("idea")
+                if bad is None:
+                    row.pop("categories")
+                else:
+                    row["categories"] = bad
+                self.write("ideas",row)
+                self.search_negative_cli("--categories","--navigation")
+        self.write("ideas",self.example("idea"))
+        f = self.example("feature")
+        f["idea_ids"] = ["IDEA-999999"]
+        self.write("features",f)
+        self.search_negative_cli("--categories","--navigation")
+        (self.root/"features/records/FEAT-000001.json").unlink()
+        folder = self.root/"context/features"
+        folder.mkdir(parents=True)
+        (folder/"FEAT-000099.md").write_text("orphan",encoding="utf-8")
+        self.search_negative_cli("--categories","--navigation")
+
+    def test_category_navigation_safe_rendering_and_output_boundary(self):
+        import argparse
+        payload = "A # heading\n| [link](https://evil.invalid) <script> @user \u202e"
+        row = self.example("idea")
+        row["title"] = payload
+        row["categories"] = [payload]
+        self.write("ideas",row)
+        snapshot = library.compare_load(self.root,"test",None)
+        query = {"mode":"category_navigation","limit":100}
+        report = library.category_navigation_report(snapshot,query,0)
+        page = library.category_navigation_markdown(report)
+        visible = page.split("Complete structured report (inert data):",1)[0]
+        for unsafe in ("<script>","[link](","https://evil.invalid","@user","\u202e","\n| [link]"):
+            self.assertNotIn(unsafe,visible)
+        self.assertIn("[IDEA-000001](ideas/records/IDEA-000001.json)",visible)
+        self.assertEqual(report["results"][0]["category"],payload)
+        args = argparse.Namespace(categories=True,id=None,term=None,phrase=None,match=None,field=None,
+                                  filter=None,sort=None,direction=None,source_sha=None,include_context=False,
+                                  excerpt=False,limit=None,offset=None,expect_basis=None,expect_query=None,format="json")
+        output, diagnostic = io.StringIO(), io.StringIO()
+        with patch.object(library,"SEARCH_MAX_OUTPUT",1):
+            with contextlib.redirect_stdout(output),contextlib.redirect_stderr(diagnostic):
+                self.assertEqual(library.category_navigation(self.root,args,argparse.ArgumentParser()),1)
+        self.assertEqual(output.getvalue(),"")
+        self.assertIn("4 MiB",diagnostic.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

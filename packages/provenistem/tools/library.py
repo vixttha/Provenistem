@@ -3953,6 +3953,138 @@ def record_page(argv):
     return 0
 
 
+# Category navigation is an additive, unfiltered mode of existing search.
+def category_navigation_request(args):
+    if not args.categories:
+        raise ValueError("--navigation requires --categories")
+    if (any(getattr(args, name) is not None for name in
+            ("id", "term", "phrase", "match", "field", "filter", "sort", "direction", "source_sha"))
+            or args.include_context or args.excerpt):
+        raise ValueError("category navigation accepts only root, format, limit, offset and expected digests")
+    query, offset = search_request(args)
+    # Do not add any fields or defaults to the legacy search request.
+    query["mode"] = "category_navigation"
+    return query, offset
+
+
+def category_navigation_report(snapshot, query, offset):
+    ideas, features = snapshot["ideas"], snapshot["features"]
+    memberships = {}
+    for ident, row in ideas.items():
+        for label in row["categories"]:
+            memberships.setdefault(label, []).append(ident)
+    total = sum(map(len, memberships.values()))
+    limit = query["limit"]
+    results = []
+    position = 0
+    for label in sorted(memberships):
+        ids = memberships[label]
+        count = len(ids)
+        if position + count <= offset:
+            position += count
+            continue
+        if len(results) == limit:
+            break
+        start = max(0, offset - position)
+        for ident in sorted(ids)[start:start + limit - len(results)]:
+            row = ideas[ident]
+            results.append({
+                "category": label, "category_idea_count": count, "idea_id": ident,
+                "title": row["title"], "path": f"ideas/records/{ident}.json",
+                "lifecycle_status": row["lifecycle_status"],
+                "implementation_status": row["implementation_status"],
+                "associated_feature_count": len(snapshot["groups"][ident]["associated_features"]),
+            })
+        position += count
+    more = offset + len(results) < total
+    return {
+        "schema_version": 1, "mode": query["mode"], "basis": snapshot["basis"],
+        "query": query,
+        "query_digest": {"algorithm": SEARCH_QUERY_ALGORITHM, "digest": search_digest(query)},
+        "catalog_counts": {"ideas": len(ideas), "features": len(features)},
+        "category_summary": {"unique_categorized_ideas": len(ideas),
+                             "total_categories": len(memberships),
+                             "total_memberships": total, "absent": 0,
+                             "inapplicable": len(features)},
+        "pagination": {"total_matches": total, "returned": len(results), "offset": offset,
+                       "limit": limit, "has_more": more,
+                       "next_offset": offset + len(results) if more else None},
+        "results": results, "diagnostics": [],
+        "authority": "Derived read-only navigation; canonical Idea categories are authoritative. "
+                     "Feature counts are direct relationship context, not category membership or completion.",
+    }
+
+
+def category_navigation_markdown(report):
+    page = report["pagination"]
+    summary = report["category_summary"]
+    counts = report["catalog_counts"]
+    out = ["# Category navigation (derived)", "", "> " + report["authority"],
+           "> Links resolve from the catalog root; retain only with authorization.",
+           "> Category labels are displayed as quoted JSON strings; exact data is in the structured report.",
+           "",
+           f"Ideas: {counts['ideas']}; Features: {counts['features']}.",
+           f"Categorized Ideas: {summary['unique_categorized_ideas']}; "
+           f"categories: {summary['total_categories']}; memberships: {summary['total_memberships']}.",
+           f"Applicable but absent: {summary['absent']}; Features (not applicable): {summary['inapplicable']}.",
+           "Invalid missing or empty Idea categories fail catalog validation.",
+           f"Memberships: {page['total_matches']}; returned: {page['returned']}; "
+           f"offset: {page['offset']}; limit: {page['limit']}.",
+           f"Next offset: {page['next_offset'] if page['has_more'] else 'None'}.",
+           f"Catalog basis: {report['basis']['digest']}",
+           f"Query digest: {report['query_digest']['digest']}", ""]
+    previous = None
+    for row in report["results"]:
+        label = row["category"]
+        if label != previous:
+            # Quoted, reversible representation distinguishes whitespace and controls.
+            # Encode punctuation before Markdown parsing; visible escapes for all spaces
+            # avoid HTML collapsing distinct category labels into identical headings.
+            display = json.dumps(label, ensure_ascii=True).replace(" ", r"\u0020")
+            out.extend(["", "## Category: " + record_page_text(display).replace("&#92;&#92;", "&#92;"),
+                        f"{row['category_idea_count']} Ideas in this category (complete catalog).", "",
+                        "| Idea | Title | Lifecycle | Implementation | Associated Features |",
+                        "| --- | --- | --- | --- | ---: |"])
+            previous = label
+        ident = row["idea_id"]
+        out.append(f"| [{ident}]({row['path']}) | {record_page_text(row['title'])} | "
+                   f"{record_page_text(row['lifecycle_status'])} | "
+                   f"{record_page_text(row['implementation_status'])} | {row['associated_feature_count']} |")
+    if not report["results"]:
+        out.extend(["", "No matching memberships."])
+    out.extend(["", "Complete structured report (inert data):", ""])
+    out.extend("    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines())
+    return "\n".join(out) + "\n"
+
+
+def category_navigation(root, args, parser):
+    try:
+        query, offset = category_navigation_request(args)
+    except (ValueError, UnicodeError) as exc:
+        parser.error(ascii(str(exc)))
+    try:
+        snapshot = compare_load(root, "category navigation", None)
+        if args.expect_basis is not None and args.expect_basis != snapshot["basis"]["digest"]:
+            raise ValueError("catalog basis changed; restart category navigation")
+        if args.expect_query is not None and args.expect_query != search_digest(query):
+            raise ValueError("query digest changed; restart category navigation")
+        report = category_navigation_report(snapshot, query, offset)
+        result = (json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
+                  if args.format == "json" else category_navigation_markdown(report))
+        encoded = result.encode("utf-8")
+        if len(encoded) > SEARCH_MAX_OUTPUT:
+            raise ValueError("category navigation response exceeds 4 MiB; use smaller page")
+    except (ValueError, OSError, UnicodeError, RecursionError, TypeError, KeyError,
+            AttributeError, OverflowError, StopIteration) as exc:
+        print("FAIL:", ascii(str(exc))[:4096], file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "record-page":
         raise SystemExit(record_page(sys.argv[2:]))
@@ -3984,6 +4116,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int)
     parser.add_argument("--offset", type=int)
     parser.add_argument("--categories", action="store_true")
+    parser.add_argument("--navigation", action="store_true")
     parser.add_argument("--excerpt", action="store_true")
     parser.add_argument("--source-sha")
     parser.add_argument("--expect-basis")
@@ -4004,6 +4137,8 @@ if __name__ == "__main__":
     parser.add_argument("--expect-after-basis")
     parser.add_argument("--expect-comparison")
     args = parser.parse_args()
+    if args.navigation and args.action != "search":
+        parser.error("--navigation requires search --categories")
     if args.action == "compare":
         if (args.root is not None or args.context or args.title is not None or args.expect_empty or args.basis or
                 any(getattr(args, name) is not None for name in ("term", "phrase", "match", "field", "filter",
@@ -4020,6 +4155,8 @@ if __name__ == "__main__":
     if args.action == "search":
         if args.context or args.title is not None or args.expect_empty or args.basis:
             parser.error("search does not accept --context, --title, --expect-empty or --basis")
+        if args.navigation:
+            raise SystemExit(category_navigation(args.root.absolute(), args, parser))
         raise SystemExit(search(args.root.absolute(), args, parser))
     if (any(getattr(args, name) is not None for name in
             ("term", "phrase", "match", "field", "filter", "sort", "direction", "limit",
