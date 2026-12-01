@@ -16,8 +16,8 @@
       "sha256": "c12fd1b8185dd55dc131bce9529719650d928b3b2d92016d721ff8258e083c93"
     },
     "PROVENISTEM-NOTICE.md": {
-      "blob": "3391e32db7f8e8aff6543d665cc4601a53b71b58",
-      "sha256": "3b1b01c326e4c62e1b1cb0e7818979be4e1e95a54a29fa69ed4fef2cc66903f7"
+      "blob": "05b354c33f507211f92cd8c6507ffd5a34df90d8",
+      "sha256": "6bc4a3f8903ed8fc83a444f1f9a498f1faeaa3cd56e06eac443a3bfd218d9b07"
     },
     "packages/provenistem/LICENSE": {
       "blob": "90abd0e6c64a135f42451762337a397bf27f4862",
@@ -32,8 +32,8 @@
       "sha256": "9eb48619fbc193ab7bb327b090cfcc703000265b83e670f81f231d0b1c43c56e"
     },
     "packages/provenistem/PROVENISTEM-NOTICE.md": {
-      "blob": "3391e32db7f8e8aff6543d665cc4601a53b71b58",
-      "sha256": "3b1b01c326e4c62e1b1cb0e7818979be4e1e95a54a29fa69ed4fef2cc66903f7"
+      "blob": "05b354c33f507211f92cd8c6507ffd5a34df90d8",
+      "sha256": "6bc4a3f8903ed8fc83a444f1f9a498f1faeaa3cd56e06eac443a3bfd218d9b07"
     },
     "packages/provenistem/tools/license_guard.py": {
       "blob": "7aff9c547bc2a8c529346a5ada90b538ba9480cb",
@@ -43,7 +43,7 @@
   "authority": "technical integrity only; no licensing, integration, distribution or release authority",
   "review_directory": {
     "path": "licensing/v0.0.2.21",
-    "tree": "ebb2b161d9d87d9230f279547bfa1568a64466a2"
+    "tree": "c05f6ad40bfeabe46429ee8988fc1dc529879c4e"
   },
   "review_status": "NON_OPERATIVE_REVIEW_ONLY"
 }

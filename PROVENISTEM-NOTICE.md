@@ -16,7 +16,7 @@ The only additional prospective scope candidates (package-relative) are tools/ad
 
 ### Preserved prior permission (RS-001 only; historical .20 terms)
 
-The following existing permission is reproduced for continuity, not newly granted for .21. The complete prior notice remains at https://github.com/vixttha/Provenistem/blob/5a34c56647466a446c5eda7efed8a97fecf262c3/packages/provenistem/PROVENISTEM-NOTICE.md.
+The following existing permission is reproduced for continuity, not newly granted for .21. The complete prior notice is preserved in the .20 source at commit 5a34c56647466a446c5eda7efed8a97fecf262c3, path packages/provenistem/PROVENISTEM-NOTICE.md, blob 81bee270f043dcf473f02eba27b85eccdd6bf836.
 
 For purposes permitted by PolyForm Strict 1.0.0, the licensor additionally permits recipients to copy and retain the unchanged restricted module as part of the officially owner-authorized, revision-pinned Provenistem package in a dedicated Provenistem branch of a repository they control, whether private or public; operate it there; retain backups and archival copies for the same purpose; and replace it with another unchanged officially authorized revision. Preserve the applicable license and notice files and prior and third-party notices. Public hosting includes the viewing and forking permissions required by applicable hosting terms. Subsequent use remains subject to applicable licenses and law. This permission grants no general redistribution, modification, resale, sublicensing or commercial-use rights beyond rights independently granted by other applicable licenses or law. It does not restrict MIT-covered files.
 

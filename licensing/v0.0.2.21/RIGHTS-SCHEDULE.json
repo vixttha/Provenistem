@@ -3,7 +3,7 @@
   "spec": "PROV-LIC-021 Revision 1",
   "status": "NON_OPERATIVE_REVIEW_ONLY",
   "baseline": "5a34c56647466a446c5eda7efed8a97fecf262c3",
-  "review_source": "48fe36404b5e3b936e51b1e364f0c531feeff162",
+  "review_source": "Exact per-path reviewed blobs in this schedule (self-reference avoided)",
   "authority": "Prior grant retained; no new grant; exact rights-holder confirmation and operative wording pending",
   "entries": [
     {
@@ -23,9 +23,9 @@
       "id": "RS-002",
       "path": "packages/provenistem/tools/adopter.py",
       "baseline_blob": "bb30068725c14a4e7f8f176808af54312fe1747e",
-      "reviewed_blob": "6c781fb8413b64817dc7da43ae33eb564bcaaa59",
-      "sha256": "cfb9a20662bd43f9140bd2349eb02a4197d9a65005e10d148f6db16ffb8374e4",
-      "provenance": "Exact proposed .21 delta: 5a34c56647466a446c5eda7efed8a97fecf262c3..48fe36404b5e3b936e51b1e364f0c531feeff162; scope limited to added original protectable expression if later confirmed",
+      "reviewed_blob": "8307516509266bf3421de0363dff040792fb261b",
+      "sha256": "97d01ab66480463b5488dbe801408681019dceeda20f72026f6d7da4d20c3a5e",
+      "provenance": "Exact baseline blob and reviewed blob; corrected only legal digest and preserved historical Graphify anchor. Review-only delta; no new grant.",
       "rights_class": "R03/R09-pending",
       "prior_grants": "All previous applicable MIT grants",
       "covered_portions": "NONE newly operative; candidate-only delta, rights and exact protectable portions pending",
@@ -73,8 +73,8 @@
     }
   ],
   "legal_notice": {
-    "blob": "3391e32db7f8e8aff6543d665cc4601a53b71b58",
-    "sha256": "3b1b01c326e4c62e1b1cb0e7818979be4e1e95a54a29fa69ed4fef2cc66903f7"
+    "blob": "05b354c33f507211f92cd8c6507ffd5a34df90d8",
+    "sha256": "6bc4a3f8903ed8fc83a444f1f9a498f1faeaa3cd56e06eac443a3bfd218d9b07"
   },
   "owner_declaration": "https://github.com/vixttha/Provenistem/issues/8#issuecomment-7228966383 (historical bounded declaration, not renewed title attestation)"
 }
