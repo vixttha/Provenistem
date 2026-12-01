@@ -4,7 +4,7 @@ Historical orientation for product v0.0.2.16; the copy inventory below describes
 
 ## Copy profiles
 
-**Review-only source: do not install or upgrade from this .21 candidate.** The copy procedure below applies only to a separately owner-authorized exact source revision; disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
+**Review-only source: do not install or upgrade from this .21 candidate.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
 
 | Profile | Blank files | Included |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Historical orientation for product v0.0.2.16; the copy inventory below describes
 | Tools | 27 | Basic and three optional helpers |
 | Full | 34 | Tools and seven regression modules |
 
-In an explicitly authorized, collision-free destination copy the reviewed package's README.md, LICENSE, MIT-LICENSE.md, PROVENISTEM-LICENSE.md, PROVENISTEM-NOTICE.md, LIBRARY-AGENT-GUIDE.md, ideas/, features/, docs/ and templates/. Preserve blank record placeholders. For Tools add tools/; for Full add tools/ and tests/. Basic needs no Python. Do not overwrite existing files or copy a populated catalog. See the [authoritative adoption guide](../packages/provenistem/docs/ADOPTION.md) for exact inventory and no-clobber boundaries.
+In an explicitly authorized, collision-free destination copy the matching authorized package's README.md, LICENSE, MIT-LICENSE.md, PROVENISTEM-LICENSE.md, PROVENISTEM-NOTICE.md, LIBRARY-AGENT-GUIDE.md, ideas/, features/, docs/ and templates/. Preserve blank record placeholders. For Tools add tools/; for Full add tools/ and tests/. Basic needs no Python. Do not overwrite existing files or copy a populated catalog. See the [authoritative adoption guide](../packages/provenistem/docs/ADOPTION.md) for exact inventory and no-clobber boundaries.
 
 ## Optional preflight
 

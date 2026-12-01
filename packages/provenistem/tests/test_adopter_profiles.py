@@ -138,8 +138,12 @@ class AdopterProfiles(unittest.TestCase):
                 gate = "**Review-only source: do not install or upgrade from this .21 candidate.**"
                 self.assertIn(gate, text)
                 self.assertLess(text.index(gate), text.index(line))
-                self.assertIn("only to a separately owner-authorized exact source revision",
-                              text[text.index(gate):text.index(line)])
+                authority = text[text.index(gate):text.index(line)]
+                self.assertIn("only to a separately owner-authorized exact source revision", authority)
+                self.assertIn("matching complete four-file legal bundle (including MIT-LICENSE.md)", authority)
+                self.assertIn("follow that revision's own inventory and instructions", authority)
+                self.assertIn("do not mix revisions or synthesize missing notices", authority)
+                self.assertIn("matching authorized portable package directory", line)
                 # Verify the preservation instruction targets the historical MIT
                 # bytes, not merely an existing relative link to the primary license.
                 label = r"\[(?:MIT license|preserved MIT notice)\]\(([^)]+)\)"
