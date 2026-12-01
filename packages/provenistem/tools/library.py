@@ -4089,7 +4089,79 @@ def category_navigation(root, args, parser):
 PROJECT_MAP_MAX_OUTPUT = 16 * 1024 * 1024
 
 
-def project_map_report(snapshot):
+class ProjectMapBudget:
+    """Count required encoded bytes before retaining a derived contribution."""
+
+    def __init__(self, limit):
+        self.remaining = limit
+
+    def charge(self, count):
+        if count > self.remaining:
+            raise ValueError("complete project map exceeds 16 MiB; no partial map emitted")
+        self.remaining -= count
+
+
+class ProjectMapOutput:
+    """Bounded UTF-8 accumulation; no successful output until complete."""
+
+    def __init__(self, limit):
+        self.budget = ProjectMapBudget(limit)
+        self.data = bytearray()
+
+    def write(self, fragment):
+        encoded = fragment.encode("utf-8")
+        self.budget.charge(len(encoded))
+        self.data.extend(encoded)
+
+    def append(self, fragment):
+        self.write(fragment + "\n")
+
+    def extend(self, fragments):
+        for fragment in fragments:
+            self.append(fragment)
+
+    def finish(self):
+        return self.data.decode("utf-8")
+
+
+def project_map_json(report, limit=None):
+    if limit is None:
+        limit = PROJECT_MAP_MAX_OUTPUT
+    out = ProjectMapOutput(limit)
+    encoder = json.JSONEncoder(ensure_ascii=True, indent=2, sort_keys=True)
+    for fragment in encoder.iterencode(report):
+        out.write(fragment)
+    out.write("\n")
+    return out.finish()
+
+
+def project_map_report(snapshot, limit=None, fmt="html"):
+    if limit is None:
+        limit = PROJECT_MAP_MAX_OUTPUT
+    budget = ProjectMapBudget(limit)
+    # Every charged contribution is a distinct required substring in the
+    # selected output. Omitted markup, indentation and other fields only
+    # increase its size; this is a lower bound, not an estimated memory cap.
+    title_sizes = {}
+
+    def title_size(ident):
+        if ident not in title_sizes:
+            title = snapshot["rows"][ident]["title"]
+            title_sizes[ident] = len(project_map_text(title).encode("utf-8"))
+        return title_sizes[ident]
+
+    def label_size(label):
+        encoded = json.dumps(label, ensure_ascii=True)
+        return len((project_map_escape(encoded) if fmt == "html" else encoded).encode("utf-8"))
+
+    def identifier_size(ident):
+        # JSON includes the quoted identifier; HTML includes both anchor
+        # destination and visible identifier in each navigation reference.
+        return len(ident) + 2 if fmt == "json" else 2 * len(ident)
+
+    def reference_size(ident):
+        return identifier_size(ident) + (title_size(ident) if fmt == "html" else 0)
+
     records, edges, categories, contexts = [], [], {}, {}
     no_origin = []
     incident = set()
@@ -4099,6 +4171,10 @@ def project_map_report(snapshot):
         path = f"{kind}s/records/{ident}.json"
         groups = snapshot["groups"][ident]
         dossier = snapshot["dossiers"].get(ident)
+        # The record detail contains its identifier, title and summary.
+        budget.charge(len(ident) + sum(len((project_map_text(row[key]) if fmt == "html"
+                                          else json.dumps(row[key], ensure_ascii=True)).encode("utf-8"))
+                                        for key in ("title", "summary")))
         record = {
             "id": ident, "record_type": kind, "kind": row["kind"],
             "title": row["title"], "summary": row["summary"],
@@ -4116,6 +4192,9 @@ def project_map_report(snapshot):
                           referencing_ideas=sorted(groups["referencing_ideas"]),
                           associated_features=sorted(groups["associated_features"]))
             for label in row["categories"]:
+                if label not in categories:
+                    budget.charge(label_size(label))
+                budget.charge(reference_size(ident))
                 categories.setdefault(label, []).append(ident)
             targets, edge_type = row["related_ideas"], "related_idea"
         else:
@@ -4127,8 +4206,17 @@ def project_map_report(snapshot):
                 no_origin.append(ident)
             for target in targets:
                 for label in snapshot["ideas"][target]["categories"]:
-                    contexts.setdefault(label, {}).setdefault(ident, []).append(target)
+                    # Charge distinct required origin-context output before
+                    # materializing the category, Feature or origin reference.
+                    if label not in contexts:
+                        budget.charge(label_size(label))
+                    group = contexts.setdefault(label, {})
+                    if ident not in group:
+                        budget.charge(reference_size(ident))
+                    budget.charge(reference_size(target))
+                    group.setdefault(ident, []).append(target)
         for target in targets:
+            budget.charge(identifier_size(ident) + identifier_size(target) + len(edge_type))
             edges.append({"source": ident, "type": edge_type, "target": target})
             incident.update((ident, target))
         records.append(record)
@@ -4187,11 +4275,14 @@ def project_map_text(value):
     return project_map_escape("".join(parts))
 
 
-def project_map_html(report):
+def project_map_html(report, limit=None):
     """Fixed script-free document. Untrusted text never controls attributes."""
+    if limit is None:
+        limit = PROJECT_MAP_MAX_OUTPUT
     text = project_map_text
     records = {record["id"]: record for record in report["records"]}
-    out = ["""<!doctype html>
+    out = ProjectMapOutput(limit)
+    out.append("""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -4229,7 +4320,7 @@ summary{cursor:pointer;font-weight:650}.skip{display:inline-block;margin-bottom:
 <li><a href="#categories">Idea categories</a></li><li><a href="#features">Features</a></li>
 <li><a href="#origins">Feature origin context</a></li><li><a href="#disconnected">Disconnected records</a></li>
 <li><a href="#relationships">Directed edges</a></li><li><a href="#records">Record details</a></li>
-</ul></nav></header><main>"""]
+</ul></nav></header><main>""")
 
     def field(label, value):
         out.append(f'<dt>{text(label)}</dt><dd class="value">{text(value)}</dd>')
@@ -4354,7 +4445,7 @@ summary{cursor:pointer;font-weight:650}.skip{display:inline-block;margin-bottom:
     out.extend(["</section>", "</main>",
                 '<footer><p>Snapshot only. Regenerate after source changes; retain or share only with authorization.</p></footer>',
                 "</body>", "</html>"])
-    return "\n".join(out) + "\n"
+    return out.finish()
 
 
 def project_map(argv):
@@ -4370,9 +4461,9 @@ def project_map(argv):
         snapshot = compare_load(args.root.absolute(), "project map", None)
         if args.expect_basis is not None and args.expect_basis != snapshot["basis"]["digest"]:
             raise ValueError("catalog basis changed; regenerate from reviewed inputs")
-        report = project_map_report(snapshot)
-        result = (json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
-                  if args.format == "json" else project_map_html(report))
+        report = project_map_report(snapshot, PROJECT_MAP_MAX_OUTPUT, args.format)
+        result = (project_map_json(report, PROJECT_MAP_MAX_OUTPUT) if args.format == "json"
+                  else project_map_html(report, PROJECT_MAP_MAX_OUTPUT))
         encoded = result.encode("utf-8")
         if len(encoded) > PROJECT_MAP_MAX_OUTPUT:
             raise ValueError("complete project map exceeds 16 MiB; no partial map emitted")

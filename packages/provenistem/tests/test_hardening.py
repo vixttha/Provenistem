@@ -1091,5 +1091,69 @@ class HardeningTests(unittest.TestCase):
             self.assertIn("16 MiB",diagnostic.getvalue())
 
 
+    def test_project_map_budget_exact_bytes_and_early_serialization_refusal(self):
+        row = self.example("idea")
+        row.update(title="Map <&> \u00e9 \u202e", categories=["a", "A", "a|b"])
+        self.write("ideas",row)
+        snapshot = library.compare_load(self.root,"test",None)
+        report = library.project_map_report(snapshot)
+
+        # The original HTML renderer accumulated the same fragments in a list
+        # and joined them with LF, including the final LF.
+        class OriginalFragments:
+            def __init__(self, limit):
+                self.parts = []
+            def append(self, fragment):
+                self.parts.append(fragment)
+            def extend(self, fragments):
+                self.parts.extend(fragments)
+            def finish(self):
+                return "\n".join(self.parts) + "\n"
+
+        with patch.object(library,"ProjectMapOutput",OriginalFragments):
+            old_html = library.project_map_html(report)
+        old_json = json.dumps(report,ensure_ascii=True,indent=2,sort_keys=True) + "\n"
+        for fmt,renderer,old in (("html",library.project_map_html,old_html),
+                                 ("json",library.project_map_json,old_json)):
+            size = len(old.encode("utf-8"))
+            exact = library.project_map_report(snapshot,size,fmt)
+            self.assertEqual(exact,report)
+            self.assertEqual(renderer(exact,size).encode("utf-8"),old.encode("utf-8"))
+            with self.assertRaisesRegex(ValueError,"16 MiB"):
+                renderer(exact,size-1)
+        buffer = library.ProjectMapOutput(5)
+        buffer.write("\u00e9")
+        buffer.append("a")
+        before = bytes(buffer.data)
+        with self.assertRaisesRegex(ValueError,"16 MiB"):
+            buffer.write("\u00e9")
+        self.assertEqual(bytes(buffer.data),before)
+
+    def test_project_map_projection_rejects_dense_origin_expansion_before_render(self):
+        row = self.example("idea")
+        row.update(title="Origin " + "X"*300, categories=["group-%03d"%i for i in range(40)])
+        self.write("ideas",row)
+        for i in range(1,41):
+            feature = self.example("feature")
+            feature.update(id=f"FEAT-{i:06d}",title="Feature " + "Y"*300,idea_ids=[row["id"]])
+            self.write("features",feature)
+        snapshot = library.compare_load(self.root,"test",None)
+        report = library.project_map_report(snapshot)
+        for fmt,renderer in (("html",library.project_map_html),("json",library.project_map_json)):
+            full = renderer(report)
+            size = len(full.encode("utf-8"))
+            self.assertEqual(library.project_map_report(snapshot,size,fmt),report)
+            # The input catalog fits inherited limits; the repeated derived
+            # origin-context references alone exceed this small test budget.
+            output, diagnostic = io.StringIO(),io.StringIO()
+            with patch.object(library,"PROJECT_MAP_MAX_OUTPUT",20000):
+                with patch.object(library,"project_map_html",side_effect=AssertionError("render reached")), \
+                     patch.object(library,"project_map_json",side_effect=AssertionError("render reached")):
+                    with contextlib.redirect_stdout(output),contextlib.redirect_stderr(diagnostic):
+                        self.assertEqual(library.project_map(["--root",str(self.root),"--format",fmt]),1)
+            self.assertEqual(output.getvalue(),"")
+            self.assertIn("16 MiB",diagnostic.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
