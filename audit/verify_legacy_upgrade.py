@@ -257,6 +257,15 @@ def verify_current_base(source_files):
         sentinel.write_bytes(b"UNRELATED HOST LICENSE")
         dest = host / "provenistem"
         baseline = materialize(CURRENT_BASE, CURRENT_TREE, dest, 33)
+        mismatch_state = filesystem_state(host)
+        for planner, source in ((dest / "tools/adopter.py", SOURCE),
+                                (SOURCE / "tools/adopter.py", dest)):
+            blocked = host / "blocked-mismatch"
+            result = run_python(planner, blocked, "--source", source, "--profile", "full")
+            require(result.returncode == 2 and json.loads(result.stdout)["status"] == "BLOCKED"
+                    and not blocked.exists(), "mismatched planner/source accepted")
+        require(filesystem_state(host) == mismatch_state, "mismatch preflight wrote")
+        print("REVISION_MISMATCH_PASS")
         for section, kind in (("ideas", "idea"), ("features", "feature")):
             row = json.loads((dest / "templates" / (kind + ".example.json")).read_text(encoding="utf-8"))
             if kind == "feature":

@@ -14,6 +14,12 @@ The accepted MIT baseline is 4b57d194e8f79351dd41a548e7c0a574c97ecb94; the prese
 
 The only additional prospective scope candidates (package-relative) are tools/adopter.py, tests/test_adopter_profiles.py, README.md and docs/ADOPTION.md, solely for new original protectable .21 expression to the extent of actual rights held. All previous expression in these files retains applicable prior rights. No additional portion is approved or operative. The final exact rights schedule and wording require separate rights-holder acceptance. Other new material is outside the proposed restrictive schedule and requires a rights disposition before distribution.
 
+### Preserved prior permission (RS-001 only; historical .20 terms)
+
+The following existing permission is reproduced for continuity, not newly granted for .21. The complete prior notice remains at https://github.com/vixttha/Provenistem/blob/5a34c56647466a446c5eda7efed8a97fecf262c3/packages/provenistem/PROVENISTEM-NOTICE.md.
+
+For purposes permitted by PolyForm Strict 1.0.0, the licensor additionally permits recipients to copy and retain the unchanged restricted module as part of the officially owner-authorized, revision-pinned Provenistem package in a dedicated Provenistem branch of a repository they control, whether private or public; operate it there; retain backups and archival copies for the same purpose; and replace it with another unchanged officially authorized revision. Preserve the applicable license and notice files and prior and third-party notices. Public hosting includes the viewing and forking permissions required by applicable hosting terms. Subsequent use remains subject to applicable licenses and law. This permission grants no general redistribution, modification, resale, sublicensing or commercial-use rights beyond rights independently granted by other applicable licenses or law. It does not restrict MIT-covered files.
+
 ## 2. Supplemental unchanged installation permission
 
 For purposes permitted under PolyForm Strict License 1.0.0, the licensor proposes to additionally permit recipients to reproduce and retain an unchanged, officially authorized, revision-pinned Provenistem package in a dedicated Provenistem branch of a repository they control, whether private or public.
