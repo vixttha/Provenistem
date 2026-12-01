@@ -19,7 +19,8 @@
     "outcome": "pass",
     "refs": [
       "https://github.com/vixttha/Provenistem/actions/runs/44687183121",
-      "https://github.com/vixttha/Provenistem/actions/runs/46689420319"
+      "https://github.com/vixttha/Provenistem/actions/runs/46689420319",
+      "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
     ]
   },
   "evidence": [
@@ -50,6 +51,20 @@
       "source_sha": "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159",
       "source_path": "audit/verify_legacy_upgrade.py",
       "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46689420319"
+    },
+    {
+      "kind": "implementation",
+      "claim": "Read-only preflight verifies fixed inventory, selected payload identities and optional trusted manifest digest; unexpected managed entries rejected without copy or host writes.",
+      "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
+      "source_path": "packages/provenistem/tools/adopter.py",
+      "receipt": "https://github.com/vixttha/Provenistem/blob/fa6179318342df28f21c87bd8364ebdb246053b7/packages/provenistem/tools/adopter.py"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual .22 production qualification passed historical MIT/.20/.21 fixtures, populated-host preservation and cache rejection on both public platforms; accepted destination comparison and junction limitations remain.",
+      "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
+      "source_path": "packages/provenistem/tests/test_adopter_profiles.py",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
     }
   ],
   "release_membership": "NOT_ASSERTED"

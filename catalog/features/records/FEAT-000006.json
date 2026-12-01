@@ -19,7 +19,8 @@
     "refs": [
       "https://github.com/vixttha/Provenistem/actions/runs/44687183121",
       "https://github.com/vixttha/Provenistem/actions/runs/44695828534",
-      "https://github.com/vixttha/Provenistem/actions/runs/46689420319"
+      "https://github.com/vixttha/Provenistem/actions/runs/46689420319",
+      "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
     ]
   },
   "evidence": [
@@ -57,6 +58,20 @@
       "source_sha": "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159",
       "source_path": ".github/workflows/validate.yml",
       "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46689420319"
+    },
+    {
+      "kind": "other",
+      "claim": "Dedicated v0.0.2.22 snapshot points to exact production merge; no release membership or distribution authorization asserted.",
+      "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
+      "source_path": "packages/provenistem/DISTRIBUTION-MANIFEST.json",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.22"
+    },
+    {
+      "kind": "test",
+      "claim": "Both actual main public platforms qualified the exact .22 snapshot revision.",
+      "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
     }
   ],
   "release_membership": "NOT_ASSERTED"

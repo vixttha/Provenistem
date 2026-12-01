@@ -4,8 +4,8 @@
   "title": "Complete portable install manifest",
   "summary": "Provide a pinned file manifest that distinguishes starter files, optional tooling, and protected adopter data. Include the upstream notice in the complete supported copy.",
   "kind": "capability",
-  "lifecycle_status": "proposed",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
   "idea_ids": [
     "IDEA-000004"
   ],
@@ -14,7 +14,11 @@
     "Manually retained and adopter-owned files are accounted for when comparing the plan to the full starter."
   ],
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
+    ]
   },
   "evidence": [
     {
@@ -23,6 +27,27 @@
       "source_sha": "e36fcd6d12633395e9b573228c0797ade9e775b0",
       "source_path": "packages/provenistem/tools/adopter.py",
       "receipt": "https://github.com/vixttha/Provenistem/blob/e36fcd6d12633395e9b573228c0797ade9e775b0/packages/provenistem/tools/adopter.py"
+    },
+    {
+      "kind": "implementation",
+      "claim": "v0.0.2.22 provides the fixed 34-payload-path manifest plus manifest file, exact SHA-256/size checks and selected 25/28/35 file profiles. Prior audit observation remains historical.",
+      "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
+      "source_path": "packages/provenistem/DISTRIBUTION-MANIFEST.json",
+      "receipt": "https://github.com/vixttha/Provenistem/blob/fa6179318342df28f21c87bd8364ebdb246053b7/packages/provenistem/DISTRIBUTION-MANIFEST.json"
+    },
+    {
+      "kind": "test",
+      "claim": "Both actual main public runners independently verified committed inventory and exact consumer copies; populated host records, indexes and local differences retained. No distribution authority asserted.",
+      "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
+      "source_path": "audit/verify_distribution_manifest.py",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
+    },
+    {
+      "kind": "audit",
+      "claim": "Owner accepted CR-022-003 and CR-022-004 for deferred .23 hardening; manifest consistency is not source authentication or hostile-filesystem isolation.",
+      "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
+      "source_path": "packages/provenistem/tools/adopter.py",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/64#issuecomment-7319308974"
     }
   ],
   "release_membership": "NOT_ASSERTED"
