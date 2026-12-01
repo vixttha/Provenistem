@@ -134,6 +134,13 @@ class AdopterProfiles(unittest.TestCase):
                 text = (ROOT / document).read_text(encoding="utf-8")
                 line = next(line for line in text.splitlines()
                             if "Copy " in line and "\x60ideas/\x60" in line)
+                # Verify the preservation instruction targets the historical MIT
+                # bytes, not merely an existing relative link to the primary license.
+                label = r"\[(?:MIT license|preserved MIT notice)\]\(([^)]+)\)"
+                matches = re.findall(label, line)
+                self.assertEqual(len(matches), 1)
+                self.assertEqual((ROOT / document).parent.joinpath(matches[0]).resolve(),
+                                 (ROOT / "MIT-LICENSE.md").resolve())
                 # The first sentence defines the basic copy inventory.
                 inventory = re.findall(r"\x60([A-Za-z0-9_./-]+)\x60",
                                        line.split("Copy ", 1)[1].split(". ", 1)[0])
