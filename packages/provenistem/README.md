@@ -230,3 +230,12 @@ Manual reading and authorized manual page preparation work without Python. Tools
     python tools/library.py record-page --root catalog --id FEAT-000024
 
 The helper validates the complete existing standard-v1 catalog and renders one Markdown page to stdout without writing files. Pages include the catalog fingerprint and normalized record digest; use --expect-basis to reject stale inputs. Optional host-authorized retention at ideas/pages/ID.md or features/pages/ID.md (where ID is the exact record identifier) is a convention, not new canonical storage. Existing indexes and profiles stay unchanged. The page does not verify evidence or authorize implementation or release. See [Human-readable record pages v1](LIBRARY-AGENT-GUIDE.md#human-readable-record-pages-v1) for the manual procedure, field and navigation contract, freshness and limits.
+
+### Optional category-based navigation
+
+Browse exact declared Idea categories without creating a taxonomy or assigning categories to Features. Category groups link to canonical Idea records, display recorded statuses and count directly associated Features; multiple memberships are references, not duplicate records.
+
+    python tools/library.py search --categories --navigation
+    python tools/library.py search --categories --navigation --format json
+
+The optional helper validates the complete existing standard-v1 catalog and returns bounded, fingerprint-bound membership pages. Use existing search for filtering and ordinary category discovery. Markdown and JSON describe the same facts. No category records or derived reports are automatically written. Manual operation remains available without Python; see [Category-based navigation v1](LIBRARY-AGENT-GUIDE.md#category-based-navigation-v1).
