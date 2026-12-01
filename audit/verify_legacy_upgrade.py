@@ -13,7 +13,9 @@ SOURCE = ROOT / "packages/provenistem"
 BASE = "4b57d194e8f79351dd41a548e7c0a574c97ecb94"
 BASE_TREE = "de00e24ff22ba563262859064f3634d54bab2d89"
 PREFIX = "packages/provenistem"
-NOTICES = ("LICENSE", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md")
+NOTICES = ("LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md")
+CURRENT_BASE = "5a34c56647466a446c5eda7efed8a97fecf262c3"
+CURRENT_TREE = "da9b1b4e6ebb2f9cd1aebf32f2bad253ac9c82d3"
 NEW_LEGAL = (*NOTICES[1:], "tools/license_guard.py")
 ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
 ENV.pop("PYTHONPATH", None)
@@ -83,7 +85,7 @@ def filesystem_state(root):
     return state
 
 
-def materialize(commit, expected_tree, destination):
+def materialize(commit, expected_tree, destination, expected_count=30):
     require(git("rev-parse", "--verify", commit + ":" + PREFIX).decode().strip()
             == expected_tree, "legacy package tree mismatch")
     entries = git("ls-tree", "-rz", commit + ":" + PREFIX).split(b"\0")
@@ -98,8 +100,12 @@ def materialize(commit, expected_tree, destination):
                 "\\" not in relative and ":" not in relative,
                 "unsafe legacy fixture entry: " + relative)
         files[relative] = git("cat-file", "blob", blob)
-    require(len(files) == 30 and "LICENSE" in files and
-            all(name not in files for name in NEW_LEGAL), "wrong legacy inventory")
+    require(len(files) == expected_count and "LICENSE" in files and
+            "MIT-LICENSE.md" not in files, "wrong legacy inventory")
+    if expected_count == 30:
+        require(all(name not in files for name in NEW_LEGAL), "unexpected legacy legal files")
+    else:
+        require(all(name in files for name in ("PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md", "tools/license_guard.py")), "wrong .20 inventory")
     for relative, data in files.items():
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -178,18 +184,26 @@ def verify():
         require(filesystem_state(host) == old_state, "catalog check modified the legacy fixture")
         actions = plan_upgrade(legacy, source_before)
         require(filesystem_state(host) == old_state, "upgrade planner modified host files")
-        require(actions["LICENSE"] == "SAME" and
+        require(actions["LICENSE"] == "REVIEW_LOCAL_DIFFERENCE" and
                 all(actions[name] == "ADD" for name in NEW_LEGAL),
                 "legacy legal action differs")
         protected = {path: data for path, data in old.items()
-                     if "/records/" in path or path.endswith("/INDEX.md") or path == "LICENSE"}
+                     if "/records/" in path or path.endswith("/INDEX.md")}
+        # Explicit fixture-only migration: preserve exact historical MIT bytes
+        # before replacing an upstream-owned LICENSE. Never apply a conflict plan.
+        require(old["LICENSE"] == baseline["LICENSE"] == source_before["MIT-LICENSE.md"],
+                "historical MIT notice differs")
+        (legacy / "MIT-LICENSE.md").write_bytes(old["LICENSE"])
         for path, action in actions.items():
             if path in protected:
-                require(action == ("SAME" if path == "LICENSE" else "KEEP_HOST"),
+                require(action == "KEEP_HOST",
                         "unsafe host data action: " + path)
                 continue
             if action == "ADD":
                 require(path not in old, "ADD would replace existing host file: " + path)
+                if path == "MIT-LICENSE.md":
+                    require((legacy / path).read_bytes() == source_before[path], "MIT preservation changed")
+                    continue
             elif action == "REVIEW_LOCAL_DIFFERENCE":
                 # Only explicit fixture-local updates of exact upstream-owned legacy bytes.
                 require(path in baseline and old.get(path) == baseline[path],
@@ -204,7 +218,9 @@ def verify():
             shutil.copyfile(SOURCE / path, target)
         after = snapshot(legacy)
         require(all(after.get(path) == data for path, data in protected.items()),
-                "legacy records, indexes or MIT notice changed")
+                "legacy records or indexes changed")
+        require(after["MIT-LICENSE.md"] == old["LICENSE"] and after["LICENSE"] == source_before["LICENSE"],
+                "reviewed legacy MIT migration lost notice or primary bytes")
         require(all(after.get(path) == source_before[path] for path in NEW_LEGAL),
                 "new legal inventory differs")
         after_state = filesystem_state(host)
@@ -219,9 +235,98 @@ def verify():
                 "host notice conflict not identified")
         require(filesystem_state(host) == conflict and sentinel.read_bytes() == b"host-owned outside package\n",
                 "host-owned files changed")
+    verify_current_base(source_before)
+    consumer = run_python(ROOT / "examples/check_adoption.py", SOURCE)
+    require(consumer.returncode == 0 and "Clean consumer adoption passed" in consumer.stdout,
+            "consumer replay failed: " + consumer.stdout + consumer.stderr)
+    print(consumer.stdout, end="")
     require(filesystem_state(SOURCE) == source_state, "current package changed during compatibility test")
     print("LEGACY_UPGRADE_PASS", BASE, "current candidate", git("rev-parse", "HEAD").decode().strip(),
           "records, indexes, MIT notice and host conflicts preserved; no release authority")
+
+
+
+def verify_current_base(source_files):
+    """Exact .20 input; only disposable explicit upstream-byte updates."""
+    git("fetch", "--no-tags", "--depth=1", "origin", CURRENT_BASE)
+    require(git("rev-parse", "FETCH_HEAD").decode().strip() == CURRENT_BASE, "wrong .20 input")
+    with tempfile.TemporaryDirectory() as scratch:
+        host = Path(scratch) / "host"
+        host.mkdir()
+        sentinel = host / "LICENSE"
+        sentinel.write_bytes(b"UNRELATED HOST LICENSE")
+        dest = host / "provenistem"
+        baseline = materialize(CURRENT_BASE, CURRENT_TREE, dest, 33)
+        mismatch_state = filesystem_state(host)
+        for planner, source in ((dest / "tools/adopter.py", SOURCE),
+                                (SOURCE / "tools/adopter.py", dest)):
+            blocked = host / "blocked-mismatch"
+            result = run_python(planner, blocked, "--source", source, "--profile", "full")
+            require(result.returncode == 2 and json.loads(result.stdout)["status"] == "BLOCKED"
+                    and not blocked.exists(), "mismatched planner/source accepted")
+        require(filesystem_state(host) == mismatch_state, "mismatch preflight wrote")
+        print("REVISION_MISMATCH_PASS")
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            row = json.loads((dest / "templates" / (kind + ".example.json")).read_text(encoding="utf-8"))
+            if kind == "feature":
+                row["idea_ids"] = ["IDEA-000001"]
+            (dest / section / "records" / (row["id"] + ".json")).write_bytes(
+                (json.dumps(row, indent=2) + "\n").encode("utf-8"))
+        build = run_python(SOURCE / "tools/library.py", "build", "--root", dest)
+        require(build.returncode == 0, ".20 fixture build failed: " + build.stderr)
+        before = snapshot(dest)
+        before_state = filesystem_state(host)
+        actions = plan_upgrade(dest, source_files)
+        require(filesystem_state(host) == before_state, ".20 preflight wrote")
+        require(actions["LICENSE"] == "REVIEW_LOCAL_DIFFERENCE" and
+                actions["MIT-LICENSE.md"] == "ADD" and
+                actions["PROVENISTEM-NOTICE.md"] == "REVIEW_LOCAL_DIFFERENCE",
+                ".20 legal migration action differs")
+        require(before["LICENSE"] == baseline["LICENSE"] == source_files["MIT-LICENSE.md"],
+                ".20 MIT notice differs")
+        require(before["PROVENISTEM-NOTICE.md"] == baseline["PROVENISTEM-NOTICE.md"],
+                ".20 notice differs")
+        # Conflict in the preservation destination must be recognized without writes.
+        preserved = dest / "MIT-LICENSE.md"
+        preserved.write_bytes(b"HOST OWNED PRESERVATION NOTICE")
+        conflict = filesystem_state(host)
+        require(plan_upgrade(dest, source_files)["MIT-LICENSE.md"] == "REVIEW_LOCAL_DIFFERENCE",
+                ".20 preservation conflict not detected")
+        require(filesystem_state(host) == conflict, ".20 conflict plan wrote")
+        preserved.unlink()
+        require(filesystem_state(host) == before_state, ".20 fixture conflict cleanup differs")
+        preserved.write_bytes(before["LICENSE"])
+        for path, action in actions.items():
+            if path == "MIT-LICENSE.md":
+                continue
+            if action == "KEEP_HOST":
+                require(path in before, "missing host-owned .20 path")
+                continue
+            if action == "SAME":
+                require(before[path] == source_files[path], "incorrect .20 SAME")
+                continue
+            if action == "ADD":
+                require(path not in before, "unsafe .20 ADD")
+            elif action == "REVIEW_LOCAL_DIFFERENCE":
+                require(path in baseline and before[path] == baseline[path],
+                        "refusing .20 host-owned change: " + path)
+            else:
+                raise ValueError("unexpected .20 action: " + action)
+            target = dest / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source_files[path])
+        after = snapshot(dest)
+        require(all(after[path] == data for path, data in before.items()
+                    if "/records/" in path or path.endswith("/INDEX.md")), ".20 catalog changed")
+        require(after["MIT-LICENSE.md"] == before["LICENSE"], ".20 MIT notice lost")
+        require(all(after[name] == source_files[name] for name in NOTICES), ".20 legal bundle differs")
+        state = filesystem_state(host)
+        check_catalog(dest)
+        repeated = plan_upgrade(dest, source_files)
+        require(all(repeated[name] == "SAME" for name in NOTICES), ".20 repeated legal plan differs")
+        require(filesystem_state(host) == state and sentinel.read_bytes() == b"UNRELATED HOST LICENSE",
+                ".20 host state changed")
+    print("CURRENT_BASE_UPGRADE_PASS", CURRENT_BASE, "preserved MIT and adopter records; fixture only")
 
 
 if __name__ == "__main__":

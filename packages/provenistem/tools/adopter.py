@@ -14,6 +14,7 @@ from license_guard import verify_notices
 
 PACKAGE_ROOTS = ("ideas", "features", "templates")
 PACKAGE_TOPLEVEL = ("README.md", "LICENSE", "LIBRARY-AGENT-GUIDE.md",
+                    "MIT-LICENSE.md",
                     "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md")
 PACKAGE_DOCS = {
     "ADOPTION.md", "ISOLATION.md", "LIFECYCLE.md",
@@ -41,9 +42,10 @@ PACKAGE_BASIC_FILES = (
 PROFILES = ("auto", "basic", "tools", "full")
 # Revision-specific legal inventory; not source authentication or authorization.
 LICENSE_DIGESTS = {
-    "LICENSE": "c12fd1b8185dd55dc131bce9529719650d928b3b2d92016d721ff8258e083c93",
+    "LICENSE": "9eb48619fbc193ab7bb327b090cfcc703000265b83e670f81f231d0b1c43c56e",
+    "MIT-LICENSE.md": "c12fd1b8185dd55dc131bce9529719650d928b3b2d92016d721ff8258e083c93",
     "PROVENISTEM-LICENSE.md": "9eb48619fbc193ab7bb327b090cfcc703000265b83e670f81f231d0b1c43c56e",
-    "PROVENISTEM-NOTICE.md": "65fb104fc08c63534e4366ceadca61fe79aa7b9ba3ecfc787ba8b4ffb4013255"
+    "PROVENISTEM-NOTICE.md": "c4df793c4b4f6f808c931f0d8c9f8d39fa00aafaeb6a337b3ebab07fa51e68af"
 }
 
 

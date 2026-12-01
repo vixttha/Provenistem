@@ -134,6 +134,23 @@ class AdopterProfiles(unittest.TestCase):
                 text = (ROOT / document).read_text(encoding="utf-8")
                 line = next(line for line in text.splitlines()
                             if "Copy " in line and "\x60ideas/\x60" in line)
+                # Review documentation must not authorize an actual installation.
+                gate = "**Authorization boundary: do not install or upgrade from a review-only source.**"
+                self.assertIn(gate, text)
+                self.assertLess(text.index(gate), text.index(line))
+                authority = text[text.index(gate):text.index(line)]
+                self.assertIn("only to a separately owner-authorized exact source revision", authority)
+                self.assertIn("matching complete four-file legal bundle (including MIT-LICENSE.md)", authority)
+                self.assertIn("follow that revision's own inventory and instructions", authority)
+                self.assertIn("do not mix revisions or synthesize missing notices", authority)
+                self.assertIn("matching authorized portable package directory", line)
+                # Verify the preservation instruction targets the historical MIT
+                # bytes, not merely an existing relative link to the primary license.
+                label = r"\[(?:MIT license|preserved MIT notice)\]\(([^)]+)\)"
+                matches = re.findall(label, line)
+                self.assertEqual(len(matches), 1)
+                self.assertEqual((ROOT / document).parent.joinpath(matches[0]).resolve(),
+                                 (ROOT / "MIT-LICENSE.md").resolve())
                 # The first sentence defines the basic copy inventory.
                 inventory = re.findall(r"\x60([A-Za-z0-9_./-]+)\x60",
                                        line.split("Copy ", 1)[1].split(". ", 1)[0])
@@ -145,7 +162,7 @@ class AdopterProfiles(unittest.TestCase):
                         shutil.copytree(src, dest / item)
                     else:
                         shutil.copy2(src, dest / item)
-                for required in ("README.md", "LICENSE", "PROVENISTEM-LICENSE.md",
+                for required in ("README.md", "LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md",
                                  "PROVENISTEM-NOTICE.md", "docs/LIFECYCLE.md",
                                  "docs/ISOLATION.md", "templates/idea.example.json",
                                  "templates/feature.example.json"):
@@ -169,7 +186,7 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(plan["status"], "NEW_DESTINATION")
         self.assertFalse(plan["writes"])
         self.assertFalse(dest.exists())
-        expected = {"README.md", "LICENSE", "LIBRARY-AGENT-GUIDE.md",
+        expected = {"README.md", "LICENSE", "MIT-LICENSE.md", "LIBRARY-AGENT-GUIDE.md",
                     "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md"}
         for folder in ("ideas", "features", "templates", "docs", "tools", "tests"):
             expected.update(p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob("*")
@@ -192,7 +209,7 @@ class AdopterProfiles(unittest.TestCase):
                                     f"{md.name}: {link}")
 
     def test_incomplete_source_basic_inventory_is_blocked(self):
-        required = ("LICENSE", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md",
+        required = ("LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md",
                     "README.md", "LIBRARY-AGENT-GUIDE.md",
                     "ideas/INDEX.md", "ideas/README.md",
                     "ideas/schema/v1/idea.schema.json", "ideas/records/.gitkeep",
@@ -285,8 +302,8 @@ class AdopterProfiles(unittest.TestCase):
             self.assertFalse(result["writes"])
             return code, result
 
-        for profile, count in ((None, 33), ("full", 33),
-                               ("tools", 26), ("basic", 23)):
+        for profile, count in ((None, 34), ("full", 34),
+                               ("tools", 27), ("basic", 24)):
             with self.subTest(profile=profile):
                 code, result = planned(profile)
                 self.assertEqual(code, 0)
@@ -296,16 +313,16 @@ class AdopterProfiles(unittest.TestCase):
                 self.assertTrue(all(e["action"] == "ADD" for e in entries))
                 paths = {e["path"] for e in entries}
                 self.assertIn("LICENSE", paths)
-                self.assertEqual(any(p.startswith("tools/") for p in paths), count >= 26)
-                self.assertEqual(any(p.startswith("tests/") for p in paths), count == 33)
+                self.assertEqual(any(p.startswith("tools/") for p in paths), count >= 27)
+                self.assertEqual(any(p.startswith("tests/") for p in paths), count == 34)
         shutil.rmtree(source / "tests")
-        self.assertEqual(len(planned()[1]["entries"]), 26)
+        self.assertEqual(len(planned()[1]["entries"]), 27)
         code, result = planned("full")
         self.assertEqual((code, result["status"]), (2, "BLOCKED"))
         self.assertIn("tests/", result["error"])
         self.assertNotIn("entries", result)
         shutil.rmtree(source / "tools")
-        self.assertEqual(len(planned()[1]["entries"]), 23)
+        self.assertEqual(len(planned()[1]["entries"]), 24)
         for profile in ("tools", "full"):
             code, result = planned(profile)
             self.assertEqual((code, result["status"]), (2, "BLOCKED"))
@@ -501,7 +518,7 @@ class AdopterProfiles(unittest.TestCase):
             return {p.relative_to(root): p.read_bytes()
                     for p in root.rglob("*") if p.is_file()}
         before_source, before_host = snapshot(source), snapshot(self.host)
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 24), ("tools", 27), ("full", 34), ("auto", 34)):
             with self.subTest(profile=profile):
                 files = adopter.candidates(source, profile)
                 self.assertEqual(len(files), count)
@@ -553,7 +570,7 @@ class AdopterProfiles(unittest.TestCase):
             folder = base / "capture"
             folder.mkdir()
             (folder / "proposal.json").write_bytes(marker)
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 24), ("tools", 27), ("full", 34), ("auto", 34)):
             self.assertEqual(len(adopter.candidates(source, profile)), count)
             result = adopter.plan(source, self.host, profile)
             self.assertFalse(result["writes"])
@@ -579,7 +596,7 @@ class AdopterProfiles(unittest.TestCase):
         with contextlib.redirect_stdout(output):
             self.assertEqual(library.search(self.host, args, library.argparse.ArgumentParser()), 0)
         self.assertEqual(json.loads(output.getvalue())["results"], [])
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 24), ("tools", 27), ("full", 34), ("auto", 34)):
             files = adopter.candidates(ROOT, profile)
             self.assertEqual(len(files), count)
             self.assertFalse(any("search" in p.parts for p in files))
@@ -614,7 +631,7 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(report["schema_comparison"]["idea"]["classification"], "compatible_drift")
         self.assertEqual(report["results"][0]["domains"], ["extensions"])
         self.assertEqual(report["results"][0]["field_changes"][0]["path"], "/host_data")
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 24), ("tools", 27), ("full", 34), ("auto", 34)):
             self.assertEqual(len(adopter.candidates(ROOT, profile)), count)
             self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
 
@@ -658,7 +675,7 @@ class AdopterProfiles(unittest.TestCase):
             self.assertEqual(library.history(["--snapshot", descriptor, "--snapshot", descriptor,
                                               "--include-unchanged", "--format", "json"]), 0)
         self.assertEqual(json.loads(output.getvalue())["results"][0]["classification"], "unchanged")
-        for profile, count in (("basic", 23), ("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("basic", 24), ("tools", 27), ("full", 34), ("auto", 34)):
             self.assertEqual(len(adopter.candidates(ROOT, profile)), count)
             self.assertFalse(adopter.plan(ROOT, self.host, profile)["writes"])
         self.assertEqual({p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()}, before)
@@ -688,7 +705,7 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(snapshot(self.host), before)
 
         self.assertNotIn(Path("tools/library.py"), adopter.candidates(ROOT, "basic"))
-        for profile, count in (("tools", 26), ("full", 33), ("auto", 33)):
+        for profile, count in (("tools", 27), ("full", 34), ("auto", 34)):
             with self.subTest(profile=profile):
                 files = adopter.candidates(ROOT, profile)
                 self.assertEqual(len(files), count)
@@ -712,7 +729,7 @@ class AdopterProfiles(unittest.TestCase):
             self.assertEqual(library.record_page(["--root",str(self.host),"--id",row["id"]]),0)
         self.assertIn("[Canonical JSON](../records/IDEA-000001.json)",output.getvalue())
         self.assertNotIn("Host-retained stale page",output.getvalue())
-        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+        for profile,count in (("basic",24),("tools",27),("full",34),("auto",34)):
             with self.subTest(profile=profile):
                 files = adopter.candidates(ROOT,profile)
                 self.assertEqual(len(files),count)
@@ -738,7 +755,7 @@ class AdopterProfiles(unittest.TestCase):
         with contextlib.redirect_stdout(output):
             self.assertEqual(library.category_navigation(self.host,args,argparse.ArgumentParser()),0)
         self.assertEqual(json.loads(output.getvalue())["pagination"]["total_matches"],1)
-        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+        for profile,count in (("basic",24),("tools",27),("full",34),("auto",34)):
             self.assertEqual(len(adopter.candidates(ROOT,profile)),count)
             self.assertFalse(adopter.plan(ROOT,self.host,profile)["writes"])
         self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
@@ -760,11 +777,70 @@ class AdopterProfiles(unittest.TestCase):
                 self.assertEqual(library.project_map(["--root",str(self.host),"--format",fmt]),0)
             self.assertNotIn("Host-owned map",output.getvalue())
             self.assertNotIn("Host-owned packet",output.getvalue())
-        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+        for profile,count in (("basic",24),("tools",27),("full",34),("auto",34)):
             self.assertEqual(len(adopter.candidates(ROOT,profile)),count)
             self.assertEqual(Path("tools/library.py") in adopter.candidates(ROOT,profile),profile!="basic")
             self.assertFalse(adopter.plan(ROOT,self.host,profile)["writes"])
         self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
+
+
+    def test_polyform_reference_bytes(self):
+        import hashlib
+        for name in ("LICENSE", "PROVENISTEM-LICENSE.md"):
+            self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(),
+                             "9eb48619fbc193ab7bb327b090cfcc703000265b83e670f81f231d0b1c43c56e")
+
+    def test_preserved_mit_notice_bytes(self):
+        import hashlib
+        self.assertEqual(hashlib.sha256((ROOT / "MIT-LICENSE.md").read_bytes()).hexdigest(),
+                         "c12fd1b8185dd55dc131bce9529719650d928b3b2d92016d721ff8258e083c93")
+
+    def test_legal_bundle_required_all_profiles(self):
+        names = {"LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md"}
+        self.assertEqual(set(adopter.LICENSE_DIGESTS), names)
+        for profile in ("basic", "tools", "full", "auto"):
+            self.assertTrue(names <= {p.as_posix() for p in adopter.candidates(ROOT, profile)})
+
+    def test_missing_mit_preservation_notice_blocks_plan(self):
+        source = self.root / "missing-mit"
+        shutil.copytree(ROOT, source)
+        (source / "MIT-LICENSE.md").unlink()
+        for profile in ("basic", "tools", "full", "auto"):
+            dest = self.root / ("blocked-" + profile)
+            with self.assertRaisesRegex(ValueError, "MIT-LICENSE"):
+                adopter.plan(source, dest, profile)
+            self.assertFalse(dest.exists())
+
+    def test_legacy_mit_license_requires_review(self):
+        (self.host / "LICENSE").write_bytes((ROOT / "MIT-LICENSE.md").read_bytes())
+        before = {p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()}
+        for profile in ("basic", "tools", "full", "auto"):
+            plan = adopter.plan(ROOT, self.host, profile)
+            actions = {e["path"]: e["action"] for e in plan["entries"]}
+            self.assertEqual(actions["LICENSE"], "REVIEW_LOCAL_DIFFERENCE")
+            self.assertEqual(actions["MIT-LICENSE.md"], "ADD")
+            self.assertFalse(plan["writes"])
+        self.assertEqual(before, {p.relative_to(self.host): p.read_bytes() for p in self.host.rglob("*") if p.is_file()})
+
+    def test_host_mit_notice_collision_preserved(self):
+        target = self.host / "MIT-LICENSE.md"
+        target.write_bytes(b"HOST OWNED MIT NOTICE")
+        for profile in ("basic", "tools", "full", "auto"):
+            plan = adopter.plan(ROOT, self.host, profile)
+            self.assertEqual({e["path"]: e["action"] for e in plan["entries"]}["MIT-LICENSE.md"],
+                             "REVIEW_LOCAL_DIFFERENCE")
+            self.assertFalse(plan["writes"])
+            self.assertEqual(target.read_bytes(), b"HOST OWNED MIT NOTICE")
+
+    def test_already_migrated_legal_bundle_is_stable(self):
+        for name in ("LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md"):
+            shutil.copyfile(ROOT / name, self.host / name)
+        plan = adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(plan, adopter.plan(ROOT, self.host, "full"))
+        actions = {e["path"]: e["action"] for e in plan["entries"]}
+        for name in adopter.LICENSE_DIGESTS:
+            self.assertEqual(actions[name], "SAME")
+        self.assertFalse(plan["writes"])
 
 
 if __name__ == "__main__":
