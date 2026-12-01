@@ -18,7 +18,8 @@
     "outcome": "pass",
     "refs": [
       "https://github.com/vixttha/Provenistem/actions/runs/44687183121",
-      "https://github.com/vixttha/Provenistem/actions/runs/44695828534"
+      "https://github.com/vixttha/Provenistem/actions/runs/44695828534",
+      "https://github.com/vixttha/Provenistem/actions/runs/46689420319"
     ]
   },
   "evidence": [
@@ -42,6 +43,20 @@
       "source_sha": "5a689fbe3d6a6b26d77709889e28e1e02de363fc",
       "source_path": ".github/workflows/validate.yml",
       "receipt": "https://github.com/vixttha/Provenistem/actions/runs/44695828534"
+    },
+    {
+      "kind": "other",
+      "claim": "The dedicated v0.0.2.21 snapshot points to the exact production merge revision; no release membership or distribution authorization asserted.",
+      "source_sha": "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159",
+      "source_path": "licensing/v0.0.2.21/RIGHTS-SCHEDULE.json",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.21"
+    },
+    {
+      "kind": "test",
+      "claim": "Both public platforms passed actual main qualification for the v0.0.2.21 snapshot revision.",
+      "source_sha": "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46689420319"
     }
   ],
   "release_membership": "NOT_ASSERTED"

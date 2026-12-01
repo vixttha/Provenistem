@@ -18,7 +18,8 @@
     "status": "tested",
     "outcome": "pass",
     "refs": [
-      "https://github.com/vixttha/Provenistem/actions/runs/44687183121"
+      "https://github.com/vixttha/Provenistem/actions/runs/44687183121",
+      "https://github.com/vixttha/Provenistem/actions/runs/46689420319"
     ]
   },
   "evidence": [
@@ -35,6 +36,20 @@
       "source_sha": "e36fcd6d12633395e9b573228c0797ade9e775b0",
       "source_path": "packages/provenistem/tests/test_adopter_profiles.py",
       "receipt": "https://github.com/vixttha/Provenistem/actions/runs/44687183121"
+    },
+    {
+      "kind": "implementation",
+      "claim": "v0.0.2.21 adds the matching four-file legal inventory and exact notice digests to the read-only preflight; historical MIT and host-conflict handling remain preserved.",
+      "source_sha": "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159",
+      "source_path": "packages/provenistem/tools/adopter.py",
+      "receipt": "https://github.com/vixttha/Provenistem/blob/e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159/packages/provenistem/tools/adopter.py"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual v0.0.2.21 main Ubuntu and Windows qualification passed source and copied suites, historical MIT and .20 migration fixtures, mismatched revision refusal and independent Basic/Tools/Full replay; no real adopter upgrade.",
+      "source_sha": "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159",
+      "source_path": "audit/verify_legacy_upgrade.py",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46689420319"
     }
   ],
   "release_membership": "NOT_ASSERTED"
