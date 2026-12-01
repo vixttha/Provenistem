@@ -3780,7 +3780,182 @@ def traceability(argv):
     return 0
 
 
+# Human-readable record pages: Markdown-only, derived from one validated record.
+RECORD_PAGE_MAX_OUTPUT = 4 * 1024 * 1024
+
+
+def record_page_text(value):
+    """Render record prose as data, not Markdown syntax or active destinations."""
+    parts = []
+    for ch in str(value):
+        if ch == "\\":
+            parts.append("&#92;&#92;")
+        elif not ch.isprintable():
+            codepoint = ord(ch)
+            parts.append("&#92;u%04x" % codepoint if codepoint <= 0xffff
+                         else "&#92;U%08x" % codepoint)
+        elif ch.isascii() and not (ch.isalnum() or ch == " "):
+            parts.append("&#%d;" % ord(ch))
+        else:
+            parts.append(ch)
+    return "".join(parts)
+
+
+def record_page_markdown(snapshot, ident):
+    row = snapshot["rows"][ident]
+    idea = ident.startswith("IDEA-")
+    kind = "idea" if idea else "feature"
+    section = kind + "s"
+    path = f"{section}/records/{ident}.json"
+    text = record_page_text
+    lines = [
+        f"# {ident} — {text(row['title'])}", "",
+        "> Derived record page v1. Canonical JSON remains authoritative.",
+        "> Recorded decisions, testing, criteria and evidence are not independent verification or authorization.",
+        "> Links assume the conventional retained page location; no file is written.",
+        "> Record-controlled punctuation is escaped; nonprinting characters are shown as visible escapes.",
+        "", "## Identity and summary", "",
+    ]
+
+    def field(label, value):
+        lines.append(f"- **{label}:** {text(value)}")
+
+    def heading(label):
+        lines.extend(["", "## " + label, ""])
+
+    def collection(label, values):
+        heading(label)
+        if not values:
+            lines.append("None recorded.")
+        else:
+            lines.extend(f"{i}. {text(value)}" for i, value in enumerate(values, 1))
+
+    def relations(label, targets):
+        heading(label)
+        if not targets:
+            lines.append("None recorded.")
+        for target in targets:
+            target_section = "ideas" if target.startswith("IDEA-") else "features"
+            relative = "../records/" if section == target_section else f"../../{target_section}/records/"
+            lines.append(f"- [{target}]({relative}{target}.json) — "
+                         f"{text(snapshot['rows'][target]['title'])}")
+
+    field("Schema version", row["schema_version"])
+    field("Record ID", ident)
+    field("Record type", kind)
+    field("Kind", row["kind"])
+    lines.extend(["", "Summary: " + text(row["summary"])])
+    heading("Recorded status")
+    field("Lifecycle", row["lifecycle_status"])
+    field("Implementation", row["implementation_status"])
+    if row["implementation_status"] == "not_applicable":
+        lines.append("- Implementation is recorded as inapplicable.")
+    if idea:
+        heading("Origin and assessment")
+        field("Created by", row["origin"]["created_by"])
+        field("Source", row["origin"]["source"])
+        field("Importance", row["importance"])
+        field("Complexity", row["complexity"])
+        collection("Categories", row["categories"])
+        collection("Benefits", row["benefits"])
+        collection("Risks", row["risks"])
+        heading("Recorded decision")
+        decision = row.get("decision")
+        if decision is None:
+            lines.append("Not recorded.")
+        else:
+            field("Decided by", decision["decided_by"])
+            field("Decided at", decision["decided_at"])
+            field("Reason", decision["reason"])
+        groups = snapshot["groups"][ident]
+        relations("Directly referenced ideas", groups["referenced_ideas"])
+        relations("Directly referencing ideas", sorted(groups["referencing_ideas"]))
+        relations("Directly associated features", sorted(groups["associated_features"]))
+    else:
+        relations("Direct originating ideas", row["idea_ids"])
+        collection("Recorded acceptance criteria (not fulfillment)", row["acceptance_criteria"])
+    heading("Recorded testing")
+    testing = row["testing"]
+    field("Status", testing["status"])
+    outcome = search_state(testing.get("outcome"))
+    field("Outcome", outcome["value"] if outcome["state"] != "missing" else "Not recorded")
+    collection("Testing references", testing.get("refs", []))
+    heading("Recorded evidence occurrences")
+    if not row["evidence"]:
+        lines.append("None recorded.")
+    evidence_fields = (("relation", "Relation"), ("claim", "Claim"), ("repository", "Repository"),
+                       ("commit", "Commit"), ("path", "Path")) if idea else (
+                       ("kind", "Kind"), ("claim", "Claim"), ("source_sha", "Source SHA"),
+                       ("source_path", "Source path"), ("receipt", "Receipt"))
+    for ordinal, item in enumerate(row["evidence"], 1):
+        lines.extend(["", f"### Occurrence {ordinal}", ""])
+        for key, label in evidence_fields:
+            field(label, item[key])
+    if not idea:
+        heading("Release membership")
+        field("Recorded value", row["release_membership"])
+    heading("Context")
+    dossier = snapshot["dossiers"].get(ident)
+    if dossier is None:
+        lines.append("No contextual dossier recorded.")
+    else:
+        lines.append(f"Available: [Contextual dossier](../../{dossier['path']}). Body not included.")
+    heading("Source and freshness")
+    lines.extend([
+        f"- [Canonical JSON](../records/{ident}.json)",
+        f"- Canonical catalog-relative path: {path}",
+        f"- Conventional retained page: {section}/pages/{ident}.md",
+        f"- Catalog fingerprint algorithm: {snapshot['basis']['algorithm']}",
+        f"- Catalog fingerprint: {snapshot['basis']['digest']}",
+        f"- Normalized record SHA-256: {snapshot['files'][path]}",
+        "- Page format version: 1",
+        "- Only fields applicable to this record type are presented.",
+    ])
+    omitted = len(set(row) - set(COMPARE_STANDARD[kind]["properties"]))
+    if omitted:
+        lines.append(f"- {omitted} host-specific extension field(s) omitted; inspect canonical JSON.")
+    else:
+        lines.append("- No host-specific extension fields omitted.")
+    return "\n".join(lines) + "\n"
+
+
+def record_page(argv):
+    parser = argparse.ArgumentParser(description="Render one derived canonical record page",
+                                     allow_abbrev=False)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--id", required=True)
+    parser.add_argument("--expect-basis")
+    args = parser.parse_args(argv)
+    try:
+        search_identifier(args.id)
+        if args.expect_basis is not None and not re.fullmatch(r"[a-f0-9]{64}", args.expect_basis):
+            raise ValueError("expected catalog fingerprint must be 64 lowercase hexadecimal characters")
+    except ValueError as exc:
+        parser.error(str(exc))
+    try:
+        snapshot = compare_load(args.root.absolute(), "record page", None)
+        if args.expect_basis is not None and args.expect_basis != snapshot["basis"]["digest"]:
+            raise ValueError("catalog fingerprint changed; regenerate from reviewed inputs")
+        if args.id not in snapshot["rows"]:
+            raise ValueError("unknown canonical record ID: " + args.id)
+        result = record_page_markdown(snapshot, args.id)
+        encoded = result.encode("utf-8")
+        if len(encoded) > RECORD_PAGE_MAX_OUTPUT:
+            raise ValueError("record page exceeds 4 MiB; no partial page emitted")
+    except (ValueError, OSError, UnicodeError, RecursionError, TypeError, KeyError,
+            AttributeError, OverflowError, StopIteration) as exc:
+        print("FAIL:", ascii(str(exc))[:4096], file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "record-page":
+        raise SystemExit(record_page(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == "traceability":
         raise SystemExit(traceability(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == "history":

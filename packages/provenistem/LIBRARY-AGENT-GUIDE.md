@@ -344,3 +344,34 @@ The request digest algorithm is provenistem-traceability-request-sha256-v1. It h
 At most 64 filter and gap clauses are accepted before deduplication; normalized request size is at most 128 KiB. Existing input bounds remain: 64 KiB per schema/record, 256 KiB per dossier, JSON depth 96 and 10,000 entries per namespace. Directory enumeration can be eager; pagination does not bound total process memory, and the reader does not provide atomic isolation from concurrent writers. Use a stable trusted checkout. No secret scanning is performed.
 
 Exit 0 means a valid report, including an empty result. Exit 1 means catalog, path, integrity, freshness or resource failure. Exit 2 means invalid command usage or request. Failures emit diagnostics to stderr and no partial successful report. The report does not authenticate evidence, fulfill criteria, authorize implementation, establish approval, or change release membership.
+
+## Human-readable record pages v1
+
+Canonical JSON is the sole record authority. A record page is a derived Markdown presentation of one exact Idea or Feature, not another record, a dossier, or evidence of approval. The Basic profile remains manually usable without Python or peer tools; Tools and Full include the optional existing helper.
+
+### Manual procedure
+
+1. Select a stable existing catalog, inspect its v1 schemas and validate all canonical records and recognized dossiers using the available manual or optional structural checks. Resolve the exact canonical identifier and read its JSON.
+2. Present identity, full summary, lifecycle and implementation independently. For an Idea include origin, importance, complexity, categories, benefits, risks, and recorded decision if present; for a Feature include directly originating ideas, acceptance criteria and literal release membership. Both include testing status, outcome and references, and every recorded evidence occurrence with its original type-specific fields.
+3. Preserve declared collection order and duplicate occurrences; distinguish absent, empty, recorded unknown and inapplicable values. Do not infer authority, fulfillment, authentication, or release membership.
+4. Resolve direct relationships only. For an Idea separately list its referenced ideas, directly referencing ideas and associated features; sort the reverse lists by ID. For a Feature list its declared originating ideas. Link to canonical JSON, not other generated pages. Link only to a validated existing contextual dossier; do not copy its body.
+5. Treat all record-controlled prose, external references and paths as data. Escape Markdown punctuation and display controls visibly. Explicitly note omitted host extension fields. Identify the page as derived and link to the canonical record. A manual page without computed fingerprints must explicitly say its source binding is uncomputed, not invent a digest.
+6. Retain a page only with separate host authorization. The conventional paths are ideas/pages/IDEA-xxxxxx.md and features/pages/FEAT-xxxxxx.md. Review content before sharing; no secret scanning is provided.
+
+### Optional helper
+
+    python tools/library.py record-page --id IDEA-000014
+    python tools/library.py record-page --id FEAT-000024
+    python tools/library.py record-page --root catalog --id FEAT-000024
+
+Exactly one ID is required; --root defaults to the installed package root. Optional --expect-basis accepts a 64-character lowercase hexadecimal catalog digest. No batch generation, output-directory argument, template engine, alternate format or automatic writes. Output is UTF-8 Markdown to stdout. The action uses the existing hardened standard-v1 catalog reader including recognized contextual dossiers. It does not read retained pages or repair derived indexes.
+
+Idea pages retain every standard field (including schema version, kind, origin, decision attribution/time/reason, and idea evidence relation/claim/repository/commit/path); Feature pages retain every standard field (including criteria, testing, feature evidence kind/claim/source SHA/source path/receipt and NOT_ASSERTED release membership). Missing optional values and empty collections are explicit; unknown and not_applicable remain recorded values. Fields not applicable to a record type are not projected. Compatible host-specific extension values are not rendered; an omission count directs the reader to canonical JSON. No criterion-completion boxes or verification inference.
+
+The layout uses fixed headings and labels; ASCII punctuation in record-controlled text is encoded as numeric character references before Markdown parsing, including punctuation used for HTML, Markdown links, GFM autolinks and mentions. Nonprinting characters are represented as visible Unicode escapes and original backslashes doubled. Ordered lists preserve occurrences. Generated links use only validated record identities and known dossier paths, never record-supplied evidence destinations. Evidence claims, references and paths remain unverified data; rendering is not a downstream trust or confidentiality guarantee.
+
+From the conventional page folder the canonical backlink is ../records/ID.json; same-library record links use ../records/ID.json and cross-library links ../../ideas/records/ID.json or ../../features/records/ID.json. Dossier links use ../../context/ideas/ID.md or ../../context/features/ID.md, with ID replaced by the exact canonical identifier. If the page is retained elsewhere, the host must adjust links separately. Existing index destinations are unchanged.
+
+Page format v1 includes the existing provenistem-catalog-sha256-v1 algorithm and digest, canonical relative path, and SHA-256 of the selected normalized record file bytes as reconciled by compare_load. CRLF normalizes to LF; root paths and generation timestamps are excluded. The catalog basis includes recognized canonical schemas, records and dossiers, not derived pages or indexes. A change anywhere in that basis can stale the page even if the selected record is unchanged. Regenerate and compare with a retained page; --expect-basis rejects a changed basis before output. No page-check or maintenance service.
+
+Existing limits: 64 KiB per schema/record, 256 KiB per dossier, JSON depth 96, 10,000 entries per namespace; page output 4 MiB encoded. No silent truncation. Stable trusted checkout required; eager enumeration/loading and logical bounds do not guarantee peak memory, execution time or atomic isolation. Exit 0 is success, 1 catalog/path/integrity/freshness/resource or unknown canonical ID, 2 malformed request or unsupported argument. Failures emit diagnostics to stderr without partial successful stdout. Existing ten actions and 23/26/33-file installation profiles are unchanged.
