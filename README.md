@@ -82,7 +82,7 @@ This documentation describes the integrated product checkpoint. A checkpoint doe
 
 ## Licensing
 
-The product documentation above describes the historical .16 checkpoint. For the .21 non-operative licensing candidate, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. New restrictive expression, exact wording and distribution remain separately gated; no new grant or release is asserted.
+The product documentation above describes the historical .16 checkpoint. For the .21 rights-holder-approved licensing terms, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
 
 ## Engineering ecosystem
 

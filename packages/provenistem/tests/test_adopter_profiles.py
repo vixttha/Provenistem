@@ -135,7 +135,7 @@ class AdopterProfiles(unittest.TestCase):
                 line = next(line for line in text.splitlines()
                             if "Copy " in line and "\x60ideas/\x60" in line)
                 # Review documentation must not authorize an actual installation.
-                gate = "**Review-only source: do not install or upgrade from this .21 candidate.**"
+                gate = "**Authorization boundary: do not install or upgrade from a review-only source.**"
                 self.assertIn(gate, text)
                 self.assertLess(text.index(gate), text.index(line))
                 authority = text[text.index(gate):text.index(line)]

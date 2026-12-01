@@ -1,18 +1,24 @@
 # Provenistem — License Scope and Supplemental Installation Permission
 
 **Specification:** PROV-LIC-021 Revision 1  
-**Status:** PROPOSED — NOT OPERATIVE  
-**Authority:** Subject to explicit rights-holder approval, exact scope acceptance and authorized distribution.
+**Status:** RIGHTS-HOLDER APPROVED TERMS — EFFECTIVE FOR SEPARATELY AUTHORIZED DISTRIBUTIONS ONLY  
+**Authority:** PROV-LIC-021 Revision 1; bounded owner declaration, rights actually held or authorized to grant. A review checkout is not an authorized distribution.
 
 ## 1. License scope
 
-Provenistem proposes PolyForm Strict License 1.0.0 as its prospective primary licensing model for original, protectable expression expressly identified in an approved rights schedule, to the extent that the licensor holds or is authorized to grant the applicable rights. The standard PolyForm Strict text remains unmodified. The root LICENSE in this review candidate is a proposed primary license, not an activation of new terms.
+For an officially authorized distribution of this licensing revision, Provenistem licenses the expressly scheduled original protectable expression under PolyForm Strict License 1.0.0, solely to the extent the licensor holds or is authorized to grant the applicable rights. The standard PolyForm Strict text remains unmodified. The primary LICENSE does not extend restrictive terms to the rest of the repository or displace prior grants.
 
-The rights schedule must identify covered paths, reviewed revisions, covered portions, exclusions and integrity bindings. No file, contribution or repository becomes subject to a new restrictive grant solely by proximity. Previously granted MIT permissions remain unaffected. Applicable MIT copyright and permission notices are preserved in MIT-LICENSE.md. Previously licensed expression incorporated into later versions retains its applicable prior permissions.
+The source rights schedule identifies covered paths, exact reviewed blobs, covered portions, exclusions and integrity bindings. The portable scope is defined below so a recipient need not retrieve the development repository. No file, contribution or repository becomes subject to a new restrictive grant solely by proximity. Previously granted MIT permissions remain unaffected. Applicable MIT copyright and permission notices are preserved in MIT-LICENSE.md. Previously licensed expression incorporated into later versions retains its applicable prior permissions.
 
 The accepted MIT baseline is 4b57d194e8f79351dd41a548e7c0a574c97ecb94; the preserved .20 production baseline is 5a34c56647466a446c5eda7efed8a97fecf262c3. The existing scheduled module tools/license_guard.py (package-relative; packages/provenistem/tools/license_guard.py in source), origin bae5899a180ae52e05c896d758d01967e0d28a87, blob 7aff9c547bc2a8c529346a5ada90b538ba9480cb, SHA-256 50b0d06b0ec8e6e92e85e6d9ed256d9ffdd599b3fdf8ab2962585ad7fa4b80bf, retains its previous scope and unchanged-installation permission under the .20 notice. The Basic profile contains no license_guard module. No prior grant is displaced by this review.
 
-The only additional prospective scope candidates (package-relative) are tools/adopter.py, tests/test_adopter_profiles.py, README.md and docs/ADOPTION.md, solely for new original protectable .21 expression to the extent of actual rights held. All previous expression in these files retains applicable prior rights. No additional portion is approved or operative. The final exact rights schedule and wording require separate rights-holder acceptance. Other new material is outside the proposed restrictive schedule and requires a rights disposition before distribution.
+The additional restrictive scope is limited to the following package-relative portions, only original protectable expression newly introduced in .21 and confirmed within the rights-holder's actual authority. Line references delimit the reviewed portions in this exact licensing revision, not copyright claims over every line:
+
+- RS-003: tests/test_adopter_profiles.py, lines 137–153 and 787–845 (new documentation assertions and seven new regression methods only).
+- RS-004: README.md, lines 20–22 and 100 (new original expression in revision-specific adoption and licensing instructions only).
+- RS-005: docs/ADOPTION.md, lines 6–8, 11, 25, 27, 37, 41 and 51 (new original expression in adoption and licensing instructions only).
+
+Exclude all prior expression, functional constants, routine assertions, methods, procedures, facts, necessary instructions, third-party and shared material, unprotectable expression, and unresolved rights. The revised numerical counts and digest constants are not exclusively claimed. RS-002 (tools/adopter.py) has no new restrictive scope. All prior applicable MIT grants remain intact. Newly authored protectable material not within the restricted portions is licensed under the MIT terms reproduced in MIT-LICENSE.md to the extent of the licensor's authority; preserve all applicable third-party terms. For that new MIT-covered material: Copyright (c) 2026 Provenistem contributors. Unconfirmed rights are not purportedly granted; material requiring unresolved permission is excluded from authorized distribution until resolved. No independent title, human authorship, patent or commercial clearance is certified.
 
 ### Preserved prior permission (RS-001 only; historical .20 terms)
 
@@ -22,9 +28,9 @@ For purposes permitted by PolyForm Strict 1.0.0, the licensor additionally permi
 
 ## 2. Supplemental unchanged installation permission
 
-For purposes permitted under PolyForm Strict License 1.0.0, the licensor proposes to additionally permit recipients to reproduce and retain an unchanged, officially authorized, revision-pinned Provenistem package in a dedicated Provenistem branch of a repository they control, whether private or public.
+For purposes permitted under PolyForm Strict License 1.0.0, the licensor additionally permits recipients to reproduce and retain an unchanged, officially authorized, revision-pinned Provenistem package in a dedicated Provenistem branch of a repository they control, whether private or public.
 
-This proposed supplemental permission covers installation and normal operation of an authorized unchanged package; retention of necessary working, backup and archival copies for permitted purposes; replacement with another unchanged officially authorized revision; and public repository hosting, including viewing and forking permissions required by the applicable hosting platform's terms.
+This supplemental permission covers installation and normal operation of an authorized unchanged package; retention of necessary working, backup and archival copies for permitted purposes; replacement with another unchanged officially authorized revision; and public repository hosting, including viewing and forking permissions required by the applicable hosting platform's terms.
 
 Recipients must preserve applicable license files, scope notices, prior notices and required third-party attributions. This permission does not provide general redistribution, modification, resale, sublicensing or commercial-use rights beyond those independently granted by another applicable license, separate written permission or applicable law. Nothing in this supplemental permission restricts previously granted MIT rights.
 
@@ -50,9 +56,9 @@ Nothing in these terms restricts a rights holder's lawful reuse of their own mat
 
 ## 6. Exclusions
 
-The proposed restrictive grant excludes prior MIT rights; third-party material governed by separate terms; unrelated branches and companion products; adopter-owned records and independent works; shared engineering material with preserved prior permissions (including the six engineering laws); ideas, methods, procedures and other unprotectable material; AI-generated expression for which copyright protection or ownership has not been established; and trademarks, branding assets or artwork unless separately scheduled under established rights.
+The restrictive grant excludes prior MIT rights; third-party material governed by separate terms; unrelated branches and companion products; adopter-owned records and independent works; shared engineering material with preserved prior permissions (including the six engineering laws); ideas, methods, procedures and other unprotectable material; AI-generated expression for which copyright protection or ownership has not been established; and trademarks, branding assets or artwork unless separately scheduled under established rights.
 
-The standard PolyForm text retains its upstream reproduction permission. Nothing limits fair use, statutory rights or independently valid permissions. Upstream CI and audit material is outside the proposed restrictive portable scope. No exclusive ownership or patent clearance is asserted.
+The standard PolyForm text retains its upstream reproduction permission. Nothing limits fair use, statutory rights or independently valid permissions. Upstream CI and audit material is outside the restrictive portable scope and follows the MIT disposition above to the extent rights are held. No exclusive ownership or patent clearance is asserted.
 
 ## 7. Distribution integrity
 
@@ -62,4 +68,4 @@ No mandatory licensing server, activation mechanism, account registration, telem
 
 ## 8. Approval boundary
 
-This proposed notice is not a new license grant. It becomes eligible for operative publication only after explicit rights-holder confirmation, approval of exact covered expression and legal wording, qualification of the exact engineering candidate and separate authorization of distribution. A passing test, pull request, merge candidate or historical receipt does not independently grant licensing or distribution authority. Synthetic copy and upgrade checks are test fixtures only.
+These rights-holder-approved terms govern only an officially authorized exact distribution of this licensing revision. The public review checkout and qualification fixtures are not authorized distributions of the new grant; approval of these terms does not itself authorize merge, publication, installation or upgrade. Preserve independently valid prior rights, statutory rights and applicable hosting permissions. A passing test, pull request, primary license file, preflight or historical receipt does not establish distribution authorization. Separate exact-revision integration and distribution approval is required. Synthetic copy and upgrade checks are test fixtures only.

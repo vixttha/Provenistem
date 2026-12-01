@@ -4,7 +4,7 @@
 
 ## Zero-install copy
 
-**Review-only source: do not install or upgrade from this .21 candidate.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
+**Authorization boundary: do not install or upgrade from a review-only source.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
 
 **This is a draft procedure; it is not a receipt for a completed fresh-adopter test.** Before copying, inspect the host's governing instructions, all proposed copy paths (including documentation, license, templates, tools and tests). Select a new isolated destination or stop for human-owned reconciliation; do not merge independent canonical registries automatically.
 
@@ -34,7 +34,7 @@ Provenistem is an isolated, optional Ideas + Features product. Installing it doe
 
 ## Prospective licensing and adoption
 
-Keep the [primary Strict text](../LICENSE), [preserved MIT notice](../MIT-LICENSE.md), [namespaced Strict text](../PROVENISTEM-LICENSE.md) and [scope notice](../PROVENISTEM-NOTICE.md) together. This .21 review candidate is non-operative. Prior MIT grants and the previously scheduled module's scope survive. New restrictive expression and distribution require separate owner rights approval. A historical upstream package LICENSE may be replaced only after explicit adopter review, with its exact MIT bytes preserved at MIT-LICENSE.md; an unrelated or locally modified host license or conflicting preserved notice must remain untouched. Use the matching source revision's planner. Digests are not authorization or authentication.
+Keep the [primary Strict text](../LICENSE), [preserved MIT notice](../MIT-LICENSE.md), [namespaced Strict text](../PROVENISTEM-LICENSE.md) and [scope notice](../PROVENISTEM-NOTICE.md) together. The approved notice governs separately authorized exact distributions; a review checkout is not installation or distribution authority. Prior MIT grants and the previously scheduled module's scope survive. Only the specified new protectable expression within confirmed rights is restricted. A historical upstream package LICENSE may be replaced only after explicit adopter review, with its exact MIT bytes preserved at MIT-LICENSE.md; an unrelated or locally modified host license or conflicting preserved notice must remain untouched. Use the matching source revision's planner. Digests are not authorization or authentication.
 
 ## Optional host-owned contextual dossiers
 

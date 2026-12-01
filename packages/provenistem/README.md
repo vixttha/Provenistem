@@ -17,7 +17,7 @@ A human can use the files directly in GitHub. An LLM can read and suggest edits 
 
 ## Quick use (GitHub website only)
 
-**Review-only source: do not install or upgrade from this .21 candidate.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
+**Authorization boundary: do not install or upgrade from a review-only source.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
 
 1. Copy `README.md`, `LICENSE`, `MIT-LICENSE.md`, `PROVENISTEM-LICENSE.md`, `PROVENISTEM-NOTICE.md`, `LIBRARY-AGENT-GUIDE.md`, `ideas/`, `features/`, `docs/`, and `templates/` into one isolated, collision-free library root. Select the matching authorized portable package directory (`packages/provenistem/` in the development repository) containing this complete legal bundle as the copy source. The agent guide and example templates are optional to **use**; keep the files so all included links resolve. Preserve the [MIT license](MIT-LICENSE.md) and its copyright and permission notices. Never overwrite existing paths. See [adoption instructions](docs/ADOPTION.md).
 2. For a new idea, copy [the example](templates/idea.example.json) into `ideas/records/IDEA-000001.json`, edit its ID, title, and facts. For a new feature, use [the feature example](templates/feature.example.json) at `features/records/FEAT-000001.json`. Use the next unused ID, never recycle an ID.
@@ -97,7 +97,7 @@ Installation convention: human or agent selects a reviewed exact source SHA, che
 
 ## Prospective licensing and adoption
 
-Keep [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), [namespaced Strict text](PROVENISTEM-LICENSE.md) and [scope and installation notice](PROVENISTEM-NOTICE.md) together. The .21 candidate is non-operative: prior MIT rights and the existing scheduled module's scope survive, and new restrictive expression requires separate exact rights-holder approval. Use the matching revision's planner; digests are consistency checks only. No actual installation or distribution of this candidate is authorized.
+Keep [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), [namespaced Strict text](PROVENISTEM-LICENSE.md) and [scope and installation notice](PROVENISTEM-NOTICE.md) together. The approved notice defines the limited restrictive scope and MIT treatment for other new protectable material, to the extent rights are held. Prior MIT rights and the existing scheduled module's scope survive. Use the matching revision's planner; digests are consistency checks only. These terms apply to separately authorized exact distributions, not permission to install or distribute a review checkout.
 
 
 ### Optional relationship views (repository-native)
