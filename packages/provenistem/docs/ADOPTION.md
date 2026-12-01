@@ -3,6 +3,9 @@
 **Purpose:** track project Ideas & Features and their status/progress, nothing broader. See [the owner-locked product scope](PRODUCT-SCOPE-LOCK.md).
 
 ## Zero-install copy
+
+**Review-only source: do not install or upgrade from this .21 candidate.** The copy procedure below applies only to a separately owner-authorized exact source revision; disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
+
 **This is a draft procedure; it is not a receipt for a completed fresh-adopter test.** Before copying, inspect the host's governing instructions, all proposed copy paths (including documentation, license, templates, tools and tests). Select a new isolated destination or stop for human-owned reconciliation; do not merge independent canonical registries automatically.
 
 Use GitHub's web UI, Git, or whatever file tooling is already available. Copy `README.md`, `LICENSE`, `MIT-LICENSE.md`, `PROVENISTEM-LICENSE.md`, `PROVENISTEM-NOTICE.md`, `LIBRARY-AGENT-GUIDE.md`, `ideas/`, `features/`, `docs/`, and `templates/` into one isolated, collision-free library root. Select the reviewed portable package directory (`packages/provenistem/` in the development repository) as the copy source. Select an explicitly authorized host destination. Keep the blank `records/` folders (represented by `.gitkeep`). Retain the [preserved MIT notice](../MIT-LICENSE.md) and its copyright and permission notices. The agent guide and example templates are optional to use; you can create records manually according to the schemas. Keep the complete basic copy for working relative links.

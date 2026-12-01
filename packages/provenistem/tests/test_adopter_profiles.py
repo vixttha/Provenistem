@@ -134,6 +134,12 @@ class AdopterProfiles(unittest.TestCase):
                 text = (ROOT / document).read_text(encoding="utf-8")
                 line = next(line for line in text.splitlines()
                             if "Copy " in line and "\x60ideas/\x60" in line)
+                # Review documentation must not authorize an actual installation.
+                gate = "**Review-only source: do not install or upgrade from this .21 candidate.**"
+                self.assertIn(gate, text)
+                self.assertLess(text.index(gate), text.index(line))
+                self.assertIn("only to a separately owner-authorized exact source revision",
+                              text[text.index(gate):text.index(line)])
                 # Verify the preservation instruction targets the historical MIT
                 # bytes, not merely an existing relative link to the primary license.
                 label = r"\[(?:MIT license|preserved MIT notice)\]\(([^)]+)\)"

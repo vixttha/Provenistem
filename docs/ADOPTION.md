@@ -4,6 +4,8 @@ Historical orientation for product v0.0.2.16; the copy inventory below describes
 
 ## Copy profiles
 
+**Review-only source: do not install or upgrade from this .21 candidate.** The copy procedure below applies only to a separately owner-authorized exact source revision; disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
+
 | Profile | Blank files | Included |
 | --- | --- | --- |
 | Basic | 24 | Manual records, schemas, guides, templates and licenses |
