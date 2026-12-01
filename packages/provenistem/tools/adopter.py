@@ -8,7 +8,6 @@ This is NOT an atomic safeguard against concurrent filesystem changes.
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import stat
@@ -164,17 +163,15 @@ def verify_managed_directories(source, names):
         folder = source / directory
         if library.has_link_component(source, folder) or not folder.is_dir():
             raise ValueError(f"source section absent or linked: {directory.as_posix()}")
-        with os.scandir(folder) as entries:
-            for entry in entries:
-                if entry.name not in allowed:
-                    raise ValueError(f"unexpected managed source entry under {directory.as_posix()}")
+        for entry in folder.iterdir():
+            if entry.name not in allowed:
+                raise ValueError(f"unexpected managed source entry under {directory.as_posix()}")
     # A case-insensitive filesystem must not accept a misspelled root member.
     top = {Path(name).parts[0] for name in names}
     folded = {name.casefold() for name in top}
-    with os.scandir(source) as entries:
-        for entry in entries:
-            if entry.name.casefold() in folded and entry.name not in top:
-                raise ValueError("ambiguous managed source root entry")
+    for entry in source.iterdir():
+        if entry.name.casefold() in folded and entry.name not in top:
+            raise ValueError("ambiguous managed source root entry")
 
 
 def verify_payload(path, row):

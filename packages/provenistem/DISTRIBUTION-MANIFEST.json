@@ -34,8 +34,8 @@
     {
       "group": "basic",
       "path": "README.md",
-      "sha256": "223bb893b3c532b8eaa32cdb2673f402427bad94a50c8205a98121c5ccca117b",
-      "size_bytes": 30200
+      "sha256": "8b6965eb6975a7f235378d73687c12bc98f4ad98df5b6e1a092b50ec792cbc73",
+      "size_bytes": 30263
     },
     {
       "group": "basic",
@@ -190,8 +190,8 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "d3f727c58a0888a295311befaa1f2074eb8646b80c22b71acbe029c41b73979d",
-      "size_bytes": 16344
+      "sha256": "6c1d488e8b64f9749fd7a4f6539c03aa3518a5c9cee175e581b42770d8b147d1",
+      "size_bytes": 16244
     },
     {
       "group": "tools",
