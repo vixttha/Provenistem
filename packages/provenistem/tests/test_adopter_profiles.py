@@ -191,6 +191,10 @@ class AdopterProfiles(unittest.TestCase):
                                    for item in inventory)}
                 self.assertEqual(expected, set(BASIC_PATHS))
                 self.assertIn("only the manifest-listed paths", line)
+                self.assertIn("python -B -m unittest discover -s tests -v", text)
+                self.assertNotIn("python -m unittest discover -s tests -v", text)
+                self.assertIn("recreate the disposable clean copy", text)
+                self.assertIn("`-B` does not remove existing caches", text)
                 for name in BASIC_PATHS:
                     target = dest / name
                     target.parent.mkdir(parents=True, exist_ok=True)
@@ -1030,7 +1034,7 @@ class AdopterProfiles(unittest.TestCase):
     def test_manifest_extra_managed_directory_rejected(self):
         source = self.manifest_fixture()
         for folder in ("ideas/schema/extra", "features/pages", "templates/hidden", "docs/extra",
-                       "tools/extra", "tests/extra"):
+                       "tools/extra", "tests/extra", "tests/__pycache__"):
             path = source / folder
             path.mkdir()
             self.assert_manifest_blocked(source)

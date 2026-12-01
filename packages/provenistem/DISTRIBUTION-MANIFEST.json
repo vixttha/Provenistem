@@ -34,14 +34,14 @@
     {
       "group": "basic",
       "path": "README.md",
-      "sha256": "8b6965eb6975a7f235378d73687c12bc98f4ad98df5b6e1a092b50ec792cbc73",
-      "size_bytes": 30263
+      "sha256": "0a439fc91a69d5153b69a79015d42d1202f4f9e16b639a04f9aa5e302ca944a7",
+      "size_bytes": 30471
     },
     {
       "group": "basic",
       "path": "docs/ADOPTION.md",
-      "sha256": "9ecb8ce2bb4a333b475e6eec5c4c37e43340e4d3ebfa55883ac8a47e5ffddaa1",
-      "size_bytes": 12623
+      "sha256": "94eb0c8e35f1ff697c77465b8083251ef9d7c763fb8c9da4e9de3b75ea2142c8",
+      "size_bytes": 12831
     },
     {
       "group": "basic",
@@ -148,8 +148,8 @@
     {
       "group": "full",
       "path": "tests/test_adopter_profiles.py",
-      "sha256": "0b5892b63069882624defe0402511da60b9d65f12157fd85380b4fddb0e17fe6",
-      "size_bytes": 57903
+      "sha256": "8d6caefee6ff43c4d3c125606ce23e49b78cd3fe17d2ffe1da3bf65910b93a84",
+      "size_bytes": 58238
     },
     {
       "group": "full",
