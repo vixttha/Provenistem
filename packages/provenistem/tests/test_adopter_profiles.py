@@ -697,5 +697,29 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(snapshot(self.host), before)
 
 
+    def test_record_page_standalone_profiles_and_host_preservation(self):
+        row = self.example("idea")
+        self.put("ideas",row)
+        retained = self.host / "ideas/pages/IDEA-000001.md"
+        retained.parent.mkdir(parents=True)
+        retained.write_text("Host-retained stale page. Do not overwrite.",encoding="utf-8")
+        unrelated = self.host / "capture/proposal.json"
+        unrelated.parent.mkdir(parents=True)
+        unrelated.write_text("Host-owned packet.",encoding="utf-8")
+        before = {p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()}
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.record_page(["--root",str(self.host),"--id",row["id"]]),0)
+        self.assertIn("[Canonical JSON](../records/IDEA-000001.json)",output.getvalue())
+        self.assertNotIn("Host-retained stale page",output.getvalue())
+        for profile,count in (("basic",23),("tools",26),("full",33),("auto",33)):
+            with self.subTest(profile=profile):
+                files = adopter.candidates(ROOT,profile)
+                self.assertEqual(len(files),count)
+                self.assertEqual(Path("tools/library.py") in files,profile != "basic")
+                self.assertFalse(adopter.plan(ROOT,self.host,profile)["writes"])
+        self.assertEqual({p.relative_to(self.host):p.read_bytes() for p in self.host.rglob("*") if p.is_file()},before)
+
+
 if __name__ == "__main__":
     unittest.main()

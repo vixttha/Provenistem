@@ -2265,5 +2265,142 @@ class LibraryTemplateTests(unittest.TestCase):
                          {state for state, _ in states})
 
 
+    def record_page_cli(self, ident, *flags, root=None, expected=0):
+        cmd = [sys.executable, "-B", str(ROOT / "tools/library.py"), "record-page",
+               "--root", str(root or self.root), "--id", ident, *flags]
+        result = subprocess.run(cmd, capture_output=True)
+        self.assertEqual(result.returncode, expected, result.stderr.decode("utf-8", errors="replace"))
+        if expected:
+            self.assertEqual(result.stdout, b"")
+            self.assertTrue(result.stderr)
+        return result.stdout.decode("utf-8")
+
+    def test_record_page_idea_complete_fields_decision_and_evidence(self):
+        import html
+        row = example("idea")
+        row.update(lifecycle_status="adopted", implementation_status="not_applicable",
+                   title="Readable idea title", summary="Complete recorded summary.",
+                   importance="unknown", complexity="high",
+                   categories=["First category", "Second category"],
+                   benefits=["First benefit", "Second benefit"], risks=["Recorded risk"],
+                   decision={"decided_by":"owner", "decided_at":"2026-01-01T12:34:56Z",
+                             "reason":"Recorded decision reason"},
+                   testing={"status":"tested", "outcome":"mixed", "refs":["First reference", "Second reference"]})
+        row["origin"] = {"created_by":"joint", "source":"Recorded source attribution"}
+        item = {"relation":"contradicts", "claim":"Recorded contrary evidence",
+                "repository":"example/repo", "commit":"a"*40, "path":"notes/evidence.md"}
+        row["evidence"] = [item, dict(item)]
+        self.write("ideas", row)
+        page = html.unescape(self.record_page_cli(row["id"]))
+        for expected in ("Schema version:** 1", "Kind:** process", "Complete recorded summary.",
+                         "Lifecycle:** adopted", "Implementation:** not_applicable",
+                         "recorded as inapplicable", "Created by:** joint", "Recorded source attribution",
+                         "Importance:** unknown", "Complexity:** high", "Recorded risk",
+                         "Decided by:** owner", "2026-01-01T12:34:56Z", "Recorded decision reason",
+                         "Status:** tested", "Outcome:** mixed", "Relation:** contradicts",
+                         "example/repo", "a"*40, "notes/evidence.md", "not independent verification or authorization"):
+            self.assertIn(expected, page)
+        for first, second in (("First category","Second category"),("First benefit","Second benefit"),
+                              ("First reference","Second reference"),("Occurrence 1","Occurrence 2")):
+            self.assertLess(page.index(first), page.index(second))
+        self.assertEqual(page.count("Recorded contrary evidence"), 2)
+        self.assertNotIn("## Release membership", page)
+
+    def test_record_page_feature_complete_fields_and_multiplicity(self):
+        import html
+        row = example("feature")
+        row.update(lifecycle_status="verified", implementation_status="implemented",
+                   acceptance_criteria=["First criterion", "Second criterion", "First criterion"],
+                   testing={"status":"tested", "outcome":"pass", "refs":["CI ref", "CI ref"]})
+        item = {"kind":"test", "claim":"Recorded test result", "source_sha":"b"*40,
+                "source_path":"tests/example.py", "receipt":"https://example.invalid/receipt"}
+        row["evidence"] = [item, dict(item)]
+        self.write("features", row)
+        page = html.unescape(self.record_page_cli(row["id"]))
+        for expected in ("Kind:** capability", "Lifecycle:** verified", "Implementation:** implemented",
+                         "Outcome:** pass", "Recorded value:** NOT_ASSERTED", "not fulfillment",
+                         "Source SHA:** " + "b"*40, "tests/example.py", item["receipt"]):
+            self.assertIn(expected, page)
+        self.assertIn("1. First criterion\n2. Second criterion\n3. First criterion", page)
+        self.assertIn("1. CI ref\n2. CI ref", page)
+        self.assertEqual(page.count("Recorded test result"), 2)
+        self.assertNotIn("- [x]", page)
+        self.assertNotIn("## Recorded decision", page)
+
+    def test_record_page_direct_reverse_dossier_and_relative_paths(self):
+        import posixpath
+        import re
+        a = example("idea")
+        a["related_ideas"] = ["IDEA-000003", "IDEA-000002"]
+        b = example("idea")
+        b["id"] = "IDEA-000002"
+        b["related_ideas"] = [a["id"]]
+        c = example("idea")
+        c["id"] = "IDEA-000003"
+        self.write("ideas", a)
+        self.write("ideas", b)
+        self.write("ideas", c)
+        feature = example("feature")
+        feature["idea_ids"] = [a["id"], c["id"]]
+        self.write("features", feature)
+        dossier = self.root / "context/ideas/IDEA-000001.md"
+        dossier.parent.mkdir(parents=True)
+        dossier.write_text("# IDEA-000001 — Context\n\n[Canonical record](../../ideas/records/IDEA-000001.json)\n\nPRIVATE BODY NOT PROJECTED.\n", encoding="utf-8")
+        page = self.record_page_cli(a["id"])
+        declared = page.split("## Directly referenced ideas", 1)[1].split("##", 1)[0]
+        self.assertLess(declared.index("IDEA-000003"), declared.index("IDEA-000002"))
+        reverse = page.split("## Directly referencing ideas", 1)[1].split("##", 1)[0]
+        self.assertIn("IDEA-000002", reverse)
+        self.assertNotIn("IDEA-000003", reverse)
+        self.assertIn("[FEAT-000001](../../features/records/FEAT-000001.json)", page)
+        self.assertIn("[Contextual dossier](../../context/ideas/IDEA-000001.md)", page)
+        self.assertNotIn("PRIVATE BODY", page)
+        fp = self.record_page_cli(feature["id"])
+        self.assertIn("[IDEA-000001](../../ideas/records/IDEA-000001.json)", fp)
+        self.assertIn("No contextual dossier recorded.", fp)
+        for rendered, directory in ((page,"ideas/pages"), (fp,"features/pages")):
+            for dest in re.findall(r"\]\(([^)]+)\)", rendered):
+                self.assertTrue((self.root / posixpath.normpath(posixpath.join(directory,dest))).is_file(), dest)
+
+    def test_record_page_fingerprints_determinism_and_freshness(self):
+        import shutil
+        row = example("idea")
+        self.write("ideas", row)
+        source = self.root / "ideas/records/IDEA-000001.json"
+        raw = source.read_bytes().replace(b"\r\n", b"\n")
+        basis = library.compare_load(self.root, "test", None)["basis"]["digest"]
+        page = self.record_page_cli(row["id"], "--expect-basis", basis)
+        self.assertIn("Catalog fingerprint: " + basis, page)
+        self.assertIn("Normalized record SHA-256: " + hashlib.sha256(raw).hexdigest(), page)
+        self.assertEqual(page, self.record_page_cli(row["id"]))
+        source.write_bytes(raw.replace(b"\n", b"\r\n"))
+        self.assertEqual(page, self.record_page_cli(row["id"], "--expect-basis", basis))
+        with tempfile.TemporaryDirectory() as other:
+            copied = Path(other) / "copy"
+            shutil.copytree(self.root, copied)
+            self.assertEqual(page, self.record_page_cli(row["id"], root=copied))
+        self.assertIn("Not recorded", page)
+        self.assertIn("None recorded.", page)
+        self.assertIn("No host-specific extension fields omitted.", page)
+        feature = example("feature")
+        self.write("features", feature)
+        self.record_page_cli(row["id"], "--expect-basis", basis, expected=1)
+
+    def test_record_page_compatible_extensions_omitted_and_schema_drift_rejected(self):
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schema["properties"]["host_note"] = {"type":"string"}
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = example("idea")
+        row["host_note"] = "HOST EXTENSION VALUE NOT SHOWN"
+        self.write("ideas", row)
+        page = self.record_page_cli(row["id"])
+        self.assertIn("1 host-specific extension field(s) omitted", page)
+        self.assertNotIn(row["host_note"], page)
+        schema["properties"]["schema_version"]["const"] = 2
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        self.record_page_cli(row["id"], expected=1)
+
+
 if __name__ == "__main__":
     unittest.main()

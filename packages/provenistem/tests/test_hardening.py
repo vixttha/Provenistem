@@ -877,5 +877,66 @@ class HardeningTests(unittest.TestCase):
         self.traceability_negative_cli("--format", "json", expected=1)
 
 
+    def test_record_page_invalid_usage_unknown_ids_and_prior_action_isolation(self):
+        for flags in ((), ("--id","../outside"), ("--id","idea-000001"),
+                      ("--id","IDEA-000001","--expect-basis","bad"),
+                      ("--id","IDEA-000001","--format","json"),
+                      ("--id","IDEA-000001","--output","file.md")):
+            with self.subTest(flags=flags):
+                self.traceability_negative_cli(*flags, action="record-page", expected=2)
+        self.traceability_negative_cli("--id","IDEA-999999", action="record-page", expected=1)
+        self.traceability_negative_cli("--id","IDEA-000001","--expect-basis","b"*64,
+                                       action="record-page", expected=1)
+        self.traceability_negative_cli("--id","IDEA-000001","--output","file.md",
+                                       action="search", expected=2)
+
+    def test_record_page_complete_catalog_validation_and_output_refusal(self):
+        row = self.example("idea")
+        self.write("ideas", row)
+        invalid = self.example("feature")
+        invalid["idea_ids"] = ["IDEA-999999"]
+        self.write("features", invalid)
+        self.traceability_negative_cli("--id",row["id"], action="record-page", expected=1)
+        (self.root / "features/records/FEAT-000001.json").unlink()
+        output, diagnostic = io.StringIO(), io.StringIO()
+        with patch.object(library, "RECORD_PAGE_MAX_OUTPUT", 1):
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(diagnostic):
+                self.assertEqual(library.record_page(["--root",str(self.root),"--id",row["id"]]), 1)
+        self.assertEqual(output.getvalue(), "")
+        self.assertIn("4 MiB", diagnostic.getvalue())
+
+    def test_record_page_record_controlled_markdown_is_inert_in_all_contexts(self):
+        import html
+        payload = "A # heading\n- [x] [link](https://evil.invalid) ![image](https://evil.invalid/img) <script> &lt; @user www.evil.invalid a@evil.invalid #123 \u202e \x60code\x60 \\ literal"
+        row = self.example("idea")
+        row["title"] = payload
+        row["summary"] = payload
+        row["origin"]["source"] = payload
+        row["benefits"] = [payload]
+        row["evidence"] = [{"relation":"context","claim":payload,"repository":"example/repo",
+                            "commit":"a"*40,"path":"notes/example.md"}]
+        self.write("ideas", row)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.record_page(["--root",str(self.root),"--id",row["id"]]), 0)
+        page = output.getvalue()
+        for unsafe in ("<script>", "[link](", "![image](", "https://evil.invalid", "@user",
+                       "www.evil.invalid", "a@evil.invalid", "#123", "\u202e", "\n- [x]", "\x60code\x60"):
+            self.assertNotIn(unsafe,page)
+        decoded = html.unescape(page)
+        self.assertIn(r"A # heading\u000a- [x]", decoded)
+        self.assertIn(r"\u202e", decoded)
+        self.assertIn(r"\\ literal", decoded)
+        self.assertIn("[Canonical JSON](../records/IDEA-000001.json)",page)
+
+    def test_record_page_rejects_invalid_unselected_dossier(self):
+        row = self.example("idea")
+        self.write("ideas",row)
+        folder = self.root / "context/features"
+        folder.mkdir(parents=True)
+        (folder / "FEAT-000099.md").write_text("Orphan context",encoding="utf-8")
+        self.traceability_negative_cli("--id",row["id"],action="record-page",expected=1)
+
+
 if __name__ == "__main__":
     unittest.main()

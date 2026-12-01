@@ -218,3 +218,15 @@ Markdown is the default; JSON contains the same report. Use --root to select an 
 The seven observations are no_originating_idea, implementation_not_planned, implementation_incomplete, no_recorded_evidence, no_implementation_evidence, testing_incomplete and testing_nonpass. They are deterministic descriptions of recorded fields, may overlap, and are not severity ratings. Existing catalog validation remains authoritative and is never weakened to create a matrix row.
 
 The matrix does not authenticate evidence, infer acceptance-criteria fulfillment, grant approval, calculate completion scores or change release membership. Recorded release membership remains NOT_ASSERTED. See the Feature traceability matrix v1 section in LIBRARY-AGENT-GUIDE.md for the complete manual procedure, filters, report contract, digest binding, resource limits and failure behavior.
+
+### Optional human-readable record pages
+
+Read one complete standard Idea or Feature as a derived Markdown page. The canonical JSON remains authoritative; the page includes separate recorded statuses, type-specific fields, direct/reverse relationships as applicable, recorded criteria and evidence, dossier availability and canonical backlinks. Dossier bodies and compatible host-specific extension values are not copied. Record-controlled text is rendered as data, not active links or instructions.
+
+Manual reading and authorized manual page preparation work without Python. Tools and Full include the optional helper:
+
+    python tools/library.py record-page --id IDEA-000014
+    python tools/library.py record-page --id FEAT-000024
+    python tools/library.py record-page --root catalog --id FEAT-000024
+
+The helper validates the complete existing standard-v1 catalog and renders one Markdown page to stdout without writing files. Pages include the catalog fingerprint and normalized record digest; use --expect-basis to reject stale inputs. Optional host-authorized retention at ideas/pages/ID.md or features/pages/ID.md (where ID is the exact record identifier) is a convention, not new canonical storage. Existing indexes and profiles stay unchanged. The page does not verify evidence or authorize implementation or release. See [Human-readable record pages v1](LIBRARY-AGENT-GUIDE.md#human-readable-record-pages-v1) for the manual procedure, field and navigation contract, freshness and limits.
