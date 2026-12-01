@@ -17,7 +17,7 @@ A human can use the files directly in GitHub. An LLM can read and suggest edits 
 
 ## Quick use (GitHub website only)
 
-1. Copy `README.md`, `LICENSE`, `PROVENISTEM-LICENSE.md`, `PROVENISTEM-NOTICE.md`, `LIBRARY-AGENT-GUIDE.md`, `ideas/`, `features/`, `docs/`, and `templates/` into one isolated, collision-free library root. Select the reviewed portable package directory (`packages/provenistem/` in the development repository) as the copy source. The agent guide and example templates are optional to **use**; keep the files so all included links resolve. Preserve the [MIT license](LICENSE) and its copyright and permission notices. Never overwrite existing paths. See [adoption instructions](docs/ADOPTION.md).
+1. Copy `README.md`, `LICENSE`, `MIT-LICENSE.md`, `PROVENISTEM-LICENSE.md`, `PROVENISTEM-NOTICE.md`, `LIBRARY-AGENT-GUIDE.md`, `ideas/`, `features/`, `docs/`, and `templates/` into one isolated, collision-free library root. Select the reviewed portable package directory (`packages/provenistem/` in the development repository) as the copy source. The agent guide and example templates are optional to **use**; keep the files so all included links resolve. Preserve the [MIT license](LICENSE) and its copyright and permission notices. Never overwrite existing paths. See [adoption instructions](docs/ADOPTION.md).
 2. For a new idea, copy [the example](templates/idea.example.json) into `ideas/records/IDEA-000001.json`, edit its ID, title, and facts. For a new feature, use [the feature example](templates/feature.example.json) at `features/records/FEAT-000001.json`. Use the next unused ID, never recycle an ID.
 3. Link features to existing ideas by `idea_ids`; keep decisions, implementation, tests, and release claims separate.
 4. Edit or regenerate `INDEX.md` as a **read-only view** of records; records always prevail if an index becomes stale. An optional standard-library-only Python helper can validate and generate indexes, but is *not required*.
@@ -95,7 +95,7 @@ Installation convention: human or agent selects a reviewed exact source SHA, che
 
 ## Prospective licensing and adoption
 
-Keep the [MIT license](LICENSE), [PolyForm Strict text](PROVENISTEM-LICENSE.md) and [scope and installation notice](PROVENISTEM-NOTICE.md) together. The notice schedules only one newly authored optional verification module; prior MIT rights and adopter-owned records remain unaffected. Terms apply to owner-authorized distributions, not review candidates. For a forward upgrade use the planner from the selected new revision, inspect all actions and preserve host files. Earlier planners do not know the new inventory; use the matching historical tool only with its historical source. A matching digest is not a legal authorization or an independent authenticity proof.
+Keep [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), [namespaced Strict text](PROVENISTEM-LICENSE.md) and [scope and installation notice](PROVENISTEM-NOTICE.md) together. The .21 candidate is non-operative: prior MIT rights and the existing scheduled module's scope survive, and new restrictive expression requires separate exact rights-holder approval. Use the matching revision's planner; digests are consistency checks only. No actual installation or distribution of this candidate is authorized.
 
 
 ### Optional relationship views (repository-native)

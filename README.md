@@ -82,7 +82,7 @@ This documentation describes the integrated product checkpoint. A checkpoint doe
 
 ## Licensing
 
-See the [MIT license](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/LICENSE), [PolyForm Strict text](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/PROVENISTEM-LICENSE.md) and [scope and installation notice](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/PROVENISTEM-NOTICE.md). Historical MIT grants remain intact. The prospective PolyForm Strict restriction applies only to original licensable expression in the scheduled optional module `tools/license_guard.py` (package-relative) in an owner-authorized distribution, to the extent of rights held. Other package files remain MIT-covered to the extent of rights held, except the standard license text itself. The Basic profile does not contain the restricted module. See the notice for exact supplemental installation permissions.
+The product documentation above describes the historical .16 checkpoint. For the .21 non-operative licensing candidate, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. New restrictive expression, exact wording and distribution remain separately gated; no new grant or release is asserted.
 
 ## Engineering ecosystem
 
