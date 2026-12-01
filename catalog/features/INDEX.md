@@ -14,7 +14,7 @@
 | FEAT-000008 | GitHub-web install walkthrough for humans | planned | planned |
 | FEAT-000009 | Branch-first install walkthrough for agents | planned | planned |
 | FEAT-000010 | Complete portable install manifest | proposed | not\_planned |
-| FEAT-000011 | Reusable offline project map | proposed | not\_planned |
+| FEAT-000011 | Reusable offline project map | verified | implemented |
 | FEAT-000012 | Optional derived-output receipts | proposed | not\_planned |
 | FEAT-000013 | Public adopter conformance checks | proposed | not\_planned |
 | FEAT-000014 | Clickable generated catalog indexes | verified | implemented |

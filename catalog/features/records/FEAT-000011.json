@@ -4,8 +4,8 @@
   "title": "Reusable offline project map",
   "summary": "Provide a reusable upstream generator that reads one catalog revision and outputs an offline map. The verified Veraphify workflow is adopter evidence.",
   "kind": "capability",
-  "lifecycle_status": "proposed",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
   "idea_ids": [
     "IDEA-000005",
     "IDEA-000008",
@@ -16,7 +16,16 @@
     "Preserve directed links and produce identical output for repeated runs on the same inputs."
   ],
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/Provenistem/actions/runs/46572494582",
+      "https://github.com/vixttha/Provenistem/actions/runs/46572494625",
+      "https://github.com/vixttha/Provenistem/actions/runs/46572494596",
+      "https://github.com/vixttha/Provenistem/actions/runs/46572494578",
+      "https://github.com/vixttha/Provenistem/actions/runs/46575262403",
+      "https://github.com/vixttha/Provenistem/actions/runs/46575262450"
+    ]
   },
   "evidence": [
     {
@@ -25,6 +34,41 @@
       "source_sha": "046697b9babf215b8cf1950644c5d8b8d9ba0d65",
       "source_path": ".github/workflows/provenistem-project-map.yml",
       "receipt": "https://github.com/vixttha/Veraphify/actions/runs/44687998633"
+    },
+    {
+      "kind": "implementation",
+      "claim": "Owner-approved upstream Offline Project Map PROV-OPM-020 Revision 1 merged in PR #60 with identical candidate tree c9580b012e6774b49e599cf3c6c5f2e0cb3debb3 and ordered baseline/candidate parents. Complete validated Ideas and Features projection, declared Idea categories, derived Feature origin context (not Feature category membership), directed edges, reverse navigation, isolates and deterministic offline HTML/JSON; six existing files only.",
+      "source_sha": "5a34c56647466a446c5eda7efed8a97fecf262c3",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/60"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push passed 258 source and 258 copied-package tests, 11 lifecycle and 10 modularity tests per OS; both focused output-budget and early derived expansion regressions passed; historical MIT compatibility, populated adopter and clean checkout verified. 1,074 test executions including repeats.",
+      "source_sha": "5a34c56647466a446c5eda7efed8a97fecf262c3",
+      "source_path": ".github/workflows/validate.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46575262403"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main push engineering-law contracts passed Ubuntu and Windows.",
+      "source_sha": "5a34c56647466a446c5eda7efed8a97fecf262c3",
+      "source_path": ".github/workflows/engineering-laws.yml",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46575262450"
+    },
+    {
+      "kind": "audit",
+      "claim": "Same-agent Internal Auditor and Head accepted 31/32 before integration; CodeRabbit exact-head success and bot-resolved Major finding; CR-020-001 and IA-020-001 corrected within logical 16 MiB output contract. Browser checks structural only; no strict peak-memory/runtime/browser-performance or concurrent-writer isolation guarantee; no exhaustive proof or independent attestation.",
+      "source_sha": "dd27cf53bb79b644fa52b484e98d378bb7dc51d3",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/pull/60#issuecomment-7300577915"
+    },
+    {
+      "kind": "other",
+      "claim": "Version branch v0.0.2.20 created and verified at the actual qualified production merge. Snapshot does not assert release membership. Historical Veraphify adopter evidence is retained separately and is not proof of upstream implementation.",
+      "source_sha": "5a34c56647466a446c5eda7efed8a97fecf262c3",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/tree/v0.0.2.20"
     }
   ],
   "release_membership": "NOT_ASSERTED"
