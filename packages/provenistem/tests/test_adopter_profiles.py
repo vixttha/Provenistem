@@ -842,6 +842,15 @@ class AdopterProfiles(unittest.TestCase):
             self.assertEqual(actions[name], "SAME")
         self.assertFalse(plan["writes"])
 
+    def test_manifest_extra_managed_file_rejected(self):
+        source = self.root / "extra-source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
+        (source / "templates/unexpected.txt").write_bytes(b"SYNTHETIC PRIVATE")
+        dest = self.root / "extra-dest"
+        with self.assertRaises(ValueError):
+            adopter.plan(source, dest, "full")
+        self.assertFalse(dest.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
