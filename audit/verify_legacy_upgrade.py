@@ -16,6 +16,8 @@ PREFIX = "packages/provenistem"
 NOTICES = ("LICENSE", "MIT-LICENSE.md", "PROVENISTEM-LICENSE.md", "PROVENISTEM-NOTICE.md")
 CURRENT_BASE = "5a34c56647466a446c5eda7efed8a97fecf262c3"
 CURRENT_TREE = "da9b1b4e6ebb2f9cd1aebf32f2bad253ac9c82d3"
+LICENSED_BASE = "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159"
+LICENSED_TREE = "d355da49098dff14c4241fea78510b5c1239000c"
 NEW_LEGAL = (*NOTICES[1:], "tools/license_guard.py")
 ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
 ENV.pop("PYTHONPATH", None)
@@ -101,7 +103,7 @@ def materialize(commit, expected_tree, destination, expected_count=30):
                 "unsafe legacy fixture entry: " + relative)
         files[relative] = git("cat-file", "blob", blob)
     require(len(files) == expected_count and "LICENSE" in files and
-            "MIT-LICENSE.md" not in files, "wrong legacy inventory")
+            ("MIT-LICENSE.md" in files) == (expected_count == 34), "wrong legacy inventory")
     if expected_count == 30:
         require(all(name not in files for name in NEW_LEGAL), "unexpected legacy legal files")
     else:
@@ -236,6 +238,7 @@ def verify():
         require(filesystem_state(host) == conflict and sentinel.read_bytes() == b"host-owned outside package\n",
                 "host-owned files changed")
     verify_current_base(source_before)
+    verify_licensed_base(source_before)
     consumer = run_python(ROOT / "examples/check_adoption.py", SOURCE)
     require(consumer.returncode == 0 and "Clean consumer adoption passed" in consumer.stdout,
             "consumer replay failed: " + consumer.stdout + consumer.stderr)
@@ -327,6 +330,86 @@ def verify_current_base(source_files):
         require(filesystem_state(host) == state and sentinel.read_bytes() == b"UNRELATED HOST LICENSE",
                 ".20 host state changed")
     print("CURRENT_BASE_UPGRADE_PASS", CURRENT_BASE, "preserved MIT and adopter records; fixture only")
+
+def verify_licensed_base(source_files):
+    """Exact .21 historical source, and disposable upgrade into current manifest revision."""
+    git("fetch", "--no-tags", "--depth=1", "origin", LICENSED_BASE)
+    require(git("rev-parse", "FETCH_HEAD").decode().strip() == LICENSED_BASE, "wrong .21 input")
+    manifest = "DISTRIBUTION-MANIFEST.json"
+    with tempfile.TemporaryDirectory() as scratch:
+        host = Path(scratch)
+        dest = host / "licensed"
+        baseline = materialize(LICENSED_BASE, LICENSED_TREE, dest, 34)
+        state = filesystem_state(host)
+        for profile, count in (("basic", 24), ("tools", 27), ("full", 34)):
+            old = run_python(dest / "tools/adopter.py", host / "absent",
+                             "--source", dest, "--profile", profile)
+            require(old.returncode == 0, ".21 matching historical preflight failed")
+            entries = json.loads(old.stdout)["entries"]
+            require(len(entries) == count and all(e["action"] == "ADD" for e in entries)
+                    and manifest not in {e["path"] for e in entries}, ".21 profile changed")
+        wrong = run_python(SOURCE / "tools/adopter.py", host / "absent",
+                           "--source", dest, "--profile", "full")
+        require(wrong.returncode == 2 and json.loads(wrong.stdout)["status"] == "BLOCKED",
+                ".22 planner accepted source without manifest")
+        # The .21 planner cannot be retroactively made manifest-aware. Record its
+        # unsupported result explicitly; never perform a copy from that result.
+        old_new = run_python(dest / "tools/adopter.py", host / "absent",
+                             "--source", SOURCE, "--profile", "full")
+        require(old_new.returncode == 0, "unexpected .21 planner behavior on .22 source")
+        old_entries = json.loads(old_new.stdout)["entries"]
+        require(len(old_entries) == 34 and manifest not in {e["path"] for e in old_entries},
+                "historical planner unexpectedly became manifest-aware")
+        require(filesystem_state(host) == state, ".21 comparison preflight wrote")
+        print("LICENSED_REVISION_MISMATCH_PASS", "older planner unsupported; manifest omitted")
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            row = json.loads((dest / "templates" / (kind + ".example.json")).read_text(encoding="utf-8"))
+            if kind == "feature":
+                row["idea_ids"] = ["IDEA-000001"]
+            (dest / section / "records" / (row["id"] + ".json")).write_bytes(
+                (json.dumps(row, indent=2) + "\n").encode("utf-8"))
+        build = run_python(SOURCE / "tools/library.py", "build", "--root", dest)
+        require(build.returncode == 0, ".21 fixture build failed")
+        before = snapshot(dest)
+        state = filesystem_state(host)
+        actions = plan_upgrade(dest, source_files)
+        require(actions[manifest] == "ADD" and all(actions[name] == "SAME" for name in NOTICES),
+                ".21 legal or manifest upgrade differs")
+        require(filesystem_state(host) == state, ".21 preflight wrote")
+        (dest / manifest).write_bytes(b"HOST OWNED MANIFEST")
+        conflict = filesystem_state(host)
+        require(plan_upgrade(dest, source_files)[manifest] == "REVIEW_LOCAL_DIFFERENCE",
+                ".21 host manifest collision not detected")
+        require(filesystem_state(host) == conflict, ".21 conflict preflight wrote")
+        (dest / manifest).unlink()
+        require(filesystem_state(host) == state, ".21 fixture conflict cleanup differs")
+        for path, action in actions.items():
+            if action in ("KEEP_HOST", "SAME"):
+                if action == "SAME":
+                    require(before[path] == source_files[path], "incorrect .21 SAME")
+                continue
+            if action == "ADD":
+                require(path not in before, "unsafe .21 ADD")
+            elif action == "REVIEW_LOCAL_DIFFERENCE":
+                require(path in baseline and before[path] == baseline[path],
+                        "refusing .21 host-owned change")
+            else:
+                raise ValueError("unexpected .21 action: " + action)
+            target = dest / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source_files[path])
+        after = snapshot(dest)
+        require(all(after[path] == data for path, data in before.items()
+                    if "/records/" in path or path.endswith("/INDEX.md") or path in NOTICES),
+                ".21 catalog or legal bytes changed")
+        require(after[manifest] == source_files[manifest], ".21 manifest update differs")
+        state = filesystem_state(host)
+        check_catalog(dest)
+        repeated = plan_upgrade(dest, source_files)
+        require(repeated[manifest] == "SAME" and all(repeated[name] == "SAME" for name in NOTICES),
+                ".21 repeated upgrade plan differs")
+        require(filesystem_state(host) == state, ".21 repeated plan wrote")
+    print("LICENSED_BASE_UPGRADE_PASS", LICENSED_BASE, "fixture only")
 
 
 if __name__ == "__main__":

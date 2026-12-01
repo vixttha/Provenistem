@@ -52,6 +52,8 @@ def verify_copied_installation(source):
                 p.relative_to(dest).as_posix(): p.read_bytes()
                 for p in dest.rglob("*") if p.is_file()
             }
+        if len(expected) != 35 or "DISTRIBUTION-MANIFEST.json" not in expected:
+            raise RuntimeError("unexpected full distribution inventory")
         if snapshot() != expected:
             raise RuntimeError("planned copy is not byte-identical to portable source")
         run(dest, "tools/library.py", "check", "--expect-empty")
