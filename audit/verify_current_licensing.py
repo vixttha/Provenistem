@@ -39,6 +39,21 @@ def checked_path(root, relative, directory=False):
         require(plain(path, directory or i < len(parts) - 1), "missing or unsafe path: " + relative)
     return path
 
+def verify_archive(root, archive):
+    name = archive["path"]
+    require(tree_entries(root, name) == {name: ("040000", "tree", archive["tree"])},
+            "archived tree differs: " + name)
+    directory = checked_path(root, name, directory=True)
+    entries = tree_entries(root, name, recursive=True)
+    # Both frozen archives are flat; reject even ignored or empty extra directories.
+    actual = {p.relative_to(root).as_posix() for p in directory.iterdir()}
+    require(actual == set(entries), "archived working-tree inventory differs: " + name)
+    for path, (mode, kind, _) in entries.items():
+        require(mode == "100644" and kind == "blob", "unsafe archived entry: " + path)
+        data = checked_path(root, path).read_bytes()
+        require(data == git(root, "show", "HEAD:" + path), "archived working-tree bytes differ: " + path)
+
+
 def verify(root):
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
     require(policy["schema"] == "provenistem/ci-lifecycle/v1", "unsupported policy")
@@ -50,21 +65,10 @@ def verify(root):
         data = checked_path(root, name).read_bytes()
         require(hashlib.sha256(data).hexdigest() == expected["sha256"],
                 "protected working-tree bytes differ: " + name)
-    archive = policy["historical_directory"]
-    name = archive["path"]
-    require(tree_entries(root, name) == {name: ("040000", "tree", archive["tree"])},
-            "historical tree differs: " + name)
-    directory = checked_path(root, name, directory=True)
-    entries = tree_entries(root, name, recursive=True)
-    # The frozen archive is flat; reject even ignored or empty extra directories.
-    actual = {p.relative_to(root).as_posix() for p in directory.iterdir()}
-    require(actual == set(entries), "historical working-tree inventory differs: " + name)
-    for path, (mode, kind, _) in entries.items():
-        require(mode == "100644" and kind == "blob", "unsafe historical entry: " + path)
-        data = checked_path(root, path).read_bytes()
-        require(data == git(root, "show", "HEAD:" + path), "historical working-tree bytes differ: " + path)
+    for key in ("historical_directory", "review_directory"):
+        verify_archive(root, policy[key])
     print("CURRENT_LICENSING_PASS", git(root, "rev-parse", "HEAD").decode().strip(),
-          "protected paths and historical archive unchanged; no release authority")
+          "protected paths and frozen archives unchanged; no release authority")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

@@ -11,11 +11,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN = "ce5f2d77c3f553d702718e27de82cd9e3ea3a178"
 HISTORY = "licensing/v0.0.2.7"
+REVIEW = "licensing/v0.0.2.21"
 PROTECTED = (
     "LICENSE", "packages/provenistem/LICENSE",
     "packages/provenistem/PROVENISTEM-LICENSE.md",
     "packages/provenistem/PROVENISTEM-NOTICE.md",
     "packages/provenistem/tools/license_guard.py",
+    "MIT-LICENSE.md", "PROVENISTEM-NOTICE.md", "packages/provenistem/MIT-LICENSE.md",
 )
 
 def git(root, *args):
@@ -31,6 +33,7 @@ class LifecycleTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
         shutil.copytree(ROOT / HISTORY, self.root / HISTORY)
+        shutil.copytree(ROOT / REVIEW, self.root / REVIEW)
         git(self.root, "init", "-q")
         git(self.root, "config", "core.autocrlf", "false")
         git(self.root, "config", "user.name", "CI fixture")
@@ -122,6 +125,31 @@ class LifecycleTests(unittest.TestCase):
         p.write_bytes(original)
         (self.root / HISTORY / "extra").mkdir()
         self.run_check(1, HISTORY)
+
+    def test_current_policy_preserves_prior_legal_baseline(self):
+        import json
+        basis = json.loads((ROOT / REVIEW / "BASELINE-PRESERVATION.json").read_text(encoding="utf-8"))
+        prior = basis["historical_archive"]
+        self.assertEqual(len(basis["baseline_files"]), 75)
+        self.assertEqual(prior["historical_directory"]["tree"], "cc6f098144ccc4b6d9bc4279c9b0170656202f94")
+        self.assertEqual(prior["protected_files"]["LICENSE"]["blob"], "2fca5f35039b9b1eb3c3d193219411a9cf0765f1")
+        self.assertEqual(prior["protected_files"]["packages/provenistem/PROVENISTEM-NOTICE.md"]["blob"],
+                         "81bee270f043dcf473f02eba27b85eccdd6bf836")
+        self.run_check(0, "CURRENT_LICENSING_PASS")
+
+    def test_wrong_licensing_scope_binding_rejected(self):
+        p = self.root / REVIEW / "RIGHTS-SCHEDULE.json"
+        p.write_bytes(p.read_bytes() + b"changed")
+        self.commit()
+        self.run_check(1, REVIEW)
+
+    def test_transition_archive_integrity(self):
+        p = self.root / REVIEW / "INSTALLATION-PERMISSION-REVIEW.md"
+        p.write_bytes(p.read_bytes() + b"dirty")
+        self.run_check(1, REVIEW)
+        shutil.copyfile(ROOT / REVIEW / p.name, p)
+        (self.root / REVIEW / "extra").mkdir()
+        self.run_check(1, REVIEW)
 
     def test_workflow_separation(self):
         historical = (ROOT / ".github/workflows/licensing-candidate-review.yml").read_text(encoding="utf-8")
