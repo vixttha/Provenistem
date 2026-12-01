@@ -4166,9 +4166,14 @@ def project_map_report(snapshot):
     }
 
 
+def project_map_escape(value):
+    """Escape all five HTML-sensitive characters using the allowed runtime primitives."""
+    return (value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;").replace("'", "&#x27;"))
+
+
 def project_map_text(value):
     """HTML text only; preserve visible distinctions for controls and backslashes."""
-    from html import escape
     parts = []
     for ch in str(value):
         if ch == "\\":
@@ -4179,12 +4184,11 @@ def project_map_text(value):
                          else "\\U%08x" % codepoint)
         else:
             parts.append(ch)
-    return escape("".join(parts), quote=True)
+    return project_map_escape("".join(parts))
 
 
 def project_map_html(report):
     """Fixed script-free document. Untrusted text never controls attributes."""
-    from html import escape
     text = project_map_text
     records = {record["id"]: record for record in report["records"]}
     out = ["""<!doctype html>
@@ -4242,7 +4246,7 @@ summary{cursor:pointer;font-weight:650}.skip{display:inline-block;margin-bottom:
 
     def category_label(label):
         # Quoted escaped JSON representation preserves exact whitespace and code points.
-        return escape(json.dumps(label, ensure_ascii=True), quote=True)
+        return project_map_escape(json.dumps(label, ensure_ascii=True))
 
     out.extend(['<section id="overview"><h2>Overview</h2>',
                 f'<p>{text(report["authority"])}</p>', '<div class="grid"><dl>'])

@@ -2588,6 +2588,11 @@ class LibraryTemplateTests(unittest.TestCase):
         f.update(idea_ids=[b["id"], a["id"]], lifecycle_status="verified",
                  implementation_status="implemented",
                  testing={"status":"tested","outcome":"pass","refs":["Hidden test receipt"]})
+        f["evidence"] = [
+            {"kind":"implementation","claim":"Synthetic implementation evidence, not verified externally",
+             "source_sha":"a"*40,"source_path":"src/example.py","receipt":"Synthetic implementation receipt"},
+            {"kind":"test","claim":"Synthetic test evidence, not verified externally",
+             "source_sha":"b"*40,"source_path":"tests/example.py","receipt":"Hidden test receipt"}]
         g = example("feature")
         g["id"] = "FEAT-000002"
         for row in (c,b,a):
