@@ -34,6 +34,9 @@ jobs:
       - name: Verify current protected licensing before product imports
         working-directory: .
         run: python audit/verify_current_licensing.py
+      - name: Verify complete committed distribution before product imports
+        working-directory: .
+        run: python audit/verify_distribution_manifest.py
       - name: Test independent CI lifecycle
         working-directory: .
         run: python -m unittest discover -s audit -p test_ci_lifecycle.py -v

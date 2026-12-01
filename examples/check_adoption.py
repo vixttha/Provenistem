@@ -18,21 +18,29 @@ def digest(root):
 with tempfile.TemporaryDirectory(prefix="provenistem-consumer-") as tmp:
     base = Path(tmp)
     source_before = digest(source)
-    for profile, count in (("basic",24),("tools",27),("full",34)):
+    manifest_name = "DISTRIBUTION-MANIFEST.json"
+    manifest = json.loads((source / manifest_name).read_bytes())
+    for profile, count, groups in (("basic",25,{"basic"}),
+                                    ("tools",28,{"basic","tools"}),
+                                    ("full",35,{"basic","tools","full"})):
         target = base / profile
         args = [str(target), "--source", str(source), "--profile", profile]
         plan = json.loads(run("adopter.py", args))
         assert plan["status"] == "NEW_DESTINATION" and plan["writes"] is False and not target.exists()
         assert len(plan["entries"]) == count and all(e["action"] == "ADD" for e in plan["entries"])
-        entries = ["README.md","LICENSE","MIT-LICENSE.md","PROVENISTEM-LICENSE.md","PROVENISTEM-NOTICE.md","LIBRARY-AGENT-GUIDE.md","ideas","features","docs","templates"]
-        if profile != "basic": entries.append("tools")
-        if profile == "full": entries.append("tests")
+        # Replay the independently documented manifest selection, not planner entries.
+        selected = [row for row in manifest["files"] if row["group"] in groups]
+        entries = [manifest_name, *(row["path"] for row in selected)]
+        assert len(entries) == count and len(set(entries)) == count
+        for row in selected:
+            path = source / row["path"]
+            assert path.stat().st_size == row["size_bytes"] and source_before[row["path"]] == row["sha256"]
         target.mkdir()
         for entry in entries:
             src = source / entry
             dst = target / entry
-            if src.is_dir(): shutil.copytree(src,dst,ignore=shutil.ignore_patterns("__pycache__"))
-            else: shutil.copy2(src,dst)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src,dst)
         copied = digest(target)
         assert len(copied) == count and set(copied) == {e["path"] for e in plan["entries"]}
         assert all(copied[k] == source_before[k] for k in copied)
