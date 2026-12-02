@@ -17,7 +17,8 @@
     "status": "tested",
     "outcome": "pass",
     "refs": [
-      "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
+      "https://github.com/vixttha/Provenistem/actions/runs/46703818070",
+      "https://github.com/vixttha/Provenistem/actions/runs/46916058679"
     ]
   },
   "evidence": [
@@ -48,6 +49,20 @@
       "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
       "source_path": "packages/provenistem/tools/adopter.py",
       "receipt": "https://github.com/vixttha/Provenistem/issues/64#issuecomment-7319308974"
+    },
+    {
+      "kind": "implementation",
+      "claim": "v0.0.2.23 retains the exact 25/28/35 file profiles and bounded manifest and payload limits with the corrected runtime and test payload bindings.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/DISTRIBUTION-MANIFEST.json",
+      "receipt": "https://github.com/vixttha/Provenistem/blob/1b19e2b6f64cd93134a82fb0d599c450e9e62abf/packages/provenistem/DISTRIBUTION-MANIFEST.json"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual main Ubuntu and Windows independently verified the 35-file distribution, SHA-256 manifest identity and legacy upgrade fixtures while preserving host records and licensing notices.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "audit/verify_distribution_manifest.py",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46916058679"
     }
   ],
   "release_membership": "NOT_ASSERTED"

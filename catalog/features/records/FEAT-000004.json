@@ -20,7 +20,8 @@
     "refs": [
       "https://github.com/vixttha/Provenistem/actions/runs/44687183121",
       "https://github.com/vixttha/Provenistem/actions/runs/46689420319",
-      "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
+      "https://github.com/vixttha/Provenistem/actions/runs/46703818070",
+      "https://github.com/vixttha/Provenistem/actions/runs/46916058679"
     ]
   },
   "evidence": [
@@ -65,6 +66,27 @@
       "source_sha": "fa6179318342df28f21c87bd8364ebdb246053b7",
       "source_path": "packages/provenistem/tests/test_adopter_profiles.py",
       "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46703818070"
+    },
+    {
+      "kind": "implementation",
+      "claim": "v0.0.2.23 hardens read-only adoption planning with bounded size-first comparison, lexical ancestor and managed-file checks, and unchanged host ownership semantics.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/tools/adopter.py",
+      "receipt": "https://github.com/vixttha/Provenistem/blob/1b19e2b6f64cd93134a82fb0d599c450e9e62abf/packages/provenistem/tools/adopter.py"
+    },
+    {
+      "kind": "test",
+      "claim": "Both actual .23 main public runners passed adopter path and bounded comparison regressions, real Windows junction coverage, historical compatibility and independent consumer replay; no real adopter upgrade.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/tests/test_adopter_profiles.py",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46916058679"
+    },
+    {
+      "kind": "audit",
+      "claim": "Previously deferred CR-022-003 and CR-022-004 are covered by .23 hardening. Owner accepted hard-linked-index refusal and the 16 MiB index limit; stable-filesystem limitations remain.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/66#issuecomment-7350467377"
     }
   ],
   "release_membership": "NOT_ASSERTED"

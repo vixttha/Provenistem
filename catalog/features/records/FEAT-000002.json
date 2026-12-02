@@ -17,7 +17,8 @@
     "status": "tested",
     "outcome": "pass",
     "refs": [
-      "https://github.com/vixttha/Provenistem/actions/runs/44687183121"
+      "https://github.com/vixttha/Provenistem/actions/runs/44687183121",
+      "https://github.com/vixttha/Provenistem/actions/runs/46916058679"
     ]
   },
   "evidence": [
@@ -41,6 +42,20 @@
       "source_sha": "e36fcd6d12633395e9b573228c0797ade9e775b0",
       "source_path": "packages/provenistem/tools/library.py",
       "receipt": "https://github.com/vixttha/Lydite-Test-Vault-Template/issues/121"
+    },
+    {
+      "kind": "implementation",
+      "claim": "v0.0.2.23 bounds core validation inputs, JSON nesting, record enumeration and managed paths while preserving offline dependency-free operation.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/blob/1b19e2b6f64cd93134a82fb0d599c450e9e62abf/packages/provenistem/tools/library.py"
+    },
+    {
+      "kind": "test",
+      "claim": "Both actual .23 main public runners passed 321 source and 321 copied-package methods, including bounded-input and managed-path regression coverage; no advanced or hostile-filesystem isolation claim.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/tests/test_hardening.py",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46916058679"
     }
   ],
   "release_membership": "NOT_ASSERTED"

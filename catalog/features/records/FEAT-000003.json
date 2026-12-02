@@ -17,7 +17,8 @@
     "status": "tested",
     "outcome": "pass",
     "refs": [
-      "https://github.com/vixttha/Provenistem/actions/runs/44687183121"
+      "https://github.com/vixttha/Provenistem/actions/runs/44687183121",
+      "https://github.com/vixttha/Provenistem/actions/runs/46916058679"
     ]
   },
   "evidence": [
@@ -34,6 +35,27 @@
       "source_sha": "e36fcd6d12633395e9b573228c0797ade9e775b0",
       "source_path": "packages/provenistem/tests/test_adopter_profiles.py",
       "receipt": "https://github.com/vixttha/Provenistem/actions/runs/44687183121"
+    },
+    {
+      "kind": "implementation",
+      "claim": "v0.0.2.23 stages both generated views after bounded preflight and preserves moved originals for ordinary rollback or interrupted execution; retained recovery material is reported for manual reconciliation.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/tools/library.py",
+      "receipt": "https://github.com/vixttha/Provenistem/blob/1b19e2b6f64cd93134a82fb0d599c450e9e62abf/packages/provenistem/tools/library.py"
+    },
+    {
+      "kind": "test",
+      "claim": "Actual .23 main Ubuntu and Windows suites passed all Q07 and Q08 recovery witnesses; original identity and primary bytes preserved, and Windows named streams verified on both source and copied suites.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+      "receipt": "https://github.com/vixttha/Provenistem/actions/runs/46916058679"
+    },
+    {
+      "kind": "audit",
+      "claim": "Owner accepted the documented manual recovery limitation: subsequent regeneration alone does not reconcile retained original identity or streams. No crash-safe transaction or automated recovery claim.",
+      "source_sha": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "source_path": "packages/provenistem/README.md",
+      "receipt": "https://github.com/vixttha/Provenistem/issues/66#issuecomment-7350467377"
     }
   ],
   "release_membership": "NOT_ASSERTED"
