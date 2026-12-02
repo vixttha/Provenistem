@@ -61,7 +61,7 @@
       "changed_in": [
         {
           "path": "packages/provenistem/tools/adopter.py",
-          "anchor": "for parent in reversed(destination.parents):"
+          "anchor": "destination_info = library.inspect_managed_path(destination, kind=\"directory\","
         }
       ],
       "implemented_in": [
