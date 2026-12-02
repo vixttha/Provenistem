@@ -251,10 +251,36 @@ def governance_collision(destination):
                 break
     relative = "ideas/schema/v1/idea.schema.json"
     idea_schema = destination / relative
-    # Reject unsafe managed ancestors before any schema read. A directory at
-    # the leaf keeps the original namespace collision (unreadable schema).
-    info = library.inspect_managed_path(idea_schema, kind="file-or-directory",
-                                        allow_missing=True)
+    # A linked schema is an indeterminate namespace, not permission to read
+    # through it. Preserve .22's collision classification and stop at the
+    # first unsafe lexical component, before any descendant inspection.
+    try:
+        current = destination
+        for part in Path(relative).parts:
+            current = current / part
+            try:
+                meta = current.lstat()
+            except FileNotFoundError:
+                break
+            if stat.S_ISLNK(meta.st_mode):
+                found.append(relative + " (symlink)")
+                return sorted(set(found))
+            if (getattr(meta, "st_file_attributes", 0) &
+                    getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+                found.append(relative + " (uninspectable reparse path)")
+                return sorted(set(found))
+            if current != idea_schema and not stat.S_ISDIR(meta.st_mode):
+                break
+        # Retain managed-file type and hard-link rejection. A directory leaf
+        # keeps the original unreadable-schema collision.
+        info = library.inspect_managed_path(idea_schema, kind="file-or-directory",
+                                            allow_missing=True)
+    except (ValueError, OSError):
+        # A known collision must not be masked by another unsafe schema.
+        # Without a collision, propagate the original fail-closed rejection.
+        if found:
+            return sorted(set(found))
+        raise
     if info is not None:
         if not stat.S_ISREG(info.st_mode):
             found.append(relative + " (unreadable schema)")

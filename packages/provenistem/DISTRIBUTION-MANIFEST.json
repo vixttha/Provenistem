@@ -148,8 +148,8 @@
     {
       "group": "full",
       "path": "tests/test_adopter_profiles.py",
-      "sha256": "b2fd617c63f97eb9c7f164972939cbece135a349c6f03d68a51d9020af57b8fd",
-      "size_bytes": 69568
+      "sha256": "283f96470329d0476442eb652203ecdf027f09c00439402de3932455ea258c21",
+      "size_bytes": 76275
     },
     {
       "group": "full",
@@ -190,8 +190,8 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "6a56724b61086f01a4619c6833eef11bd49fdc5460e4d2bb8f7497a28a31f4d4",
-      "size_bytes": 16833
+      "sha256": "9adf991134f1b790c03a3a3b451247701e31114cad373a28bfd8fbebd50cdfaf",
+      "size_bytes": 18012
     },
     {
       "group": "tools",

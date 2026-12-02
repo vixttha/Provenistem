@@ -1358,5 +1358,152 @@ class AdopterProfiles(unittest.TestCase):
             alias.rmdir()
 
 
+    def assert_q04_collision_cli(self, expected):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = adopter.main([str(self.host), "--source", str(ROOT),
+                                 "--profile", "full"])
+        self.assertEqual(code, 2)
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan["status"], "NAMESPACE_COLLISION")
+        self.assertFalse(plan["writes"])
+        self.assertEqual(plan["entries"], [])
+        self.assertIn(expected, plan["markers"])
+        return plan
+
+    def test_linked_schema_collision_classification_and_dangling_link(self):
+        """IA-023-Q04: preserve collision status without reading the link."""
+        from unittest.mock import patch
+        relative = "ideas/schema/v1/idea.schema.json"
+        path = self.host / relative
+        outside = self.root / "external-schema.json"
+        before = path.read_bytes()
+        outside.write_bytes(before)
+        path.unlink()
+        try:
+            path.symlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("file symlinks unavailable: " + str(exc))
+        original = Path.open
+
+        def guard(candidate, *args, **kwargs):
+            if candidate in (path, outside):
+                self.fail("linked schema opened")
+            return original(candidate, *args, **kwargs)
+
+        try:
+            with patch.object(Path, "open", guard):
+                result = adopter.plan(ROOT, self.host, "full")
+                self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+                self.assertFalse(result["writes"])
+                self.assertEqual(result["entries"], [])
+                self.assertIn(relative + " (symlink)", result["markers"])
+                self.assert_q04_collision_cli(relative + " (symlink)")
+            self.assertEqual(outside.read_bytes(), before)
+            outside.unlink()
+            with patch.object(Path, "open", guard):
+                self.assert_q04_collision_cli(relative + " (symlink)")
+            self.assertTrue(path.is_symlink())
+            self.assertFalse(outside.exists())
+        finally:
+            path.unlink()
+
+    def assert_q04_linked_schema_ancestor(self, alias, outside, expected):
+        from unittest.mock import patch
+        leaf = outside / "idea.schema.json"
+        before = leaf.read_bytes()
+        original_lstat, original_open = Path.lstat, Path.open
+
+        def guard_lstat(candidate, *args, **kwargs):
+            if alias in candidate.parents or candidate == outside or outside in candidate.parents:
+                self.fail("inspected descendant of linked schema ancestor")
+            return original_lstat(candidate, *args, **kwargs)
+
+        def guard_open(candidate, *args, **kwargs):
+            if candidate == alias or alias in candidate.parents or candidate == outside or outside in candidate.parents:
+                self.fail("opened linked schema ancestor")
+            return original_open(candidate, *args, **kwargs)
+
+        with patch.object(Path, "lstat", guard_lstat), patch.object(Path, "open", guard_open):
+            result = adopter.plan(ROOT, self.host, "full")
+            self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+            self.assertFalse(result["writes"])
+            self.assertEqual(result["entries"], [])
+            self.assertIn(expected, result["markers"])
+            self.assert_q04_collision_cli(expected)
+        self.assertEqual(leaf.read_bytes(), before)
+
+    def test_linked_schema_ancestor_collision_without_traversal(self):
+        relative = "ideas/schema/v1/idea.schema.json"
+        alias = self.host / "ideas/schema/v1"
+        outside = self.root / "external-schema-dir"
+        alias.rename(outside)
+        try:
+            alias.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        try:
+            self.assert_q04_linked_schema_ancestor(alias, outside, relative + " (symlink)")
+        finally:
+            alias.unlink()
+
+    def test_junction_schema_ancestor_collision_without_traversal(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows junction scenario requires Windows")
+        import subprocess
+        relative = "ideas/schema/v1/idea.schema.json"
+        alias = self.host / "ideas/schema/v1"
+        outside = self.root / "external-junction-schema-dir"
+        alias.rename(outside)
+        result = subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", str(alias), str(outside)],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        try:
+            self.assertTrue(alias.is_junction())
+            self.assert_q04_linked_schema_ancestor(
+                alias, outside, relative + " (uninspectable reparse path)")
+        finally:
+            alias.rmdir()
+
+    def test_positive_namespace_marker_not_masked_by_unsafe_schema(self):
+        """IA-023-Q04: preserve known collision, retain standalone hard-link refusal."""
+        from unittest.mock import patch
+        path = self.host / "ideas/schema/v1/idea.schema.json"
+        outside = self.root / "external-hardlinked-schema.json"
+        before = path.read_bytes()
+        outside.write_bytes(before)
+        path.unlink()
+        try:
+            path.hardlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("hard links unavailable: " + str(exc))
+        marker = self.host / "governance"
+        marker.mkdir()
+        original = Path.open
+
+        def guard(candidate, *args, **kwargs):
+            if candidate in (path, outside):
+                self.fail("unsafe hard-linked schema opened")
+            return original(candidate, *args, **kwargs)
+
+        with patch.object(Path, "open", guard):
+            self.assert_q04_collision_cli("governance")
+            marker.rmdir()
+            with self.assertRaises(ValueError):
+                adopter.plan(ROOT, self.host, "full")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = adopter.main([str(self.host), "--source", str(ROOT),
+                                     "--profile", "full"])
+            result = json.loads(output.getvalue())
+            self.assertEqual(code, 2)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertFalse(result["writes"])
+            self.assertNotIn("entries", result)
+        self.assertEqual(outside.read_bytes(), before)
+        self.assertEqual(path.read_bytes(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
