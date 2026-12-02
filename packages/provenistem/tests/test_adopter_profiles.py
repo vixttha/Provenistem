@@ -1102,5 +1102,55 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual((before_source, before_host), (state(source), state(self.host)))
 
 
+    def test_hardened_source_junction_blocks_before_payload_read(self):
+        """CR-022-003: real Windows junction, not a simulated symlink."""
+        if sys.platform != "win32":
+            self.skipTest("Windows junction scenario requires Windows")
+        import subprocess
+        from unittest.mock import patch
+        source = self.manifest_fixture()
+        alias = self.root / "junction-source"
+        result = subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", str(alias), str(source)],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        try:
+            self.assertTrue(alias.is_junction())
+            destination = self.root / "junction-destination"
+            original = Path.open
+
+            def guard(path, *args, **kwargs):
+                if path == alias or alias in path.parents:
+                    self.fail("junction source opened before rejection")
+                return original(path, *args, **kwargs)
+
+            with patch.object(Path, "open", guard):
+                with self.assertRaises((ValueError, OSError)):
+                    adopter.plan(alias, destination, "full")
+            self.assertFalse(destination.exists())
+        finally:
+            alias.rmdir()
+
+    def test_hardened_oversized_host_manifest_is_not_read(self):
+        """CR-022-004: small disposable oversize fixture; no exhaustion."""
+        from unittest.mock import patch
+        target = self.host / adopter.MANIFEST
+        original_bytes = b"x" * (adopter.MANIFEST_MAX + 1)
+        target.write_bytes(original_bytes)
+        original = Path.open
+
+        def guard(path, *args, **kwargs):
+            if path == target:
+                self.fail("size-mismatched host manifest was opened")
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "open", guard):
+            plan = adopter.plan(ROOT, self.host, "full")
+        actions = {row["path"]: row["action"] for row in plan["entries"]}
+        self.assertEqual(actions[adopter.MANIFEST], "REVIEW_LOCAL_DIFFERENCE")
+        self.assertFalse(plan["writes"])
+        self.assertEqual(target.read_bytes(), original_bytes)
+
+
 if __name__ == "__main__":
     unittest.main()
