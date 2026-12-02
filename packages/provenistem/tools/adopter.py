@@ -224,7 +224,7 @@ def verified_candidates(source, profile="auto", expected_sha256=None):
 
 
 def governance_collision(destination):
-    """Inspect only positive namespace markers at the chosen host root."""
+    """Inspect namespace markers at the chosen host root, failing closed on links."""
     found = []
     for relative in ("ideas/library.yaml",
                      "src/governance_branch/libraries/ideas.py",
@@ -241,9 +241,13 @@ def governance_collision(destination):
             if current == path:
                 found.append(relative)
                 break
-            if (not stat.S_ISDIR(info.st_mode) or
+            if (stat.S_ISLNK(info.st_mode) or
                     getattr(info, "st_file_attributes", 0) &
                     getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+                found.append(relative + " (uninspectable linked or reparse ancestor: "
+                             + current.relative_to(destination).as_posix() + ")")
+                break
+            if not stat.S_ISDIR(info.st_mode):
                 break
     relative = "ideas/schema/v1/idea.schema.json"
     idea_schema = destination / relative

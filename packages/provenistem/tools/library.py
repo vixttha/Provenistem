@@ -263,6 +263,15 @@ def inspect_managed_path(path, *, kind="file", allow_missing=False):
         raise ValueError(f"wrong-type managed path: {candidate}")
 
 
+def implicit_catalog_root(parser):
+    """Refuse an unsafe launcher before choosing its default catalog."""
+    try:
+        inspect_managed_path(Path(__file__))
+    except (ValueError, OSError) as exc:
+        parser.error(f"unsafe implicit catalog launcher; specify --root explicitly: {exc}")
+    return ROOT
+
+
 def has_link_component(root, path):
     """Reject pre-existing symlinks along template-owned input/output paths.
 
@@ -3560,7 +3569,7 @@ def traceability_digest(query):
 def traceability_parser():
     parser = argparse.ArgumentParser(description="Read-only feature traceability matrix",
                                      allow_abbrev=False)
-    parser.add_argument("--root", type=Path, default=ROOT,
+    parser.add_argument("--root", type=Path, default=None,
                         help="Existing catalog root; no files are written")
     parser.add_argument("--id", help="Exact feature ID or originating idea ID")
     parser.add_argument("--filter", action="append",
@@ -3866,6 +3875,8 @@ def traceability_markdown(report):
 def traceability(argv):
     parser = traceability_parser()
     args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
     try:
         query, offset = traceability_request(args)
     except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError) as exc:
@@ -4036,10 +4047,12 @@ def record_page_markdown(snapshot, ident):
 def record_page(argv):
     parser = argparse.ArgumentParser(description="Render one derived canonical record page",
                                      allow_abbrev=False)
-    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--root", type=Path, default=None)
     parser.add_argument("--id", required=True)
     parser.add_argument("--expect-basis")
     args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
     try:
         search_identifier(args.id)
         if args.expect_basis is not None and not re.fullmatch(r"[a-f0-9]{64}", args.expect_basis):
@@ -4565,10 +4578,12 @@ summary{cursor:pointer;font-weight:650}.skip{display:inline-block;margin-bottom:
 def project_map(argv):
     parser = argparse.ArgumentParser(description="Render a complete offline project map",
                                      allow_abbrev=False)
-    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--root", type=Path, default=None)
     parser.add_argument("--format", choices=("html", "json"), default="html")
     parser.add_argument("--expect-basis")
     args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
     if args.expect_basis is not None and not re.fullmatch(r"[a-f0-9]{64}", args.expect_basis):
         parser.error("expected catalog fingerprint must be 64 lowercase hexadecimal characters")
     try:
@@ -4660,7 +4675,7 @@ if __name__ == "__main__":
             args.allow_schema_drift or args.include_unchanged or args.details or args.context_excerpts):
         parser.error("comparison arguments require compare")
     if args.root is None:
-        args.root = ROOT
+        args.root = implicit_catalog_root(parser)
     if args.action == "search":
         if args.context or args.title is not None or args.expect_empty or args.basis:
             parser.error("search does not accept --context, --title, --expect-empty or --basis")

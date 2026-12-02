@@ -1280,6 +1280,83 @@ class AdopterProfiles(unittest.TestCase):
                 adopter.plan(ROOT, self.host, "full")
         self.assertEqual(path.read_bytes(), outside.read_bytes())
 
+    def assert_linked_namespace_stops_without_traversal(self, alias, outside, marker):
+        from unittest.mock import patch
+        original_lstat, original_open = Path.lstat, Path.open
+        before = marker.read_bytes()
+        views = [self.host / section / "INDEX.md" for section in ("ideas", "features")]
+        prior_views = [p.read_bytes() for p in views]
+
+        def guard_lstat(path, *args, **kwargs):
+            if alias in path.parents or outside == path or outside in path.parents:
+                self.fail("inspected descendant of a linked namespace")
+            return original_lstat(path, *args, **kwargs)
+
+        def guard_open(path, *args, **kwargs):
+            if alias == path or alias in path.parents or outside == path or outside in path.parents:
+                self.fail("opened a linked namespace")
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(Path, "lstat", guard_lstat), patch.object(Path, "open", guard_open):
+            result = adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+        self.assertFalse(result["writes"])
+        self.assertEqual(result["entries"], [])
+        self.assertTrue(any("src/governance_branch/libraries/ideas.py" in value
+                            and "uninspectable linked or reparse ancestor" in value
+                            for value in result["markers"]), result)
+        self.assertEqual(marker.read_bytes(), before)
+        self.assertEqual([p.read_bytes() for p in views], prior_views)
+
+    def test_linked_namespace_ancestor_preserves_owner_stop_signal(self):
+        """IA-023-Q03: a namespace outside selected payloads is not absent."""
+        outside = self.root / "external-namespace"
+        marker = outside / "governance_branch/libraries/ideas.py"
+        marker.parent.mkdir(parents=True)
+        marker.write_bytes(b"synthetic marker")
+        alias = self.host / "src"
+        try:
+            alias.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        try:
+            self.assert_linked_namespace_stops_without_traversal(alias, outside, marker)
+            marker.unlink()
+            self.assertFalse(marker.exists())
+            # An indeterminate linked ancestor remains blocked even if the
+            # external marker is absent: the planner must not traverse it.
+            result = adopter.plan(ROOT, self.host, "full")
+            self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+            self.assertEqual(result["entries"], [])
+            self.assertFalse(result["writes"])
+        finally:
+            alias.unlink()
+        self.assertEqual(adopter.plan(ROOT, self.host, "full")["status"],
+                         "EXISTING_DESTINATION")
+        alias.write_bytes(b"ordinary non-directory")
+        self.assertEqual(adopter.plan(ROOT, self.host, "full")["status"],
+                         "EXISTING_DESTINATION")
+
+    def test_junction_namespace_ancestor_preserves_owner_stop_signal(self):
+        """IA-023-Q03: actual Windows junction, not simulated metadata."""
+        if sys.platform != "win32":
+            self.skipTest("Windows junction scenario requires Windows")
+        import subprocess
+        outside = self.root / "external-junction-namespace"
+        marker = outside / "governance_branch/libraries/ideas.py"
+        marker.parent.mkdir(parents=True)
+        marker.write_bytes(b"synthetic junction marker")
+        alias = self.host / "src"
+        result = subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", str(alias), str(outside)],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        try:
+            self.assertTrue(alias.is_junction())
+            self.assert_linked_namespace_stops_without_traversal(alias, outside, marker)
+        finally:
+            alias.rmdir()
+
 
 if __name__ == "__main__":
     unittest.main()

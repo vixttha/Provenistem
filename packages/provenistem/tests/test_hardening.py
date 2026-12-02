@@ -1344,6 +1344,52 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(library.run(self.root, "check"), 0)
         self.assertEqual(path.read_bytes(), before)
 
+    def test_linked_launcher_requires_explicit_catalog_root(self):
+        """IA-023-Q02: two valid disposable catalogs and a linked launcher."""
+        import shutil
+        import subprocess
+        self.write("ideas", self.example("idea"))
+        other = Path(self.temp.name) / "other-catalog"
+        shutil.copytree(self.root, other)
+        for catalog in (self.root, other):
+            (catalog / "tools").mkdir()
+            for section in ("ideas", "features"):
+                (catalog / section / "INDEX.md").write_bytes(b"stale synthetic view\n")
+        launcher = other / "tools/library.py"
+        launcher.write_bytes((ROOT / "tools/library.py").read_bytes())
+        alias = self.root / "tools/library.py"
+        try:
+            alias.symlink_to(launcher)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("file symlinks unavailable: " + str(exc))
+        views = [catalog / section / "INDEX.md"
+                 for catalog in (self.root, other) for section in ("ideas", "features")]
+        before = [path.read_bytes() for path in views]
+
+        def invoke(script, *args):
+            return subprocess.run([sys.executable, "-B", str(script), *args],
+                                  capture_output=True, timeout=30)
+
+        try:
+            for args in (("build",), ("check",), ("traceability", "--format", "json"),
+                         ("project-map", "--format", "json"),
+                         ("record-page", "--id", "IDEA-000001")):
+                with self.subTest(args=args):
+                    result = invoke(alias, *args)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(b"unsafe implicit catalog launcher", result.stderr)
+                    self.assertEqual([path.read_bytes() for path in views], before)
+            explicit = invoke(alias, "build", "--root", str(self.root))
+            self.assertEqual(explicit.returncode, 0, explicit.stderr + explicit.stdout)
+            self.assertNotEqual([path.read_bytes() for path in views[:2]], before[:2])
+            self.assertEqual([path.read_bytes() for path in views[2:]], before[2:])
+            self.assertEqual(library.run(self.root, "check"), 0)
+            normal = invoke(launcher, "build")
+            self.assertEqual(normal.returncode, 0, normal.stderr + normal.stdout)
+            self.assertEqual(library.run(other, "check"), 0)
+        finally:
+            alias.unlink()
+
 
 if __name__ == "__main__":
     unittest.main()

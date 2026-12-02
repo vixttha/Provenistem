@@ -148,14 +148,14 @@
     {
       "group": "full",
       "path": "tests/test_adopter_profiles.py",
-      "sha256": "9e162869acd5a93252c3ddeaa4d40abc1ce4282733cfb2562abaa25341d07fdf",
-      "size_bytes": 65526
+      "sha256": "b2fd617c63f97eb9c7f164972939cbece135a349c6f03d68a51d9020af57b8fd",
+      "size_bytes": 69568
     },
     {
       "group": "full",
       "path": "tests/test_hardening.py",
-      "sha256": "b80b4214052f81b8d91e762ee56ca1f3cb36fdbca3c5584c8c65f742da15689a",
-      "size_bytes": 70108
+      "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc",
+      "size_bytes": 72581
     },
     {
       "group": "full",
@@ -190,14 +190,14 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "7599a4dd457f8b45b92560d616c0896c9a24972a9ab87a232daf3e9e52d75e32",
-      "size_bytes": 16588
+      "sha256": "6a56724b61086f01a4619c6833eef11bd49fdc5460e4d2bb8f7497a28a31f4d4",
+      "size_bytes": 16833
     },
     {
       "group": "tools",
       "path": "tools/library.py",
-      "sha256": "16ed0eeaef42cef96909d264987aae2fd43f5cd6eea0656cb24604973196b363",
-      "size_bytes": 247299
+      "sha256": "584204f5901f8f16df2c00e08a9939d74fce072b665ac3352ecb8cab7bda866c",
+      "size_bytes": 247865
     },
     {
       "group": "tools",
