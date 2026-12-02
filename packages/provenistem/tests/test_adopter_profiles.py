@@ -1102,5 +1102,488 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual((before_source, before_host), (state(source), state(self.host)))
 
 
+    def test_hardened_source_junction_blocks_before_payload_read(self):
+        """CR-022-003: real Windows junction, not a simulated symlink."""
+        if sys.platform != "win32":
+            self.skipTest("Windows junction scenario requires Windows")
+        import subprocess
+        from unittest.mock import patch
+        source = self.manifest_fixture()
+        alias = self.root / "junction-source"
+        result = subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", str(alias), str(source)],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        try:
+            self.assertTrue(alias.is_junction())
+            destination = self.root / "junction-destination"
+            original = Path.open
+
+            def guard(path, *args, **kwargs):
+                if path == alias or alias in path.parents:
+                    self.fail("junction source opened before rejection")
+                return original(path, *args, **kwargs)
+
+            with patch.object(Path, "open", guard):
+                with self.assertRaises((ValueError, OSError)):
+                    adopter.plan(alias, destination, "full")
+            self.assertFalse(destination.exists())
+        finally:
+            alias.rmdir()
+
+    def test_hardened_oversized_host_manifest_is_not_read(self):
+        """CR-022-004: small disposable oversize fixture; no exhaustion."""
+        from unittest.mock import patch
+        target = self.host / adopter.MANIFEST
+        original_bytes = b"x" * (adopter.MANIFEST_MAX + 1)
+        target.write_bytes(original_bytes)
+        original = Path.open
+
+        def guard(path, *args, **kwargs):
+            if path == target:
+                self.fail("size-mismatched host manifest was opened")
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "open", guard):
+            plan = adopter.plan(ROOT, self.host, "full")
+        actions = {row["path"]: row["action"] for row in plan["entries"]}
+        self.assertEqual(actions[adopter.MANIFEST], "REVIEW_LOCAL_DIFFERENCE")
+        self.assertFalse(plan["writes"])
+        self.assertEqual(target.read_bytes(), original_bytes)
+
+    def test_hardened_linked_source_payload_rejected(self):
+        source = self.manifest_fixture()
+        path = source / "README.md"
+        original = path.read_bytes()
+        outside = self.root / "outside-source.md"
+        outside.write_bytes(original)
+        path.unlink()
+        try:
+            path.hardlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("hard links unavailable: " + str(exc))
+        self.assert_manifest_blocked(source)
+        self.assertEqual(outside.read_bytes(), original)
+
+    def test_hardened_source_ancestor_symlink_blocks_before_read(self):
+        from unittest.mock import patch
+        outer = self.root / "outer"
+        outer.mkdir()
+        source = outer / "source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
+        alias = self.root / "outer-alias"
+        try:
+            alias.symlink_to(outer, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        original = Path.open
+
+        def guard(path, *args, **kwargs):
+            if alias in path.parents:
+                self.fail("source content read through linked ancestor")
+            return original(path, *args, **kwargs)
+
+        try:
+            with patch.object(Path, "open", guard):
+                with self.assertRaises(ValueError):
+                    adopter.plan(alias / "source", self.root / "absent", "full")
+        finally:
+            alias.unlink()
+
+    def test_hardened_destination_ancestor_link_blocks_before_schema_read(self):
+        from unittest.mock import patch
+        alias = self.root / "host-alias"
+        try:
+            alias.symlink_to(self.host, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        original = Path.open
+
+        def guard(path, *args, **kwargs):
+            if alias in path.parents:
+                self.fail("host schema read through linked ancestor")
+            return original(path, *args, **kwargs)
+
+        try:
+            with patch.object(Path, "open", guard):
+                for dest in (alias, alias / "absent"):
+                    with self.assertRaises(ValueError):
+                        adopter.plan(ROOT, dest, "full")
+        finally:
+            alias.unlink()
+
+    def test_hardened_destination_hard_link_is_not_a_successful_plan(self):
+        outside = self.root / "outside-host.md"
+        outside.write_bytes(b"HOST")
+        target = self.host / "README.md"
+        try:
+            target.hardlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        with self.assertRaises(ValueError):
+            adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(outside.read_bytes(), b"HOST")
+
+    def test_hardened_equal_size_comparison_is_bounded_and_exact(self):
+        from unittest.mock import patch
+        left = self.root / "left"
+        right = self.root / "right"
+        raw = b"x" * (adopter.COMPARISON_CHUNK * 2 + 1)
+        left.write_bytes(raw)
+        right.write_bytes(raw)
+        original = Path.open
+        sizes = []
+
+        class Reader:
+            def __init__(self, stream):
+                self.stream = stream
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                self.stream.close()
+            def read(self, size=-1):
+                sizes.append(size)
+                if not 0 < size <= adopter.COMPARISON_CHUNK:
+                    raise AssertionError("unbounded comparison")
+                return self.stream.read(size)
+
+        def guard(path, *args, **kwargs):
+            stream = original(path, *args, **kwargs)
+            return Reader(stream) if path in (left, right) else stream
+
+        with patch.object(Path, "open", guard):
+            self.assertTrue(adopter.same_managed_bytes(left, right, len(raw)))
+        self.assertTrue(sizes)
+        right.write_bytes(raw[:-1] + b"y")
+        with patch.object(Path, "open", guard):
+            self.assertFalse(adopter.same_managed_bytes(left, right, len(raw)))
+
+    def test_hardened_linked_destination_schema_is_not_opened(self):
+        from unittest.mock import patch
+        path = self.host / "ideas/schema/v1/idea.schema.json"
+        outside = self.root / "host-schema.json"
+        outside.write_bytes(path.read_bytes())
+        path.unlink()
+        try:
+            path.hardlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        original = Path.open
+
+        def guard(candidate, *args, **kwargs):
+            if candidate == path:
+                self.fail("unsafe schema opened")
+            return original(candidate, *args, **kwargs)
+
+        with patch.object(Path, "open", guard):
+            with self.assertRaises(ValueError):
+                adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(path.read_bytes(), outside.read_bytes())
+
+    def assert_linked_namespace_stops_without_traversal(self, alias, outside, marker):
+        from unittest.mock import patch
+        original_lstat, original_open = Path.lstat, Path.open
+        before = marker.read_bytes()
+        views = [self.host / section / "INDEX.md" for section in ("ideas", "features")]
+        prior_views = [p.read_bytes() for p in views]
+
+        def guard_lstat(path, *args, **kwargs):
+            if alias in path.parents or outside == path or outside in path.parents:
+                self.fail("inspected descendant of a linked namespace")
+            return original_lstat(path, *args, **kwargs)
+
+        def guard_open(path, *args, **kwargs):
+            if alias == path or alias in path.parents or outside == path or outside in path.parents:
+                self.fail("opened a linked namespace")
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(Path, "lstat", guard_lstat), patch.object(Path, "open", guard_open):
+            result = adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+        self.assertFalse(result["writes"])
+        self.assertEqual(result["entries"], [])
+        self.assertTrue(any("src/governance_branch/libraries/ideas.py" in value
+                            and "uninspectable linked or reparse ancestor" in value
+                            for value in result["markers"]), result)
+        self.assertEqual(marker.read_bytes(), before)
+        self.assertEqual([p.read_bytes() for p in views], prior_views)
+
+    def test_linked_namespace_ancestor_preserves_owner_stop_signal(self):
+        """IA-023-Q03: a namespace outside selected payloads is not absent."""
+        outside = self.root / "external-namespace"
+        marker = outside / "governance_branch/libraries/ideas.py"
+        marker.parent.mkdir(parents=True)
+        marker.write_bytes(b"synthetic marker")
+        alias = self.host / "src"
+        try:
+            alias.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        try:
+            self.assert_linked_namespace_stops_without_traversal(alias, outside, marker)
+            marker.unlink()
+            self.assertFalse(marker.exists())
+            # An indeterminate linked ancestor remains blocked even if the
+            # external marker is absent: the planner must not traverse it.
+            result = adopter.plan(ROOT, self.host, "full")
+            self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+            self.assertEqual(result["entries"], [])
+            self.assertFalse(result["writes"])
+        finally:
+            alias.unlink()
+        self.assertEqual(adopter.plan(ROOT, self.host, "full")["status"],
+                         "EXISTING_DESTINATION")
+        alias.write_bytes(b"ordinary non-directory")
+        self.assertEqual(adopter.plan(ROOT, self.host, "full")["status"],
+                         "EXISTING_DESTINATION")
+
+    def test_junction_namespace_ancestor_preserves_owner_stop_signal(self):
+        """IA-023-Q03: actual Windows junction, not simulated metadata."""
+        if sys.platform != "win32":
+            self.skipTest("Windows junction scenario requires Windows")
+        import subprocess
+        outside = self.root / "external-junction-namespace"
+        marker = outside / "governance_branch/libraries/ideas.py"
+        marker.parent.mkdir(parents=True)
+        marker.write_bytes(b"synthetic junction marker")
+        alias = self.host / "src"
+        result = subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", str(alias), str(outside)],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        try:
+            self.assertTrue(alias.is_junction())
+            self.assert_linked_namespace_stops_without_traversal(alias, outside, marker)
+        finally:
+            alias.rmdir()
+
+
+    def assert_q04_collision_cli(self, expected):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = adopter.main([str(self.host), "--source", str(ROOT),
+                                 "--profile", "full"])
+        self.assertEqual(code, 2)
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan["status"], "NAMESPACE_COLLISION")
+        self.assertFalse(plan["writes"])
+        self.assertEqual(plan["entries"], [])
+        self.assertIn(expected, plan["markers"])
+        return plan
+
+    def test_linked_schema_collision_classification_and_dangling_link(self):
+        """IA-023-Q04: preserve collision status without reading the link."""
+        from unittest.mock import patch
+        relative = "ideas/schema/v1/idea.schema.json"
+        path = self.host / relative
+        outside = self.root / "external-schema.json"
+        before = path.read_bytes()
+        outside.write_bytes(before)
+        path.unlink()
+        try:
+            path.symlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("file symlinks unavailable: " + str(exc))
+        original = Path.open
+        original_stat = Path.stat
+
+        def guard_stat(candidate, *, follow_symlinks=True):
+            if (candidate == outside or outside in candidate.parents or
+                    path in candidate.parents or (candidate == path and follow_symlinks)):
+                self.fail("followed metadata on linked schema")
+            return original_stat(candidate, follow_symlinks=follow_symlinks)
+
+        def guard(candidate, *args, **kwargs):
+            if candidate in (path, outside):
+                self.fail("linked schema opened")
+            return original(candidate, *args, **kwargs)
+
+        try:
+            with patch.object(Path, "stat", guard_stat), patch.object(Path, "open", guard):
+                result = adopter.plan(ROOT, self.host, "full")
+                self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+                self.assertFalse(result["writes"])
+                self.assertEqual(result["entries"], [])
+                self.assertIn(relative + " (symlink)", result["markers"])
+                self.assert_q04_collision_cli(relative + " (symlink)")
+            self.assertEqual(outside.read_bytes(), before)
+            outside.unlink()
+            with patch.object(Path, "stat", guard_stat), patch.object(Path, "open", guard):
+                self.assert_q04_collision_cli(relative + " (symlink)")
+            self.assertTrue(path.is_symlink())
+            self.assertFalse(outside.exists())
+        finally:
+            path.unlink()
+
+    def assert_q04_linked_schema_ancestor(self, alias, outside, expected):
+        from unittest.mock import patch
+        leaf = outside / "idea.schema.json"
+        before = leaf.read_bytes()
+        original_lstat, original_open = Path.lstat, Path.open
+        original_stat = Path.stat
+
+        def guard_stat(candidate, *, follow_symlinks=True):
+            if (alias in candidate.parents or candidate == outside or
+                    outside in candidate.parents or (candidate == alias and follow_symlinks)):
+                self.fail("followed metadata on linked schema ancestor")
+            return original_stat(candidate, follow_symlinks=follow_symlinks)
+
+        def guard_lstat(candidate, *args, **kwargs):
+            if alias in candidate.parents or candidate == outside or outside in candidate.parents:
+                self.fail("inspected descendant of linked schema ancestor")
+            return original_lstat(candidate, *args, **kwargs)
+
+        def guard_open(candidate, *args, **kwargs):
+            if candidate == alias or alias in candidate.parents or candidate == outside or outside in candidate.parents:
+                self.fail("opened linked schema ancestor")
+            return original_open(candidate, *args, **kwargs)
+
+        with (patch.object(Path, "lstat", guard_lstat),
+              patch.object(Path, "stat", guard_stat),
+              patch.object(Path, "open", guard_open)):
+            result = adopter.plan(ROOT, self.host, "full")
+            self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+            self.assertFalse(result["writes"])
+            self.assertEqual(result["entries"], [])
+            self.assertIn(expected, result["markers"])
+            self.assert_q04_collision_cli(expected)
+        self.assertEqual(leaf.read_bytes(), before)
+
+    def test_linked_schema_ancestor_collision_without_traversal(self):
+        relative = "ideas/schema/v1/idea.schema.json"
+        alias = self.host / "ideas/schema/v1"
+        outside = self.root / "external-schema-dir"
+        alias.rename(outside)
+        try:
+            alias.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        try:
+            self.assert_q04_linked_schema_ancestor(alias, outside, relative + " (symlink)")
+        finally:
+            alias.unlink()
+
+    def test_junction_schema_ancestor_collision_without_traversal(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows junction scenario requires Windows")
+        import subprocess
+        relative = "ideas/schema/v1/idea.schema.json"
+        alias = self.host / "ideas/schema/v1"
+        outside = self.root / "external-junction-schema-dir"
+        alias.rename(outside)
+        result = subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", str(alias), str(outside)],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        try:
+            self.assertTrue(alias.is_junction())
+            self.assert_q04_linked_schema_ancestor(
+                alias, outside, relative + " (uninspectable reparse path)")
+        finally:
+            alias.rmdir()
+
+    def test_positive_namespace_marker_not_masked_by_unsafe_schema(self):
+        """IA-023-Q04: preserve known collision, retain standalone hard-link refusal."""
+        from unittest.mock import patch
+        path = self.host / "ideas/schema/v1/idea.schema.json"
+        outside = self.root / "external-hardlinked-schema.json"
+        before = path.read_bytes()
+        outside.write_bytes(before)
+        path.unlink()
+        try:
+            path.hardlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("hard links unavailable: " + str(exc))
+        marker = self.host / "governance"
+        marker.mkdir()
+        original = Path.open
+
+        def guard(candidate, *args, **kwargs):
+            if candidate in (path, outside):
+                self.fail("unsafe hard-linked schema opened")
+            return original(candidate, *args, **kwargs)
+
+        with patch.object(Path, "open", guard):
+            self.assert_q04_collision_cli("governance")
+            marker.rmdir()
+            with self.assertRaises(ValueError):
+                adopter.plan(ROOT, self.host, "full")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = adopter.main([str(self.host), "--source", str(ROOT),
+                                     "--profile", "full"])
+            result = json.loads(output.getvalue())
+            self.assertEqual(code, 2)
+            self.assertEqual(result["status"], "BLOCKED")
+            self.assertFalse(result["writes"])
+            self.assertNotIn("entries", result)
+        self.assertEqual(outside.read_bytes(), before)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_missing_destination_parent_step_never_resolves_unchecked_suffix(self):
+        """IA-023-Q06: reject a missing prefix followed by parent traversal."""
+        from unittest.mock import patch
+        missing = self.root / "missing"
+        alias = self.root / "linked-loop"
+        try:
+            alias.symlink_to(alias, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        original_stat, original_resolve = Path.stat, Path.resolve
+
+        def guard_stat(candidate, *, follow_symlinks=True):
+            if alias in candidate.parents or candidate == alias or (
+                    missing in candidate.parents and ".." in candidate.parts):
+                self.fail("inspected unchecked destination suffix")
+            return original_stat(candidate, follow_symlinks=follow_symlinks)
+
+        def guard_resolve(candidate, *args, **kwargs):
+            if candidate == missing or missing in candidate.parents:
+                self.fail("resolved unchecked missing destination")
+            return original_resolve(candidate, *args, **kwargs)
+
+        try:
+            for destination in (missing / ".." / self.host.name,
+                                missing / "nested" / ".." / ".." / alias.name):
+                with self.subTest(destination=destination):
+                    with (patch.object(Path, "stat", guard_stat),
+                          patch.object(Path, "resolve", guard_resolve)):
+                        with self.assertRaisesRegex(ValueError, "parent traversal after missing"):
+                            adopter.plan(ROOT, destination, "full")
+                        output = io.StringIO()
+                        with contextlib.redirect_stdout(output):
+                            code = adopter.main([str(destination), "--source", str(ROOT),
+                                                 "--profile", "full"])
+                        result = json.loads(output.getvalue())
+                        self.assertEqual(code, 2)
+                        self.assertEqual(result["status"], "BLOCKED")
+                        self.assertFalse(result["writes"])
+                        self.assertNotIn("entries", result)
+            self.assertFalse(missing.exists())
+            self.assertTrue(alias.is_symlink())
+        finally:
+            alias.unlink()
+
+    def test_missing_destination_safe_parent_step_and_existing_alias(self):
+        from unittest.mock import patch
+        absent = self.host / ".." / "absent" / "nested"
+        original = Path.resolve
+
+        def guard(candidate, *args, **kwargs):
+            if candidate == absent:
+                self.fail("ordinary missing destination needlessly resolved")
+            return original(candidate, *args, **kwargs)
+
+        with patch.object(Path, "resolve", guard):
+            result = adopter.plan(ROOT, absent, "full")
+        self.assertEqual(result["status"], "NEW_DESTINATION")
+        self.assertFalse(result["writes"])
+        self.assertEqual(len(result["entries"]), 35)
+        self.assertTrue(all(entry["action"] == "ADD" for entry in result["entries"]))
+        self.assertFalse((self.root / "absent").exists())
+        with self.assertRaisesRegex(ValueError, "source and host destination may not be the same"):
+            adopter.plan(ROOT, ROOT / "tools" / "..", "full")
+
+
 if __name__ == "__main__":
     unittest.main()

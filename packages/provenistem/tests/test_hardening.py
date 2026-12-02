@@ -1155,5 +1155,241 @@ class HardeningTests(unittest.TestCase):
             self.assertIn("16 MiB",diagnostic.getvalue())
 
 
+    def test_common_path_inspection_preserves_missing_and_type_distinctions(self):
+        leaf = self.root / "ideas/INDEX.md"
+        self.assertEqual(library.inspect_managed_path(leaf), leaf.lstat())
+        self.assertEqual(library.inspect_managed_path(self.root, kind="directory"),
+                         self.root.lstat())
+        self.assertEqual(library.inspect_managed_path(self.root, kind="file-or-directory"),
+                         self.root.lstat())
+        with self.assertRaisesRegex(ValueError, "wrong-type managed path"):
+            library.inspect_managed_path(self.root)
+        with self.assertRaisesRegex(ValueError, "ancestor is not a directory"):
+            library.inspect_managed_path(leaf / "child", allow_missing=True)
+        missing = self.root / "missing-parent"
+        child = missing / "child"
+        original = Path.lstat
+
+        def guard(path, *args, **kwargs):
+            if path == child:
+                self.fail("inspected a descendant of an absent ancestor")
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "lstat", guard):
+            self.assertIsNone(library.inspect_managed_path(child, allow_missing=True))
+            with self.assertRaises(FileNotFoundError):
+                library.inspect_managed_path(child)
+        self.assertFalse(missing.exists())
+
+        def denied(path, *args, **kwargs):
+            if path == leaf:
+                raise PermissionError("synthetic inaccessible metadata")
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "lstat", denied):
+            with self.assertRaises(PermissionError):
+                library.inspect_managed_path(leaf, allow_missing=True)
+
+    def test_common_path_inspection_rejects_lexical_ancestor_before_descendants(self):
+        alias = Path(self.temp.name) / "linked-host"
+        try:
+            alias.symlink_to(self.root, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable here: " + str(exc))
+        original = Path.lstat
+
+        def guard(path, *args, **kwargs):
+            if alias in path.parents:
+                self.fail("inspected a descendant of an unsafe lexical ancestor")
+            return original(path, *args, **kwargs)
+
+        try:
+            with patch.object(Path, "lstat", guard):
+                for candidate in (alias / "ideas/INDEX.md",
+                                  alias / ".." / "host/ideas/INDEX.md"):
+                    with self.subTest(candidate=candidate):
+                        with self.assertRaisesRegex(ValueError, "linked or reparse"):
+                            library.inspect_managed_path(candidate, allow_missing=True)
+        finally:
+            alias.unlink()
+
+    def test_core_schema_size_refused_before_open(self):
+        path = self.root / "ideas/schema/v1/idea.schema.json"
+        path.write_bytes(b" " * (library.MAX_SCHEMA_BYTES + 1))
+        original = Path.open
+        def guard(candidate, *args, **kwargs):
+            if candidate == path:
+                self.fail("oversized schema opened")
+            return original(candidate, *args, **kwargs)
+        with patch.object(Path, "open", guard):
+            errors, _, _ = library.validate(self.root)
+        self.assertIn("oversize schema", " ".join(errors))
+
+    def test_core_record_size_refused_before_open(self):
+        path = self.root / "ideas/records/IDEA-000001.json"
+        path.write_bytes(b" " * (library.MAX_RECORD_BYTES + 1))
+        original = Path.open
+        def guard(candidate, *args, **kwargs):
+            if candidate == path:
+                self.fail("oversized record opened")
+            return original(candidate, *args, **kwargs)
+        with patch.object(Path, "open", guard):
+            errors, _, _ = library.validate(self.root)
+        self.assertIn("oversize record", " ".join(errors))
+
+    def test_core_shared_budget_covers_both_schemas_and_sections(self):
+        self.write("ideas", self.example("idea"))
+        self.write("features", self.example("feature"))
+        size = sum(p.stat().st_size for p in self.root.rglob("*.json"))
+        with patch.object(library, "MAX_CORE_INPUT_BYTES", size):
+            self.assertEqual(library.validate(self.root)[0], [])
+        with patch.object(library, "MAX_CORE_INPUT_BYTES", size - 1):
+            errors, _, _ = library.validate(self.root)
+        self.assertIn("aggregate core input budget exceeded", " ".join(errors))
+
+    def test_core_malformed_consumed_bytes_count_toward_budget(self):
+        folder = self.root / "ideas/records"
+        (folder / "IDEA-000001.json").write_bytes(b"bad-json")
+        (folder / "IDEA-000002.json").write_bytes(b"{}")
+        budget = [9]
+        errors, rows = library.read_records(self.root, "ideas", {}, budget)
+        self.assertEqual(rows, {})
+        self.assertEqual(budget, [1])
+        self.assertIn("bad JSON", " ".join(errors))
+        self.assertIn("aggregate core input budget exceeded", " ".join(errors))
+
+    def test_core_directory_limit_stops_before_materializing_extras(self):
+        observed = []
+        def entries(path):
+            for name in (".gitkeep", "IDEA-000001.json", "IDEA-000002.json"):
+                observed.append(name)
+                yield path / name
+            self.fail("enumeration continued past the entry limit")
+        with patch.object(library, "MAX_RECORD_FILES", 2), \
+             patch.object(library, "iter_local_entries", entries):
+            errors, rows = library.read_records(self.root, "ideas", {})
+        self.assertEqual(observed, [".gitkeep", "IDEA-000001.json", "IDEA-000002.json"])
+        self.assertEqual(rows, {})
+        self.assertIn("too many entries", " ".join(errors))
+
+    def test_core_linked_record_and_schema_rejected(self):
+        for path in (self.root / "ideas/schema/v1/idea.schema.json",
+                     self.root / "ideas/records/IDEA-000001.json"):
+            with self.subTest(path=path):
+                if not path.exists():
+                    self.write("ideas", self.example("idea"))
+                raw = path.read_bytes()
+                outside = Path(self.temp.name) / ("outside-" + path.name)
+                outside.write_bytes(raw)
+                path.unlink()
+                try:
+                    path.hardlink_to(outside)
+                except (OSError, NotImplementedError) as exc:
+                    self.skipTest(str(exc))
+                try:
+                    errors, _, _ = library.validate(self.root)
+                    self.assertTrue(errors)
+                    self.assertIn("linked managed file", " ".join(errors))
+                    self.assertEqual(outside.read_bytes(), raw)
+                finally:
+                    path.unlink()
+                    path.write_bytes(raw)
+
+    def test_core_index_read_and_backup_limits_preserve_both_views(self):
+        paths = [self.root / section / "INDEX.md" for section in ("ideas", "features")]
+        paths[1].write_bytes(b"x" * 2049)
+        before = [p.read_bytes() for p in paths]
+        with patch.object(library, "MAX_INDEX_BYTES", 2048):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(library.run(self.root, "check"), 1)
+                self.assertEqual(library.run(self.root, "build"), 1)
+            self.assertIn("oversize index", output.getvalue())
+        self.assertEqual([p.read_bytes() for p in paths], before)
+        self.assertFalse(list(self.root.glob("*/.provenistem-index-*")))
+
+    def test_core_derived_index_limit_fails_before_staging(self):
+        self.write("ideas", self.example("idea"))
+        feature = self.example("feature")
+        feature["idea_ids"] = ["IDEA-000001"]
+        feature["title"] = "x" * 200
+        self.write("features", feature)
+        errors, ideas, feats = library.validate(self.root)
+        self.assertEqual(errors, [])
+        sizes = [len(library.index(kind, rows).encode("utf-8"))
+                 for kind, rows in (("ideas", ideas), ("features", feats))]
+        self.assertGreater(sizes[1], sizes[0])
+        paths = [self.root / section / "INDEX.md" for section in ("ideas", "features")]
+        before = [p.read_bytes() for p in paths]
+        with patch.object(library, "MAX_INDEX_BYTES", sizes[1] - 1), \
+             patch.object(library, "replace_indexes", side_effect=AssertionError("staging reached")):
+            self.assertEqual(library.run(self.root, "build"), 1)
+        self.assertEqual([p.read_bytes() for p in paths], before)
+
+    def test_core_index_exact_budget_and_legacy_newlines(self):
+        self.write("ideas", self.example("idea"))
+        errors, ideas, _ = library.validate(self.root)
+        self.assertEqual(errors, [])
+        expected = library.index("ideas", ideas)
+        size = len(expected.encode("utf-8"))
+        with patch.object(library, "MAX_INDEX_BYTES", size):
+            self.assertEqual(library.index("ideas", ideas), expected)
+        with patch.object(library, "MAX_INDEX_BYTES", size - 1):
+            with self.assertRaisesRegex(ValueError, "byte limit"):
+                library.index("ideas", ideas)
+        self.assertEqual(library.run(self.root, "build"), 0)
+        path = self.root / "ideas/INDEX.md"
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        before = path.read_bytes()
+        self.assertEqual(library.run(self.root, "check"), 0)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_linked_launcher_requires_explicit_catalog_root(self):
+        """IA-023-Q02: two valid disposable catalogs and a linked launcher."""
+        import shutil
+        import subprocess
+        self.write("ideas", self.example("idea"))
+        other = Path(self.temp.name) / "other-catalog"
+        shutil.copytree(self.root, other)
+        for catalog in (self.root, other):
+            (catalog / "tools").mkdir()
+            for section in ("ideas", "features"):
+                (catalog / section / "INDEX.md").write_bytes(b"stale synthetic view\n")
+        launcher = other / "tools/library.py"
+        launcher.write_bytes((ROOT / "tools/library.py").read_bytes())
+        alias = self.root / "tools/library.py"
+        try:
+            alias.symlink_to(launcher)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("file symlinks unavailable: " + str(exc))
+        views = [catalog / section / "INDEX.md"
+                 for catalog in (self.root, other) for section in ("ideas", "features")]
+        before = [path.read_bytes() for path in views]
+
+        def invoke(script, *args):
+            return subprocess.run([sys.executable, "-B", str(script), *args],
+                                  capture_output=True, timeout=30)
+
+        try:
+            for args in (("build",), ("check",), ("traceability", "--format", "json"),
+                         ("project-map", "--format", "json"),
+                         ("record-page", "--id", "IDEA-000001")):
+                with self.subTest(args=args):
+                    result = invoke(alias, *args)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(b"unsafe implicit catalog launcher", result.stderr)
+                    self.assertEqual([path.read_bytes() for path in views], before)
+            explicit = invoke(alias, "build", "--root", str(self.root))
+            self.assertEqual(explicit.returncode, 0, explicit.stderr + explicit.stdout)
+            self.assertNotEqual([path.read_bytes() for path in views[:2]], before[:2])
+            self.assertEqual([path.read_bytes() for path in views[2:]], before[2:])
+            self.assertEqual(library.run(self.root, "check"), 0)
+            normal = invoke(launcher, "build")
+            self.assertEqual(normal.returncode, 0, normal.stderr + normal.stdout)
+            self.assertEqual(library.run(other, "check"), 0)
+        finally:
+            alias.unlink()
+
+
 if __name__ == "__main__":
     unittest.main()

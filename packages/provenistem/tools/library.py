@@ -13,11 +13,15 @@ import sys
 import tempfile
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from os import scandir
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).absolute().parents[1]
 DECISION_STATES = {"adopted", "parked", "rejected", "superseded", "duplicate", "retired"}
 MAX_RECORD_BYTES = 65536
 MAX_RECORD_FILES = 10000
+MAX_SCHEMA_BYTES = 64 * 1024
+MAX_CORE_INPUT_BYTES = 128 * 1024 * 1024
+MAX_INDEX_BYTES = 16 * 1024 * 1024
 MAX_JSON_DEPTH = 96
 # Bound exponent magnitude without expanding scientific notation into strings.
 MAX_DECIMAL_EXPONENT = MAX_RECORD_BYTES
@@ -214,6 +218,60 @@ def safe_repo_path(value):
             not any(ord(c) < 32 or ord(c) == 127 for c in value) and
             all(p not in ("", ".", "..") for p in value.split("/")))
 
+def inspect_managed_path(path, *, kind="file", allow_missing=False):
+    """Inspect a stable local path in lexical ancestor order, without resolving it.
+
+    Return the leaf lstat result, or None for an allowed absent component.
+    All existing ancestors must be plain directories; a managed regular
+    file must have one link. A leaf directory is allowed only when requested.
+    No content is read, and unexpected metadata errors are not swallowed.
+    This preflight cannot isolate concurrent filesystem changes.
+    """
+    if kind not in ("file", "directory", "file-or-directory"):
+        raise ValueError("unknown managed path kind")
+    path = Path(path)
+    # A drive-relative Windows spelling can require implicit drive resolution.
+    if path.drive and not path.is_absolute():
+        raise ValueError(f"drive-relative managed path is not supported: {path}")
+    path = path.absolute()
+    if not path.is_absolute():
+        raise ValueError(f"managed path must have an absolute anchor: {path}")
+    # In particular, do not collapse '..' before inspecting earlier components.
+    for candidate in (*reversed(path.parents), path):
+        try:
+            info = candidate.lstat()
+        except FileNotFoundError:
+            if allow_missing:
+                return None
+            raise
+        if (stat.S_ISLNK(info.st_mode) or
+                getattr(info, "st_file_attributes", 0) &
+                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+            raise ValueError(f"linked or reparse managed path: {candidate}")
+        if candidate != path:
+            if not stat.S_ISDIR(info.st_mode):
+                raise ValueError(f"managed path ancestor is not a directory: {candidate}")
+            continue
+        if stat.S_ISDIR(info.st_mode):
+            if kind in ("directory", "file-or-directory"):
+                return info
+        elif stat.S_ISREG(info.st_mode):
+            if info.st_nlink != 1:
+                raise ValueError(f"linked managed file: {candidate}")
+            if kind in ("file", "file-or-directory"):
+                return info
+        raise ValueError(f"wrong-type managed path: {candidate}")
+
+
+def implicit_catalog_root(parser):
+    """Refuse an unsafe launcher before choosing its default catalog."""
+    try:
+        inspect_managed_path(Path(__file__))
+    except (ValueError, OSError) as exc:
+        parser.error(f"unsafe implicit catalog launcher; specify --root explicitly: {exc}")
+    return ROOT
+
+
 def has_link_component(root, path):
     """Reject pre-existing symlinks along template-owned input/output paths.
 
@@ -230,33 +288,71 @@ def has_link_component(root, path):
     return False
 
 
-def read_records(root, section, schema):
+def iter_local_entries(folder):
+    """Incremental local directory enumeration; callers enforce their own limits."""
+    with scandir(folder) as entries:
+        for entry in entries:
+            yield folder / entry.name
+
+
+def bounded_managed_bytes(path, limit, *, budget=None, label="input"):
+    """Bound reads by actual bytes, charging a shared budget before parsing."""
+    info = inspect_managed_path(path)
+    if info.st_size > limit:
+        raise ValueError(f"{path}: oversize {label}")
+    remaining = limit if budget is None else budget[0]
+    if remaining < 0 or info.st_size > remaining:
+        raise ValueError(f"{path}: aggregate core input budget exceeded")
+    with path.open("rb") as stream:
+        raw = stream.read(min(limit, remaining) + 1)
+    if budget is not None:
+        budget[0] -= len(raw)
+        if budget[0] < 0:
+            raise ValueError(f"{path}: aggregate core input budget exceeded")
+    if len(raw) > limit:
+        raise ValueError(f"{path}: oversize {label}")
+    return raw
+
+
+def bounded_managed_text(path, limit, *, budget=None, label="input"):
+    # Preserve Path.read_text's previous universal-newline behavior.
+    return (bounded_managed_bytes(path, limit, budget=budget, label=label)
+            .decode("utf-8").replace("\r\n", "\n").replace("\r", "\n"))
+
+
+def read_records(root, section, schema, budget=None):
     problems, records = [], {}
     folder = root / section / "records"
-    if has_link_component(root, folder):
-        return [f"{section}/records: symlink component is forbidden"], records
-    if not folder.is_dir():
-        return [f"missing {section}/records directory"], records
+    if budget is None:
+        budget = [MAX_CORE_INPUT_BYTES]
     try:
-        entries = sorted(folder.iterdir())
+        inspect_managed_path(folder, kind="directory")
+        entries = []
+        for path in iter_local_entries(folder):
+            if len(entries) >= MAX_RECORD_FILES:
+                return [f"{section}/records: too many entries"], records
+            entries.append(path)
+        entries.sort()
+    except ValueError as exc:
+        return [f"{section}/records: symlink component is forbidden or unsafe: {exc}"], records
+    except FileNotFoundError:
+        return [f"missing {section}/records directory"], records
     except OSError as exc:
         return [f"{section}/records: unreadable directory: {exc}"], records
-    if len(entries) > MAX_RECORD_FILES:
-        return [f"{section}/records: too many entries"], records
     for path in entries:
-        if has_link_component(root, path):
-            problems.append(f"{path}: symlink record entry forbidden")
+        try:
+            inspect_managed_path(path)
+        except (ValueError, OSError) as exc:
+            problems.append(f"{path}: symlink record entry forbidden or unexpected record entry: {exc}")
             continue
         if path.name == ".gitkeep":
             continue
-        if not path.is_file() or path.suffix != ".json":
+        if path.suffix != ".json":
             problems.append(f"{path}: unexpected record entry")
             continue
         try:
-            if path.stat().st_size > MAX_RECORD_BYTES:
-                problems.append(f"{path}: oversize record")
-                continue
-            row = parse_json(path.read_text(encoding="utf-8"))
+            row = parse_json(bounded_managed_text(path, MAX_RECORD_BYTES,
+                                                  budget=budget, label="record"))
         except (ValueError, OSError, RecursionError) as exc:
             problems.append(f"{path}: bad JSON: {exc}")
             continue
@@ -285,17 +381,29 @@ def read_records(root, section, schema):
 
 def validate(root=ROOT):
     problems = []
-    # Inspect path components before opening schemas or indexes.
+    budget = [MAX_CORE_INPUT_BYTES]
+    # Inspect both sections before opening schemas or generated views.
     for section, filename in (("ideas", "idea"), ("features", "feature")):
         for candidate in (f"{section}/schema/v1/{filename}.schema.json",
                           f"{section}/INDEX.md"):
-            if has_link_component(root, root / candidate):
-                problems.append(f"{candidate}: symlink component forbidden")
+            try:
+                index_path = candidate.endswith("/INDEX.md")
+                inspect_managed_path(root / candidate,
+                                     kind="file-or-directory" if index_path else "file",
+                                     allow_missing=index_path)
+            except ValueError as exc:
+                problems.append(f"{candidate}: symlink component forbidden or unsafe: {exc}")
+            except OSError as exc:
+                problems.append(f"{candidate}: schema unavailable or invalid or index inaccessible: {exc}")
     if problems:
         return problems, {}, {}
     try:
-        idea_schema = parse_json((root / "ideas/schema/v1/idea.schema.json").read_text(encoding="utf-8"))
-        feat_schema = parse_json((root / "features/schema/v1/feature.schema.json").read_text(encoding="utf-8"))
+        idea_schema = parse_json(bounded_managed_text(
+            root / "ideas/schema/v1/idea.schema.json", MAX_SCHEMA_BYTES,
+            budget=budget, label="schema"))
+        feat_schema = parse_json(bounded_managed_text(
+            root / "features/schema/v1/feature.schema.json", MAX_SCHEMA_BYTES,
+            budget=budget, label="schema"))
     except (ValueError, OSError, RecursionError) as exc:
         return [f"schema unavailable or invalid: {exc}"], {}, {}
     for name, spec in (("ideas", idea_schema), ("features", feat_schema)):
@@ -309,9 +417,9 @@ def validate(root=ROOT):
             problems.append(f"{path}: schema dialect changed")
     if problems:
         return problems, {}, {}
-    p, ideas = read_records(root, "ideas", idea_schema)
+    p, ideas = read_records(root, "ideas", idea_schema, budget)
     problems.extend(p)
-    p, feats = read_records(root, "features", feat_schema)
+    p, feats = read_records(root, "features", feat_schema, budget)
     problems.extend(p)
     for ident, row in ideas.items():
         if row.get("lifecycle_status") in DECISION_STATES and "decision" not in row:
@@ -405,11 +513,18 @@ def index(kind, rows, *, linked=True):
                "`python tools/library.py build`."), "",
               f"| ID | {singular.title()} | Lifecycle | Implementation |",
               "| --- | --- | --- | --- |"]
+    size = sum(len(line.encode("utf-8", errors="strict")) + 1 for line in output)
+    if size > MAX_INDEX_BYTES:
+        raise ValueError("derived index exceeds byte limit")
     for ident, data in sorted(rows.items()):
         identifier = record_link(ident) if linked else cell(ident)
-        output.append(f"| {identifier} | {cell(data.get('title', ''))} | "
-                      f"{cell(data.get('lifecycle_status', ''))} | "
-                      f"{cell(data.get('implementation_status', ''))} |")
+        line = (f"| {identifier} | {cell(data.get('title', ''))} | "
+                f"{cell(data.get('lifecycle_status', ''))} | "
+                f"{cell(data.get('implementation_status', ''))} |")
+        size += len(line.encode("utf-8", errors="strict")) + 1
+        if size > MAX_INDEX_BYTES:
+            raise ValueError("derived index exceeds byte limit")
+        output.append(line)
     return "\n".join(output) + "\n"
 
 
@@ -425,43 +540,57 @@ def index_matches(kind, rows, actual):
 
 
 def replace_indexes(root, encoded):
-    """Stage both views, then replace individually with best-effort rollback.
+    """Stage both views, preserving originals exposed to later failure.
 
     Requires an isolated, non-concurrently modified catalog. Not a multi-file
     atomic transaction or crash/power-loss recovery protocol.
     """
     plans = []
     staged = []
-    committed = []
+    rollback = []
     retained = set()
+    # Arm cleanup protection before an original can move, including an
+    # interruption inside Path.replace before it returns to Python.
+    at_risk = set()
+    settled = False
     problems = []
     try:
         for kind, content in encoded.items():
             path = root / kind / "INDEX.md"
-            try:
-                mode = path.lstat().st_mode
-            except FileNotFoundError:
-                mode = None
-            if mode is not None and not stat.S_ISREG(mode):
-                raise OSError("index output is not a regular file")
+            if len(content) > MAX_INDEX_BYTES:
+                raise ValueError("derived index exceeds byte limit")
+            info = inspect_managed_path(path, allow_missing=True)
+            mode = None if info is None else info.st_mode
             if mode is not None and not mode & stat.S_IWUSR:
                 raise PermissionError("index output is read-only")
+            # Bound and verify both existing primary streams before staging.
+            # No supplementary streams are read or copied.
+            if info is not None:
+                bounded_managed_bytes(path, MAX_INDEX_BYTES, label="index")
             plans.append((path, content, mode))
         for path, content, mode in plans:
             directory = Path(tempfile.mkdtemp(prefix=".provenistem-index-", dir=path.parent))
             staged.append((path, directory, mode))
-            if mode is not None:
-                shutil.copy2(path, directory / "previous")
             new = directory / "new"
             new.write_bytes(content)
             if mode is not None:
                 new.chmod(stat.S_IMODE(mode))
-        for path, directory, mode in staged:
+        for position, (path, directory, mode) in enumerate(staged):
+            needs_rollback = position < len(staged) - 1
+            # The final original stays in place until its direct replacement.
+            # Earlier originals move within their own parent filesystem.
+            if needs_rollback and mode is not None:
+                at_risk.add(directory)
+                path.replace(directory / "previous")
+                # Register the moved original even if publishing new fails.
+                rollback.append((path, directory, mode))
             (directory / "new").replace(path)
-            committed.append((path, directory, mode))
-    except OSError as exc:
+            if needs_rollback and mode is None:
+                rollback.append((path, directory, mode))
+        settled = True
+    except (OSError, ValueError) as exc:
         problems.append(f"{path}: index update failed: {exc}")
-        for path, directory, mode in reversed(committed):
+        for path, directory, mode in reversed(rollback):
             try:
                 if mode is None:
                     path.unlink()
@@ -473,7 +602,21 @@ def replace_indexes(root, encoded):
                          else f"previous bytes at {directory / 'previous'}")
                 problems.append(f"{path}: rollback failed: {rollback_error}; {prior}; "
                                 f"recovery directory retained: {directory}")
+        settled = True
     finally:
+        if not settled:
+            # Unexpected unwinding (including interrupted rollback) must not
+            # delete a possible original. Do not probe or move it again here:
+            # the prior operation may have completed before interruption.
+            retained.update(at_risk)
+            if at_risk:
+                for issue in problems:
+                    print(issue, file=sys.stderr, flush=True)
+                for path, directory, _ in staged:
+                    if directory in at_risk:
+                        print(f"{path}: interrupted index update; recovery directory retained: "
+                              f"{directory}; possible original at {directory / 'previous'}; "
+                              "stop and reconcile manually", file=sys.stderr, flush=True)
         for path, directory, _ in staged:
             if directory not in retained:
                 try:
@@ -527,9 +670,8 @@ def validate_context(root, ideas, features):
             continue
         entries = []
         try:
-            # Use the existing pathlib boundary. Retain at most the configured
-            # number of paths; pathlib may enumerate directory names eagerly.
-            for path in folder.iterdir():
+            # Incrementally enumerate and retain only the configured number of paths.
+            for path in iter_local_entries(folder):
                 if len(entries) >= MAX_RECORD_FILES:
                     problem(folder, "too many context entries")
                     break
@@ -624,12 +766,15 @@ def run(root, action):
         for kind, rows in records.items():
             path = root / kind / "INDEX.md"
             try:
-                if not path.is_file() or not index_matches(kind, rows, path.read_text(encoding="utf-8")):
+                info = inspect_managed_path(path, kind="file-or-directory", allow_missing=True)
+                if (info is None or not stat.S_ISREG(info.st_mode) or
+                        not index_matches(kind, rows, bounded_managed_text(
+                            path, MAX_INDEX_BYTES, label="index"))):
                     problems.append(f"{kind}/INDEX.md: stale or missing; run build")
             except UnicodeDecodeError as exc:
                 problems.append(f"{kind}/INDEX.md: invalid UTF-8 at byte {exc.start}: "
                                 f"{exc.reason}; run build")
-            except OSError as exc:
+            except (OSError, ValueError) as exc:
                 problems.append(f"{kind}/INDEX.md: index read failed: {exc}")
     if problems:
         for issue in problems:
@@ -684,9 +829,12 @@ def reconcile(root, title):
     for kind, records in (("ideas", ideas), ("features", feats)):
         path = root / kind / "INDEX.md"
         try:
-            if not path.is_file() or not index_matches(kind, records, path.read_text(encoding="utf-8")):
+            info = inspect_managed_path(path, kind="file-or-directory", allow_missing=True)
+            if (info is None or not stat.S_ISREG(info.st_mode) or
+                    not index_matches(kind, records, bounded_managed_text(
+                        path, MAX_INDEX_BYTES, label="index"))):
                 stale.append(kind)
-        except (OSError, UnicodeError):
+        except (OSError, ValueError):
             stale.append(kind)
     result = {
         "scope": "literal candidates only; owner review required",
@@ -867,7 +1015,7 @@ def priority_bytes(root, path, limit):
 def priority_entries(root, folder):
     priority_path(root, folder, directory=True)
     entries = []
-    for path in folder.iterdir():
+    for path in iter_local_entries(folder):
         if len(entries) >= MAX_RECORD_FILES:
             raise ValueError(f"too many priority inputs: {folder.relative_to(root)}")
         entries.append(path)
@@ -3446,7 +3594,7 @@ def traceability_digest(query):
 def traceability_parser():
     parser = argparse.ArgumentParser(description="Read-only feature traceability matrix",
                                      allow_abbrev=False)
-    parser.add_argument("--root", type=Path, default=ROOT,
+    parser.add_argument("--root", type=Path, default=None,
                         help="Existing catalog root; no files are written")
     parser.add_argument("--id", help="Exact feature ID or originating idea ID")
     parser.add_argument("--filter", action="append",
@@ -3752,6 +3900,8 @@ def traceability_markdown(report):
 def traceability(argv):
     parser = traceability_parser()
     args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
     try:
         query, offset = traceability_request(args)
     except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError) as exc:
@@ -3922,10 +4072,12 @@ def record_page_markdown(snapshot, ident):
 def record_page(argv):
     parser = argparse.ArgumentParser(description="Render one derived canonical record page",
                                      allow_abbrev=False)
-    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--root", type=Path, default=None)
     parser.add_argument("--id", required=True)
     parser.add_argument("--expect-basis")
     args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
     try:
         search_identifier(args.id)
         if args.expect_basis is not None and not re.fullmatch(r"[a-f0-9]{64}", args.expect_basis):
@@ -4451,10 +4603,12 @@ summary{cursor:pointer;font-weight:650}.skip{display:inline-block;margin-bottom:
 def project_map(argv):
     parser = argparse.ArgumentParser(description="Render a complete offline project map",
                                      allow_abbrev=False)
-    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--root", type=Path, default=None)
     parser.add_argument("--format", choices=("html", "json"), default="html")
     parser.add_argument("--expect-basis")
     args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
     if args.expect_basis is not None and not re.fullmatch(r"[a-f0-9]{64}", args.expect_basis):
         parser.error("expected catalog fingerprint must be 64 lowercase hexadecimal characters")
     try:
@@ -4546,7 +4700,7 @@ if __name__ == "__main__":
             args.allow_schema_drift or args.include_unchanged or args.details or args.context_excerpts):
         parser.error("comparison arguments require compare")
     if args.root is None:
-        args.root = ROOT
+        args.root = implicit_catalog_root(parser)
     if args.action == "search":
         if args.context or args.title is not None or args.expect_empty or args.basis:
             parser.error("search does not accept --context, --title, --expect-empty or --basis")
