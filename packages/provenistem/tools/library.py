@@ -540,14 +540,14 @@ def index_matches(kind, rows, actual):
 
 
 def replace_indexes(root, encoded):
-    """Stage both views, then replace individually with best-effort rollback.
+    """Stage both views, preserving originals exposed to later failure.
 
     Requires an isolated, non-concurrently modified catalog. Not a multi-file
     atomic transaction or crash/power-loss recovery protocol.
     """
     plans = []
     staged = []
-    committed = []
+    rollback = []
     retained = set()
     problems = []
     try:
@@ -559,27 +559,32 @@ def replace_indexes(root, encoded):
             mode = None if info is None else info.st_mode
             if mode is not None and not mode & stat.S_IWUSR:
                 raise PermissionError("index output is read-only")
-            # Preflight and bound both prior backups before staging either view.
-            prior = (None if info is None else
-                     bounded_managed_bytes(path, MAX_INDEX_BYTES, label="index"))
-            plans.append((path, content, mode, prior))
-        for path, content, mode, prior in plans:
+            # Bound and verify both existing primary streams before staging.
+            # No supplementary streams are read or copied.
+            if info is not None:
+                bounded_managed_bytes(path, MAX_INDEX_BYTES, label="index")
+            plans.append((path, content, mode))
+        for path, content, mode in plans:
             directory = Path(tempfile.mkdtemp(prefix=".provenistem-index-", dir=path.parent))
             staged.append((path, directory, mode))
-            if prior is not None:
-                previous = directory / "previous"
-                previous.write_bytes(prior)
-                shutil.copystat(path, previous)
             new = directory / "new"
             new.write_bytes(content)
             if mode is not None:
                 new.chmod(stat.S_IMODE(mode))
-        for path, directory, mode in staged:
+        for position, (path, directory, mode) in enumerate(staged):
+            needs_rollback = position < len(staged) - 1
+            # The final original stays in place until its direct replacement.
+            # Earlier originals move within their own parent filesystem.
+            if needs_rollback and mode is not None:
+                path.replace(directory / "previous")
+                # Register the moved original even if publishing new fails.
+                rollback.append((path, directory, mode))
             (directory / "new").replace(path)
-            committed.append((path, directory, mode))
+            if needs_rollback and mode is None:
+                rollback.append((path, directory, mode))
     except (OSError, ValueError) as exc:
         problems.append(f"{path}: index update failed: {exc}")
-        for path, directory, mode in reversed(committed):
+        for path, directory, mode in reversed(rollback):
             try:
                 if mode is None:
                     path.unlink()

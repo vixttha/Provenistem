@@ -468,5 +468,165 @@ class UnicodeIndexIntegrity(unittest.TestCase):
               + ("ads=preserved" if sys.platform == "win32" else "ads=not-applicable"),
               flush=True)
 
+        # W03/R01: exercise the production protocol after the feasibility proof.
+        self.prepare_changed_indexes()
+        second_identity = (second.stat().st_dev, second.stat().st_ino)
+        original = Path.replace
+        def fail_second(source, destination):
+            if Path(destination) == second:
+                raise PermissionError("Q07 second replacement failure")
+            return original(source, destination)
+        output = io.StringIO()
+        with patch.object(Path, "replace", fail_second):
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(library.run(self.host, "build"), 1)
+        self.assertIn("Q07 second replacement failure", output.getvalue())
+        self.assertEqual(self.index_bytes(), self.before)
+        self.assertEqual((first.stat().st_dev, first.stat().st_ino), identity)
+        self.assertEqual((second.stat().st_dev, second.stat().st_ino), second_identity)
+        if sys.platform == "win32":
+            for name, payload in streams.items():
+                self.assertEqual(stream(first, name).read_bytes(), payload)
+        self.assertFalse(list(self.host.glob("*/.provenistem-index-*")))
+        print("Q07_ACTUAL_ROLLBACK identity=preserved primary=preserved "
+              + ("ads=preserved" if sys.platform == "win32" else "ads=not-applicable"),
+              flush=True)
+
+    def test_q07_original_move_failure_preserves_both_indexes(self):
+        self.prepare_changed_indexes()
+        first = self.host / "ideas/INDEX.md"
+        second = self.host / "features/INDEX.md"
+        identities = [(p.stat().st_dev, p.stat().st_ino) for p in (first, second)]
+        original = Path.replace
+        def fail_move(source, destination):
+            if source == first and Path(destination).name == "previous":
+                raise PermissionError("Q07 original move failure")
+            return original(source, destination)
+        output = io.StringIO()
+        with patch.object(Path, "replace", fail_move):
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(library.run(self.host, "build"), 1)
+        self.assertIn("Q07 original move failure", output.getvalue())
+        self.assertEqual(self.index_bytes(), self.before)
+        self.assertEqual([(p.stat().st_dev, p.stat().st_ino)
+                          for p in (first, second)], identities)
+        self.assertFalse(list(self.host.glob("*/.provenistem-index-*")))
+
+    def test_q07_first_publication_failure_restores_moved_original(self):
+        self.prepare_changed_indexes()
+        first = self.host / "ideas/INDEX.md"
+        second = self.host / "features/INDEX.md"
+        identities = [(p.stat().st_dev, p.stat().st_ino) for p in (first, second)]
+        original = Path.replace
+        def fail_publish(source, destination):
+            if source.name == "new" and Path(destination) == first:
+                self.assertFalse(first.exists())
+                self.assertTrue((source.parent / "previous").is_file())
+                raise PermissionError("Q07 first publication failure")
+            return original(source, destination)
+        output = io.StringIO()
+        with patch.object(Path, "replace", fail_publish):
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(library.run(self.host, "build"), 1)
+        self.assertIn("Q07 first publication failure", output.getvalue())
+        self.assertEqual(self.index_bytes(), self.before)
+        self.assertEqual([(p.stat().st_dev, p.stat().st_ino)
+                          for p in (first, second)], identities)
+        self.assertFalse(list(self.host.glob("*/.provenistem-index-*")))
+
+    def test_q07_failed_restore_retains_original_file_before_publication(self):
+        self.prepare_changed_indexes()
+        first = self.host / "ideas/INDEX.md"
+        second = self.host / "features/INDEX.md"
+        identity = (first.stat().st_dev, first.stat().st_ino)
+        payload = b"Q07 recovery stream"
+        def stream(path):
+            return Path(str(path) + ":provenistem_recovery")
+        if sys.platform == "win32":
+            stream(first).write_bytes(payload)
+        original = Path.replace
+        def fail_publish_restore(source, destination):
+            if Path(destination) == first and source.name in ("new", "previous"):
+                raise PermissionError("Q07 publication or restoration failure")
+            return original(source, destination)
+        output = io.StringIO()
+        with patch.object(Path, "replace", fail_publish_restore):
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(library.run(self.host, "build"), 1)
+        self.assertFalse(first.exists())
+        self.assertIn("rollback failed", output.getvalue())
+        backups = list(first.parent.glob(".provenistem-index-*/previous"))
+        self.assertEqual(len(backups), 1)
+        saved = backups[0]
+        self.assertIn(str(saved), output.getvalue())
+        self.assertEqual(saved.read_bytes(), self.before[0])
+        self.assertEqual((saved.stat().st_dev, saved.stat().st_ino), identity)
+        self.assertEqual(second.read_bytes(), self.before[1])
+        if sys.platform == "win32":
+            self.assertEqual(stream(saved).read_bytes(), payload)
+        saved.replace(first)
+        shutil.rmtree(saved.parent)
+        self.assertEqual(self.index_bytes(), self.before)
+        if sys.platform == "win32":
+            self.assertEqual(stream(first).read_bytes(), payload)
+
+    def test_q07_missing_index_combinations_preserved_on_failure(self):
+        self.prepare_changed_indexes()
+        paths = [self.host / section / "INDEX.md" for section in ("ideas", "features")]
+        first, second = paths
+        original = Path.replace
+        def fail_second(source, destination):
+            if Path(destination) == second:
+                raise PermissionError("Q07 second replacement failure")
+            return original(source, destination)
+        for absent in ((0,), (1,), (0, 1)):
+            with self.subTest(absent=absent):
+                for i, path in enumerate(paths):
+                    if i in absent:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.write_bytes(self.before[i])
+                with patch.object(Path, "replace", fail_second):
+                    self.assertEqual(library.run(self.host, "build"), 1)
+                for i, path in enumerate(paths):
+                    if i in absent:
+                        self.assertFalse(path.exists())
+                    else:
+                        self.assertEqual(path.read_bytes(), self.before[i])
+                self.assertFalse(list(self.host.glob("*/.provenistem-index-*")))
+        self.assertEqual(library.run(self.host, "build"), 0)
+        self.assertEqual(library.run(self.host, "check"), 0)
+
+    def test_q07_both_preflight_checks_finish_before_staging_or_move(self):
+        first = self.host / "ideas/INDEX.md"
+        second = self.host / "features/INDEX.md"
+        encoded = {"ideas": b"new ideas", "features": b"new features"}
+        limit = max(len(data) for data in self.before)
+        second.write_bytes(b"x" * (limit + 1))
+        prior = self.index_bytes()
+        with (patch.object(library, "MAX_INDEX_BYTES", limit),
+              patch.object(library.tempfile, "mkdtemp",
+                           side_effect=AssertionError("staging reached")),
+              patch.object(Path, "replace",
+                           side_effect=AssertionError("movement reached"))):
+            problems = library.replace_indexes(self.host, encoded)
+        self.assertIn("oversize index", " ".join(problems))
+        self.assertEqual(self.index_bytes(), prior)
+        second.write_bytes(self.before[1])
+        original = Path.open
+        def fail_read(path, *args, **kwargs):
+            if path == second:
+                raise PermissionError("Q07 second prior read failure")
+            return original(path, *args, **kwargs)
+        with (patch.object(Path, "open", fail_read),
+              patch.object(library.tempfile, "mkdtemp",
+                           side_effect=AssertionError("staging reached")),
+              patch.object(Path, "replace",
+                           side_effect=AssertionError("movement reached"))):
+            problems = library.replace_indexes(self.host, encoded)
+        self.assertIn("Q07 second prior read failure", " ".join(problems))
+        self.assertEqual(self.index_bytes(), self.before)
+        self.assertFalse(list(self.host.glob("*/.provenistem-index-*")))
+
 if __name__ == "__main__":
     unittest.main()

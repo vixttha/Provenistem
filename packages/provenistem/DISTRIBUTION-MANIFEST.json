@@ -34,8 +34,8 @@
     {
       "group": "basic",
       "path": "README.md",
-      "sha256": "0975b84e11beb25afe2d7870da75fe2786024310cbbdd51d825118d9032822a6",
-      "size_bytes": 32078
+      "sha256": "596bda6f77c759fc611c9081a5fe11c724acfbf57630aaebdd11045b553ee5d2",
+      "size_bytes": 32628
     },
     {
       "group": "basic",
@@ -178,8 +178,8 @@
     {
       "group": "full",
       "path": "tests/test_unicode_index_integrity.py",
-      "sha256": "6399219b5345cd1148a55eae4daf59406548c30775b4036cfc7dc4d571042ea2",
-      "size_bytes": 24299
+      "sha256": "031548235617758615991ca4418172d6c353cf7e78139479d3d91e6228da15e5",
+      "size_bytes": 32895
     },
     {
       "group": "full",
@@ -196,8 +196,8 @@
     {
       "group": "tools",
       "path": "tools/library.py",
-      "sha256": "584204f5901f8f16df2c00e08a9939d74fce072b665ac3352ecb8cab7bda866c",
-      "size_bytes": 247865
+      "sha256": "3c7578f061e7ba4c674053fe50fe56411e9f0de0b353c799b5e6e76d44223700",
+      "size_bytes": 248221
     },
     {
       "group": "tools",
