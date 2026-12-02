@@ -91,11 +91,15 @@ The product documentation above describes the historical .16 checkpoint. For the
 ## Agent capability discovery — v1
 
 <!-- agent-capability:v1
-{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"LIBRARY-AGENT-GUIDE.md","scope":"Ideas and features; owner decisions and progress","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
+{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"packages/provenistem/LIBRARY-AGENT-GUIDE.md","scope":"Ideas and features; owner decisions and progress","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
 -->
 
 A compatible agent may enumerate the target repository's branch refs, resolve this branch to a commit, and read its entry point at that exact commit. Read-only discovery confers no execution, write, integration or release authority. If this branch or marker is absent, the tool is absent or legacy/unverified; continue independently. Check the target's own instructions and owner scope before any action. The marker describes a capability, not a required registry or package version.
 
 Installation convention: human or agent selects a reviewed exact source SHA, checks the dedicated target branch and collisions, follows this product's own installation guide, and records source/target SHA and preserved product state. Never merge a template workspace wholesale into product source. Existing installations require explicit reviewed upgrades; preserve local records and prior receipts. Optional evidence links do not authorize writes. No mandatory coordinator or other ecosystem tool.
 
-**Legacy discovery limitation:** The advertised root guide is absent on the catalog branch. Do not treat the marker as a verified installation. Use the [pinned product guide](packages/provenistem/LIBRARY-AGENT-GUIDE.md) for the accepted source and confirm host paths independently. See [agent integration](docs/AGENT-INTEGRATION.md). Metadata is retained unchanged pending a separate correction decision.
+**Discovery correction (.24 review):** The branch-relative entrypoint names the existing nested guide on the catalog branch. Its own root metadata correction remains a separately reviewed workspace change, not an installed-package upgrade or write grant. Verify the exact branch and guide blob before reading; absent or contradictory metadata is UNVERIFIED. See [agent integration](docs/AGENT-INTEGRATION.md).
+
+## Adoption readiness review
+
+The historical .16 documentation checkpoint above remains historical. The accepted .23 product source is [the exact .23 revision](https://github.com/vixttha/Provenistem/tree/1b19e2b6f64cd93134a82fb0d599c450e9e62abf). The .24 review candidate adds branch-first human and agent adoption guidance and ordinary synthetic rehearsals; it is not a release or a distribution grant. Start with [getting started](docs/GETTING-STARTED.md) or [adoption](docs/ADOPTION.md).

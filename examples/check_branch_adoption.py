@@ -213,7 +213,8 @@ class Rehearsal(unittest.TestCase):
         self.host = Host(self.root)
         self.source = SOURCE
         self.sha = git_text(ROOT, "rev-parse", "HEAD")
-        self.pin = digest((SOURCE / MANIFEST).read_bytes())
+        self.pin = digest(run_git(ROOT, "show", self.sha + ":packages/provenistem/" + MANIFEST))
+        self.assertEqual(digest((SOURCE / MANIFEST).read_bytes()), self.pin)
         self.source_before = snapshot(SOURCE)
         self.before = refs(self.host.repo)
 
@@ -352,6 +353,16 @@ class Rehearsal(unittest.TestCase):
                 select(self.source, sha, pin, "basic")
         dest = self.root / "wrong"
         code, plan = planner(self.source, dest, "basic", "0" * 64)
+        self.assertEqual(code, 2)
+        self.assertFalse(plan["writes"])
+        self.assertNotIn("entries", plan)
+        self.assertFalse(dest.exists())
+        altered = self.root / "altered-source"
+        import shutil
+        shutil.copytree(self.source, altered)
+        payload = altered / "README.md"
+        payload.write_bytes(payload.read_bytes() + b"\nchanged fixture\n")
+        code, plan = planner(altered, dest, "basic", self.pin)
         self.assertEqual(code, 2)
         self.assertFalse(plan["writes"])
         self.assertNotIn("entries", plan)
