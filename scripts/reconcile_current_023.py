@@ -91,6 +91,18 @@ def reconcile(checkout, dest):
             if ident=="adoption-copy-integrity" and relation=="changed_in":
                 ref={"path":PKG+"tools/adopter.py","anchor":"PACKAGE_BASIC_FILES = ("}
                 candidates.setdefault((ref["path"],ref["anchor"]),ref)
+            # .23 centralizes the earlier destination and intermediate-path checks.
+            # Keep obsolete anchors as excluded evidence; add exact replacements.
+            if ident in ("adoption-destination-ancestor","adoption-intermediate-paths") and relation in ("changed_in","implemented_in"):
+                replacements=[
+                    {"path":PKG+"tools/library.py","anchor":"def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):"},
+                    {"path":PKG+"tools/adopter.py","anchor":"def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):"},
+                ]
+                for ref in replacements:
+                    candidates.setdefault((ref["path"],ref["anchor"]),ref)
+            if ident in ("record-validation","duplicate-json-members","unicode-index-integrity") and relation=="implemented_in":
+                ref={"path":PKG+"tools/library.py","anchor":"def read_records(root, section, schema, budget=None):"}
+                candidates.setdefault((ref["path"],ref["anchor"]),ref)
             # Named regression families supplement exact historical test references.
             if relation=="tested_by" and ident in FAMILIES:
                 prefix="def test_"+FAMILIES[ident]+"_"
@@ -132,7 +144,7 @@ def reconcile(checkout, dest):
         rows.append(row)
     source_files=sorted(set(original["source_files"])|{ref["path"] for f in features for relation in RELATIONS for ref in f.get(relation,[])})
     require(len(rows)==40 and len(pins)==25,"historical union inventory drift")
-    require(set(legacy)=={f["id"] for f in features if f["id"] in legacy},"unmapped legacy product identity")
+    require(set(legacy)=={f["id"] for f in features if f["id"] in legacy},"unmapped legacy product identity: "+str([r["id"] for r in rows if r["status"]=="unmapped"]))
     partitions={"legacy":[f for f in features if f["id"] in legacy],"forward":[f for f in features if f["id"] not in legacy]}
     require(sum(map(len,partitions.values()))==len(features),"partition mismatch")
     for name,selected in partitions.items():
