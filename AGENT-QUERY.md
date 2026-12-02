@@ -51,3 +51,7 @@ Use `EVIDENCE/comprehensive/archive` for the native v0.0.9 runtime, not either o
 ## Forward version access
 
 The seven additional version maps use the separate `provenistem-veraphify-forward` workflow artifact. `--version v0.0.2.17` through `--version v0.0.2.23` select durable graph/receipt/pin files under `forward/`. Exact lookup requires the extracted forward artifact root (each version has its own `archive/` subdirectory). Existing historical selectors and .16 production/comprehensive selectors are preserved. Current production at this collection is .23, selectable by its exact version.
+
+## Exact .23 production reconciliation
+
+Use `--current-023 legacy` and `--current-023 forward` for the two partitions of the [full current reconciliation](current-023/README.md). Extract the `provenistem-veraphify-current-023` artifact root for exact lookups. Earlier selectors remain unchanged.

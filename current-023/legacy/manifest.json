@@ -1,0 +1,1385 @@
+{
+  "features": [
+    {
+      "changed_in": [
+        {
+          "anchor": "PACKAGE_BASIC_FILES = (",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Quick use (GitHub website only)",
+          "path": "packages/provenistem/README.md"
+        },
+        {
+          "anchor": "## Zero-install copy",
+          "path": "packages/provenistem/docs/ADOPTION.md"
+        },
+        {
+          "anchor": "## Optional validation",
+          "path": "packages/provenistem/docs/ADOPTION.md"
+        }
+      ],
+      "id": "adoption-copy-integrity",
+      "implemented_in": [
+        {
+          "anchor": "def candidates(source, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "label": "Self-contained basic and optional adoption profiles",
+      "tested_by": [
+        {
+          "anchor": "def test_documented_basic_copy_has_all_relative_links(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_planned_copy_contains_complete_portable_package(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def verify_copied_installation(source):",
+          "path": "audit/verify_adoption_copy.py"
+        },
+        {
+          "anchor": "def test_no_authority_files_in_standalone_root(self):",
+          "path": "packages/provenistem/tests/test_modularity_contract.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Blocked destination ancestors",
+          "path": "packages/provenistem/docs/ADOPTION.md"
+        }
+      ],
+      "id": "adoption-destination-ancestor",
+      "implemented_in": [
+        {
+          "anchor": "def plan(source, destination, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py"
+        },
+        {
+          "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "label": "Reject blocked new adoption destinations before file actions",
+      "tested_by": [
+        {
+          "anchor": "def test_new_destination_below_file_is_blocked(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_new_destination_below_missing_directories_is_available(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_no_clobber_plan_on_existing_host(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Blocked destination ancestors",
+          "path": "packages/provenistem/docs/ADOPTION.md"
+        }
+      ],
+      "id": "adoption-intermediate-paths",
+      "implemented_in": [
+        {
+          "anchor": "def plan(source, destination, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py"
+        },
+        {
+          "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "label": "Reject blocked paths inside existing adoption destinations",
+      "tested_by": [
+        {
+          "anchor": "def test_existing_destination_blocked_intermediates(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_existing_destination_missing_intermediates_allowed(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_existing_destination_leaf_directory_conflict_unchanged(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def plan(source, destination, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Optional validation",
+          "path": "packages/provenistem/docs/ADOPTION.md"
+        }
+      ],
+      "id": "adoption-preflight",
+      "implemented_in": [
+        {
+          "anchor": "def plan(source, destination, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "label": "Preview an adoption or upgrade without writing",
+      "tested_by": [
+        {
+          "anchor": "def test_no_clobber_plan_on_existing_host(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "PACKAGE_BASIC_FILES = (",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Complete source profiles",
+          "path": "packages/provenistem/docs/ADOPTION.md"
+        }
+      ],
+      "id": "adoption-source-completeness",
+      "implemented_in": [
+        {
+          "anchor": "def candidates(source, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py"
+        }
+      ],
+      "label": "Reject incomplete selected portable source profiles",
+      "tested_by": [
+        {
+          "anchor": "def test_incomplete_source_basic_inventory_is_blocked(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_incomplete_source_optional_inventory_is_blocked(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_source_profiles_preserve_complete_copy_sets(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_auto_profile_rejects_present_incomplete_groups(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def search(root, args, parser):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Optional advanced catalog search and filtering",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "advanced-search",
+      "implemented_in": [
+        {
+          "anchor": "def search(root, args, parser):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Advanced catalog search and filtering",
+      "tested_by": [
+        {
+          "anchor": "def test_search_terms_phrases_fields_and_tiers(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_search_uses_existing_profiles_and_ignores_host_packets(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_search_invalid_queries_fail_without_success_output(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_search_validates_unselected_bad_records_and_dossiers(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_search_linked_inputs_fail_closed(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_search_markdown_inert_previews_and_output_limit(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_search_schema_extension_does_not_invent_feature_categories(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_search_incompatible_custom_schema_reports_clean_diagnostic(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_search_empty_exact_and_read_only(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_search_explicit_dossier_and_evidence_fields(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_search_filter_boolean_and_all_dimensions(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_search_recorded_state_distinct_from_derived(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def within_depth(value, limit=MAX_JSON_DEPTH):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Quick use (GitHub website only)",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "bounded-validation",
+      "implemented_in": [
+        {
+          "anchor": "def within_depth(value, limit=MAX_JSON_DEPTH):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Reject unsupported or oversized validation inputs",
+      "tested_by": [
+        {
+          "anchor": "def test_red_parseable_nested_record_rejected_at_depth_limit(self):",
+          "path": "packages/provenistem/tests/test_v002_six_team_repairs.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def compare(args, parser):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Optional catalog revision comparison",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "catalog-comparison",
+      "implemented_in": [
+        {
+          "anchor": "def compare(args, parser):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Catalog revision comparison",
+      "tested_by": [
+        {
+          "anchor": "def test_compare_five_classes_and_reversed_direction(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_compare_explicit_host_extensions_and_existing_profiles(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_compare_extension_exact_numbers_null_empty_and_pointer(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_compare_incompatible_empty_schema_and_unsafe_inputs(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_compare_usage_and_legacy_isolation(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_compare_output_limit_no_partial_report(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_compare_schema_const_type_drift_rejected_even_empty(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_compare_after_input_invalid_despite_filter(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_compare_optional_standard_field_cannot_become_required(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_compare_rejects_records_missing_from_fingerprinted_inventory(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_compare_empty_identical_and_read_only(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_compare_membership_order_and_exact_value_identity(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def reconcile(root, title):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Reconcile an evolving discussion before allocating IDs",
+          "path": "packages/provenistem/LIBRARY-AGENT-GUIDE.md"
+        }
+      ],
+      "id": "catalog-reconciliation",
+      "implemented_in": [
+        {
+          "anchor": "def reconcile(root, title):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Read-only literal and related record reconciliation",
+      "tested_by": [
+        {
+          "anchor": "def test_reconcile_populated_stale_catalog_is_read_only(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def verify(root):",
+          "path": "audit/verify_current_licensing.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Historical lane",
+          "path": "audit/CI-LIFECYCLE.md"
+        },
+        {
+          "anchor": "## Prior active-lane baseline \u2014 .21 (historical)",
+          "path": "audit/CI-LIFECYCLE.md"
+        },
+        {
+          "anchor": "## .23 Engineering Hardening & Compatibility (PROV-EHC-023 r1)",
+          "path": "audit/CI-LIFECYCLE.md"
+        }
+      ],
+      "id": "ci-lifecycle",
+      "implemented_in": [
+        {
+          "anchor": "def verify(root):",
+          "path": "audit/verify_current_licensing.py"
+        }
+      ],
+      "label": "Separate historical and active licensing validation",
+      "tested_by": [
+        {
+          "anchor": "def test_workflow_separation(self):",
+          "path": "audit/test_ci_lifecycle.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def record_link(ident):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Clickable catalog navigation",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "clickable-navigation",
+      "implemented_in": [
+        {
+          "anchor": "def record_link(ident):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Clickable catalog navigation",
+      "tested_by": [
+        {
+          "anchor": "def test_navigation_build_resolves_records_and_preserves_bytes(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_navigation_legacy_and_mixed_indexes_are_read_only(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_navigation_wrong_targets_and_stale_rows_are_rejected(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_navigation_custom_safe_identifier(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_navigation_unsafe_custom_id_does_not_write_indexes(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_navigation_empty_indexes_are_unchanged(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def validate_context(root, ideas, features):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Optional contextual dossiers",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "contextual-dossiers",
+      "implemented_in": [
+        {
+          "anchor": "def validate_context(root, ideas, features):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Optional contextual dossiers",
+      "tested_by": [
+        {
+          "anchor": "def test_context_two_kinds_multiple_dossiers_and_unicode(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_is_excluded_from_all_copy_profiles_and_host_preserved(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_context_host_collision_does_not_change_adoption_plan(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_context_optional_and_legacy_unrelated_paths(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_malformed_heading_backlink_body_and_encoding(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_orphan_and_case_mismatch(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_unsafe_and_wrong_type_entries(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_symlink_entries_are_not_read(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_hard_link_and_linked_orientation(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_size_and_entry_bounds(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_custom_safe_and_unsafe_legacy_ids(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_context_case_colliding_canonical_ids(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def capture(root, output_format=\"markdown\"):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Optional conversation-to-catalog capture",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "conversation-capture",
+      "implemented_in": [
+        {
+          "anchor": "def capture(root, output_format=\"markdown\"):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Conversation-to-catalog capture and reconciliation",
+      "tested_by": [
+        {
+          "anchor": "def test_capture_new_records_retained_references_and_dossier(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_capture_namespace_is_host_owned_for_all_profiles(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_capture_malformed_and_resource_limits(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_capture_strict_operations_and_protected_fields(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_capture_duplicate_ids_and_creation_collision(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_capture_unsafe_paths_and_ancestor(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_capture_dossier_projected_size_and_competing_operations(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_capture_malformed_intrinsic_payloads_fail_for_all_review_and_basis_states(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_capture_proposal_link_limit_is_still_enforced(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_capture_optional_empty_and_raw_digest(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_capture_refinement_additive_links_and_raw_append(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_capture_conflicts_unresolved_claims_and_all_classifications(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "MAX_DECIMAL_EXPONENT = MAX_RECORD_BYTES",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Exact numeric identity (forward repair)",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "decimal-identity",
+      "implemented_in": [
+        {
+          "anchor": "def parse_decimal(literal):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def parse_json(text):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def json_identity(value):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Exact bounded JSON decimal identity",
+      "tested_by": [
+        {
+          "anchor": "def test_exact_decimal_distinct_literals_through_record_loader(self):",
+          "path": "packages/provenistem/tests/test_v002_six_team_repairs.py"
+        },
+        {
+          "anchor": "def test_exact_decimal_equivalent_literals_through_record_loader(self):",
+          "path": "packages/provenistem/tests/test_v002_six_team_repairs.py"
+        },
+        {
+          "anchor": "def test_exact_decimal_bad_or_extreme_literals_are_normal_failures(self):",
+          "path": "packages/provenistem/tests/test_v002_six_team_repairs.py"
+        },
+        {
+          "anchor": "def test_exact_decimal_keeps_existing_integer_contract(self):",
+          "path": "packages/provenistem/tests/test_v002_six_team_repairs.py"
+        },
+        {
+          "anchor": "def test_exact_decimal_identity_independent_of_arithmetic_context(self):",
+          "path": "packages/provenistem/tests/test_v002_six_team_repairs.py"
+        },
+        {
+          "anchor": "def test_schema_loader_rejects_nonfinite_or_extreme_literals(self):",
+          "path": "packages/provenistem/tests/test_v002_six_team_repairs.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "object_pairs_hook=reject_duplicate_keys)",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Duplicate JSON member rejection (forward repair)",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "duplicate-json-members",
+      "implemented_in": [
+        {
+          "anchor": "def reject_duplicate_keys(pairs):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def parse_json(text):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def run(root, action):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def read_records(root, section, schema, budget=None):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Reject duplicate decoded JSON member names before index generation",
+      "tested_by": [
+        {
+          "anchor": "def test_duplicate_record_keys_in_both_orders(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_duplicate_nested_record_keys_in_both_orders(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_duplicate_parser_scope_and_safe_diagnostic(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_duplicate_schema_keys_are_rejected(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "## Decision reconciliation \u2014 v0.0.2.6 candidate",
+          "path": "ENGINEERING-LAWS.md"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "# Six architectural laws",
+          "path": "ENGINEERING-LAWS.md"
+        }
+      ],
+      "id": "engineering-laws",
+      "label": "Reconcile engineering laws with standalone scope",
+      "tested_by": [
+        {
+          "anchor": "def test_laws_reconcile_with_existing_scope_and_integration_decisions(self):",
+          "path": "packages/provenistem/tests/test_modularity_contract.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "if row.get(\"lifecycle_status\") == \"verified\":",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Delivery and testing",
+          "path": "packages/provenistem/docs/LIFECYCLE.md"
+        }
+      ],
+      "id": "evidence-status",
+      "implemented_in": [
+        {
+          "anchor": "if row.get(\"lifecycle_status\") == \"verified\":",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Require evidence for verified feature status",
+      "tested_by": [
+        {
+          "anchor": "def test_false_verified_feature_rejected(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def index(kind, rows, *, linked=True):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Quick use (GitHub website only)",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "generated-indexes",
+      "implemented_in": [
+        {
+          "anchor": "def index(kind, rows, *, linked=True):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Generate and check Markdown indexes",
+      "tested_by": [
+        {
+          "anchor": "def test_navigation_build_resolves_records_and_preserves_bytes(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_round_trip_indexes(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def history(argv):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Optional historical idea intelligence",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "historical-intelligence",
+      "implemented_in": [
+        {
+          "anchor": "def history(argv):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Historical decision intelligence and idea evolution",
+      "tested_by": [
+        {
+          "anchor": "def test_history_decision_recurrence_is_not_authority(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_history_existing_profiles_and_host_preservation(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_history_invalid_descriptors_and_legacy_isolation(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_history_complete_validation_and_consistent_claims(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_history_resource_refusal_has_no_partial_stdout(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_history_remaining_aggregate_limits_and_snapshot_bounds(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_history_sequence_binding_exact_fields_and_relocation(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_history_recurrence_presence_and_baseline(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_history_order_gap_filters_and_binding(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_history_associated_status_swap_and_markdown_parity(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_history_both_absent_and_empty_selection(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_history_initial_absence_is_not_continued_absence(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def prioritize(root, basis_only=False, output_format=\"markdown\"):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Optional intelligent idea prioritization",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "idea-prioritization",
+      "implemented_in": [
+        {
+          "anchor": "def prioritize(root, basis_only=False, output_format=\"markdown\"):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Intelligent idea prioritization",
+      "tested_by": [
+        {
+          "anchor": "def test_priority_exact_scoring_and_ties(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_priority_host_input_isolation_all_profiles(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        },
+        {
+          "anchor": "def test_priority_rejects_invalid_json_and_weights(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_priority_rejects_invalid_or_duplicate_dependencies(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_priority_oversize_and_wrong_type(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_priority_catalog_rejects_linked_ancestor(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_priority_linked_input_rejected(self):",
+          "path": "packages/provenistem/tests/test_hardening.py"
+        },
+        {
+          "anchor": "def test_priority_blank_and_absent(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_priority_review_timestamp_calendar_and_time(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_priority_readiness_risk_confidence_and_draft(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_priority_cycles_and_independent_candidates(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_priority_fulfillment_requires_review_and_evidence(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "problems.extend(replace_indexes(root, encoded))",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Recoverable index output failures",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "index-output-integrity",
+      "implemented_in": [
+        {
+          "anchor": "def replace_indexes(root, encoded):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Preflight and recover derived index updates on ordinary I/O failures",
+      "tested_by": [
+        {
+          "anchor": "def test_directory_at_either_index_preserves_other(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_second_index_replace_failure_rolls_back_first(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_missing_first_index_is_not_created_on_second_failure(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_second_stage_failure_preserves_both_indexes(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_rollback_failure_retains_previous_bytes(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "problems.append(f\"{kind}/INDEX.md: invalid UTF-8 at byte {exc.start}: \"",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "problems.append(f\"{kind}/INDEX.md: index read failed: {exc}\")",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Read-only index diagnostics",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "index-read-integrity",
+      "implemented_in": [
+        {
+          "anchor": "def run(root, action):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Report malformed or unreadable derived indexes without writes",
+      "tested_by": [
+        {
+          "anchor": "def test_malformed_index_cli_check_is_read_only(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_index_read_errors_report_both_paths(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_missing_stale_and_valid_index_checks(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "if target not in ideas:",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Canonical ownership",
+          "path": "packages/provenistem/docs/LIFECYCLE.md"
+        }
+      ],
+      "id": "linked-records",
+      "implemented_in": [
+        {
+          "anchor": "if target not in ideas:",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Check links between features and ideas",
+      "tested_by": [
+        {
+          "anchor": "def test_missing_idea_link_is_rejected(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def validate(root=ROOT):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Host-local records",
+          "path": "packages/provenistem/docs/ADOPTION.md"
+        }
+      ],
+      "id": "populated-adopter",
+      "implemented_in": [
+        {
+          "anchor": "def validate(root=ROOT):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Validate a populated adopter independently of the starter",
+      "tested_by": [
+        {
+          "anchor": "def test_synthetic_populated_host_not_bound_to_default_counts(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "**Product checkpoint:** v0.0.2.16 | **Documentation:** README v0.0.5",
+          "path": "README.md"
+        },
+        {
+          "anchor": "# Documentation",
+          "path": "docs/README.md"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Documentation",
+          "path": "README.md"
+        },
+        {
+          "anchor": "# Agent integration",
+          "path": "docs/AGENT-INTEGRATION.md"
+        },
+        {
+          "anchor": "## Evidence matrix",
+          "path": "docs/ENGINEERING-ASSURANCE.md"
+        }
+      ],
+      "id": "production-documentation",
+      "label": "Published README and agent-facing documentation",
+      "tested_by": [
+        {
+          "anchor": "def main():",
+          "path": "examples/check_walkthrough.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def digest(root):",
+          "path": "examples/check_adoption.py"
+        },
+        {
+          "anchor": "def main():",
+          "path": "examples/check_walkthrough.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Run the ordinary walkthrough",
+          "path": "examples/README.md"
+        },
+        {
+          "anchor": "## Optional preflight",
+          "path": "docs/ADOPTION.md"
+        }
+      ],
+      "id": "production-examples",
+      "label": "Synthetic catalog examples and adoption walkthrough",
+      "tested_by": [
+        {
+          "anchor": "def run(script, args, code=0, cwd=source, package=source):",
+          "path": "examples/check_adoption.py"
+        },
+        {
+          "anchor": "def main():",
+          "path": "examples/check_walkthrough.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def verify_notices(source, expected):",
+          "path": "packages/provenistem/tools/license_guard.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Prospective licensing and adoption",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "prospective-license-guard",
+      "implemented_in": [
+        {
+          "anchor": "def verify_notices(source, expected):",
+          "path": "packages/provenistem/tools/license_guard.py"
+        }
+      ],
+      "label": "Preserve approved licensing and adopter notices",
+      "tested_by": [
+        {
+          "anchor": "def test_legal_notice_tampering_blocks_all_profiles(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def read_records(root, section, schema, budget=None):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "## Quick use (GitHub website only)",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "record-validation",
+      "implemented_in": [
+        {
+          "anchor": "def read_records(root, section, schema, budget=None):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Validate canonical idea and feature records",
+      "tested_by": [
+        {
+          "anchor": "def test_examples_pass_schema(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "def relationship_report(ideas, features, ident=None):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "### Optional relationship views (repository-native)",
+          "path": "packages/provenistem/README.md"
+        }
+      ],
+      "id": "reverse-relationships",
+      "implemented_in": [
+        {
+          "anchor": "def relationship_report(ideas, features, ident=None):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Direct and reverse relationship views",
+      "tested_by": [
+        {
+          "anchor": "def test_relationship_direct_reverse_and_cycle(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_relationship_exact_selection_and_direction(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_relationship_markdown_and_json_parity(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_relationship_empty_and_unknown_id(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_relationship_invalid_reference_and_legacy_unsafe_id(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_relationship_markdown_escapes_record_text(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_relationship_custom_id_collision_is_not_silently_combined(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        },
+        {
+          "anchor": "def test_relationship_cli_options_do_not_change_existing_commands(self):",
+          "path": "packages/provenistem/tests/test_library.py"
+        }
+      ]
+    },
+    {
+      "changed_in": [
+        {
+          "anchor": "if not valid_unicode(row):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "encoded[kind] = content.encode(\"utf-8\", errors=\"strict\")",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "documented_in": [
+        {
+          "anchor": "\"\"\"Issue #11: malformed Unicode must never damage either derived index.\"\"\"",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        }
+      ],
+      "id": "unicode-index-integrity",
+      "implemented_in": [
+        {
+          "anchor": "def valid_unicode(value):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def run(root, action):",
+          "path": "packages/provenistem/tools/library.py"
+        },
+        {
+          "anchor": "def read_records(root, section, schema, budget=None):",
+          "path": "packages/provenistem/tools/library.py"
+        }
+      ],
+      "label": "Reject malformed Unicode before either index write",
+      "tested_by": [
+        {
+          "anchor": "def test_unpaired_title_surrogates_preserve_both_indexes(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_nested_values_and_keys_are_rejected_safely(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_valid_unicode_and_supplementary_pairs_round_trip(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_both_views_encoded_before_any_index_is_opened(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        },
+        {
+          "anchor": "def test_combined_exact_decimal_and_unicode_record_loader(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py"
+        }
+      ]
+    }
+  ],
+  "repository": "vixttha/Provenistem",
+  "source_commit": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+  "source_files": [
+    "ENGINEERING-LAWS.md",
+    "README.md",
+    "audit/CI-LIFECYCLE.md",
+    "audit/test_ci_lifecycle.py",
+    "audit/verify_adoption_copy.py",
+    "audit/verify_current_licensing.py",
+    "docs/ADOPTION.md",
+    "docs/AGENT-INTEGRATION.md",
+    "docs/ENGINEERING-ASSURANCE.md",
+    "docs/README.md",
+    "examples/README.md",
+    "examples/check_adoption.py",
+    "examples/check_walkthrough.py",
+    "packages/provenistem/LIBRARY-AGENT-GUIDE.md",
+    "packages/provenistem/README.md",
+    "packages/provenistem/docs/ADOPTION.md",
+    "packages/provenistem/docs/LIFECYCLE.md",
+    "packages/provenistem/tests/test_adopter_profiles.py",
+    "packages/provenistem/tests/test_hardening.py",
+    "packages/provenistem/tests/test_library.py",
+    "packages/provenistem/tests/test_modularity_contract.py",
+    "packages/provenistem/tests/test_unicode_index_integrity.py",
+    "packages/provenistem/tests/test_v002_six_team_repairs.py",
+    "packages/provenistem/tools/adopter.py",
+    "packages/provenistem/tools/library.py",
+    "packages/provenistem/tools/license_guard.py"
+  ],
+  "title": "Provenistem v0.0.2.23 capability reconciliation \u2014 legacy"
+}

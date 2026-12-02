@@ -79,4 +79,5 @@ jobs:
         shell: bash
         run: |
           python -B scripts/current_023.py replay "$RUNNER_TEMP/provenistem-replay"
+          python -B scripts/test-current-access.py "$RUNNER_TEMP/provenistem-replay"
           test -z "$(git status --porcelain)"

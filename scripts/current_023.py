@@ -1,5 +1,4 @@
 """Build and replay the distinct production revision using unchanged Veraphify v0.0.9."""
-import base64
 import hashlib
 import json
 import os
@@ -12,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PROD = ROOT / "current-023"
 VERSION = "v0.0.2.23"
 SCOPES=("legacy","forward")
-REVIEW_REF="review/veraphify-production-reconciliation-023"
 PROJECT = "vixttha/Provenistem"
 
 def load(p):
@@ -70,12 +68,6 @@ def build(kit, out):
             pin["lookup_citations"]=expected
             (evidence/"pin.json").write_bytes((json.dumps(pin,indent=2)+"\n").encode())
     replay(out)
-    if not strict_mode():
-        for name,path in payloads(out).items():
-            encoded=base64.b64encode(path.read_bytes()).decode("ascii")
-            chunks=[encoded[i:i+4096] for i in range(0,len(encoded),4096)]
-            for i,chunk in enumerate(chunks):
-                print(f"CURRENT_PAYLOAD {name} {i+1}/{len(chunks)} {chunk}",flush=True)
 
 def payloads(out):
     result={"reconciliation.json":out/"derived"/"reconciliation.json"}
@@ -86,12 +78,9 @@ def payloads(out):
     return result
 
 def strict_mode():
-    files=[PROD/name for name in payloads(Path(".")).keys()]
-    present=[p.is_file() for p in files]
-    if all(present): return True
-    require(not any(present),"partial durable reconciliation inventory")
-    require(os.environ.get("GITHUB_REF_NAME")==REVIEW_REF and os.environ.get("GITHUB_EVENT_NAME")=="push","collection mode only on isolated review push")
-    return False
+    require(all((PROD/name).is_file() for name in payloads(Path(".")).keys()),
+            "incomplete durable reconciliation inventory")
+    return True
 
 def replay_scope(out,scope):
     evidence=out/scope/"evidence"

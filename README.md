@@ -68,3 +68,7 @@ Forward map and pin collection: [run 46005296719, attempt 1](https://github.com/
 ## Historical .16 production graph
 
 The separate historical .16 production revision is [1d61ae6](https://github.com/vixttha/Provenistem/commit/1d61ae65da663ed9958ea400549aefecd1b19c3e), with README v0.0.5. The product is now v0.0.2.23; its exact snapshot is mapped in [forward/v0.0.2.23](forward/v0.0.2.23/graph.json). Its earlier historical graph and pins are immutable; the production graph and its separate archive pin are in [production/](production/). Collection evidence: [run 46454061067](https://github.com/vixttha/Provenistem/actions/runs/46454061067). Final strict replay and agent query checks are required by the workflow. Archive payloads remain regenerable CI artifacts, not committed payloads.
+
+## Current .23 production capability union
+
+[Full reconciliation and partitioned evidence](current-023/README.md) covers 40 historical/production evidence identities, including one workspace-only exclusion. Earlier archive scopes remain historical.

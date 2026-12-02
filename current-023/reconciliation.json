@@ -1,0 +1,4002 @@
+{
+  "classification": "retained = latest historical referenced bytes unchanged; changed = referenced bytes or anchors changed; unmapped = insufficient evidence; outside-production = workspace-only; removed requires explicit removal evidence, never inferred from absence; production-only-identity = present in original production evidence but not a version manifest; graph identities are not canonical feature IDs.",
+  "historical_feature_count": 38,
+  "historical_production_source": "1d61ae65da663ed9958ea400549aefecd1b19c3e",
+  "historical_snapshots": [
+    "v0.0.1",
+    "v0.0.2",
+    "v0.0.2.1",
+    "v0.0.2.2",
+    "v0.0.2.3",
+    "v0.0.2.4",
+    "v0.0.2.5",
+    "v0.0.2.6",
+    "v0.0.2.7",
+    "v0.0.2.8",
+    "v0.0.2.9",
+    "v0.0.2.10",
+    "v0.0.2.11",
+    "v0.0.2.12",
+    "v0.0.2.13",
+    "v0.0.2.14",
+    "v0.0.2.15",
+    "v0.0.2.16",
+    "v0.0.2.17",
+    "v0.0.2.18",
+    "v0.0.2.19",
+    "v0.0.2.20",
+    "v0.0.2.21",
+    "v0.0.2.22",
+    "v0.0.2.23"
+  ],
+  "original_production_feature_count": 17,
+  "partitions": {
+    "forward": [
+      "bounded-adoption-comparison",
+      "category-navigation",
+      "distribution-manifest",
+      "feature-traceability",
+      "interrupted-index-recovery",
+      "licensing-preservation",
+      "managed-path-hardening",
+      "offline-project-map",
+      "record-pages"
+    ],
+    "legacy": [
+      "adoption-copy-integrity",
+      "adoption-destination-ancestor",
+      "adoption-intermediate-paths",
+      "adoption-preflight",
+      "adoption-source-completeness",
+      "advanced-search",
+      "bounded-validation",
+      "catalog-comparison",
+      "catalog-reconciliation",
+      "ci-lifecycle",
+      "clickable-navigation",
+      "contextual-dossiers",
+      "conversation-capture",
+      "decimal-identity",
+      "duplicate-json-members",
+      "engineering-laws",
+      "evidence-status",
+      "generated-indexes",
+      "historical-intelligence",
+      "idea-prioritization",
+      "index-output-integrity",
+      "index-read-integrity",
+      "linked-records",
+      "populated-adopter",
+      "production-documentation",
+      "production-examples",
+      "prospective-license-guard",
+      "record-validation",
+      "reverse-relationships",
+      "unicode-index-integrity"
+    ]
+  },
+  "rows": [
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "PACKAGE_BASIC_FILES = (",
+            "line": 40,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Quick use (GitHub website only)",
+            "line": 18,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          },
+          {
+            "anchor": "## Zero-install copy",
+            "line": 5,
+            "path": "packages/provenistem/docs/ADOPTION.md",
+            "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072"
+          },
+          {
+            "anchor": "## Optional validation",
+            "line": 20,
+            "path": "packages/provenistem/docs/ADOPTION.md",
+            "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def candidates(source, profile=\"auto\"):",
+            "line": 185,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_documented_basic_copy_has_all_relative_links(self):",
+            "line": 161,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_planned_copy_contains_complete_portable_package(self):",
+            "line": 222,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def verify_copied_installation(source):",
+            "line": 11,
+            "path": "audit/verify_adoption_copy.py",
+            "sha256": "b2725c865522838ae4443955048d1ba2ccfae186fd9e067027649907a87b5304"
+          },
+          {
+            "anchor": "def test_no_authority_files_in_standalone_root(self):",
+            "line": 95,
+            "path": "packages/provenistem/tests/test_modularity_contract.py",
+            "sha256": "48d3d16470e8b7bd3267b9129d8c21e937f57ae0d6401b3c5b833d6eb7e70a1a"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "PACKAGE_TOPLEVEL = (\"README.md\", \"LICENSE\", \"LIBRARY-AGENT-GUIDE.md\")",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent",
+          "relation": "changed_in"
+        },
+        {
+          "anchor": "def candidates(source):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent",
+          "relation": "implemented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 3,
+        "implemented_in": 1,
+        "tested_by": 4
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "## Quick use (GitHub website only)",
+          "path": "packages/provenistem/README.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "## Zero-install copy",
+          "path": "packages/provenistem/docs/ADOPTION.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "## Optional validation",
+          "path": "packages/provenistem/docs/ADOPTION.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "PACKAGE_TOPLEVEL = (\"README.md\", \"LICENSE\", \"LIBRARY-AGENT-GUIDE.md\")",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent"
+        },
+        {
+          "anchor": "def test_documented_basic_copy_has_all_relative_links(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_planned_copy_contains_complete_portable_package(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def verify_copied_installation(source):",
+          "path": "audit/verify_adoption_copy.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_no_authority_files_in_standalone_root(self):",
+          "path": "packages/provenistem/tests/test_modularity_contract.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def candidates(source, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "adoption-copy-integrity",
+      "label": "Self-contained basic and optional adoption profiles",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+            "line": 221,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):",
+            "line": 332,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Blocked destination ancestors",
+            "line": 33,
+            "path": "packages/provenistem/docs/ADOPTION.md",
+            "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def plan(source, destination, profile=\"auto\"):",
+            "line": 328,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          },
+          {
+            "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+            "line": 221,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):",
+            "line": 332,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_new_destination_below_file_is_blocked(self):",
+            "line": 389,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_new_destination_below_missing_directories_is_available(self):",
+            "line": 407,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_no_clobber_plan_on_existing_host(self):",
+            "line": 121,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "for parent in reversed(destination.parents):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent",
+          "relation": "changed_in"
+        },
+        {
+          "anchor": "def plan(source, destination):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent",
+          "relation": "implemented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 2,
+        "documented_in": 1,
+        "implemented_in": 3,
+        "tested_by": 3
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "### Blocked destination ancestors",
+          "path": "packages/provenistem/docs/ADOPTION.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "for parent in reversed(destination.parents):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent"
+        },
+        {
+          "anchor": "def test_new_destination_below_file_is_blocked(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_new_destination_below_missing_directories_is_available(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_no_clobber_plan_on_existing_host(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def plan(source, destination, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "adoption-destination-ancestor",
+      "label": "Reject blocked new adoption destinations before file actions",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+            "line": 221,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):",
+            "line": 332,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Blocked destination ancestors",
+            "line": 33,
+            "path": "packages/provenistem/docs/ADOPTION.md",
+            "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def plan(source, destination, profile=\"auto\"):",
+            "line": 328,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          },
+          {
+            "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+            "line": 221,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def verified_plan(source, destination, profile=\"auto\", expected_sha256=None):",
+            "line": 332,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_existing_destination_blocked_intermediates(self):",
+            "line": 416,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_existing_destination_missing_intermediates_allowed(self):",
+            "line": 438,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_existing_destination_leaf_directory_conflict_unchanged(self):",
+            "line": 451,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "for part in relative.parts[:-1]:",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent",
+          "relation": "changed_in"
+        },
+        {
+          "anchor": "def plan(source, destination):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent",
+          "relation": "implemented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 2,
+        "documented_in": 1,
+        "implemented_in": 3,
+        "tested_by": 3
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "### Blocked destination ancestors",
+          "path": "packages/provenistem/docs/ADOPTION.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "for part in relative.parts[:-1]:",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent"
+        },
+        {
+          "anchor": "def test_existing_destination_blocked_intermediates(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_existing_destination_missing_intermediates_allowed(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_existing_destination_leaf_directory_conflict_unchanged(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def plan(source, destination, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "adoption-intermediate-paths",
+      "label": "Reject blocked paths inside existing adoption destinations",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def plan(source, destination, profile=\"auto\"):",
+            "line": 328,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Optional validation",
+            "line": 20,
+            "path": "packages/provenistem/docs/ADOPTION.md",
+            "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def plan(source, destination, profile=\"auto\"):",
+            "line": 328,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_no_clobber_plan_on_existing_host(self):",
+            "line": 121,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "def plan(source, destination):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent",
+          "relation": "changed_in"
+        },
+        {
+          "anchor": "def plan(source, destination):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "anchor absent",
+          "relation": "implemented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "## Optional validation",
+          "path": "packages/provenistem/docs/ADOPTION.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def plan(source, destination, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_no_clobber_plan_on_existing_host(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def plan(source, destination, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2",
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "adoption-preflight",
+      "label": "Preview an adoption or upgrade without writing",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "PACKAGE_BASIC_FILES = (",
+            "line": 40,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Complete source profiles",
+            "line": 23,
+            "path": "packages/provenistem/docs/ADOPTION.md",
+            "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def candidates(source, profile=\"auto\"):",
+            "line": 185,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_incomplete_source_basic_inventory_is_blocked(self):",
+            "line": 250,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_incomplete_source_optional_inventory_is_blocked(self):",
+            "line": 297,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_source_profiles_preserve_complete_copy_sets(self):",
+            "line": 328,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_auto_profile_rejects_present_incomplete_groups(self):",
+            "line": 370,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 4
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "### Complete source profiles",
+          "path": "packages/provenistem/docs/ADOPTION.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "PACKAGE_BASIC_FILES = (",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_incomplete_source_basic_inventory_is_blocked(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_incomplete_source_optional_inventory_is_blocked(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_source_profiles_preserve_complete_copy_sets(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_auto_profile_rejects_present_incomplete_groups(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def candidates(source, profile=\"auto\"):",
+          "path": "packages/provenistem/tools/adopter.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "adoption-source-completeness",
+      "label": "Reject incomplete selected portable source profiles",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def search(root, args, parser):",
+            "line": 2378,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Optional advanced catalog search and filtering",
+            "line": 175,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def search(root, args, parser):",
+            "line": 2378,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_search_terms_phrases_fields_and_tiers(self):",
+            "line": 1161,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_uses_existing_profiles_and_ignores_host_packets(self):",
+            "line": 622,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_search_invalid_queries_fail_without_success_output(self):",
+            "line": 468,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_search_validates_unselected_bad_records_and_dossiers(self):",
+            "line": 487,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_search_linked_inputs_fail_closed(self):",
+            "line": 501,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_search_markdown_inert_previews_and_output_limit(self):",
+            "line": 517,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_search_schema_extension_does_not_invent_feature_categories(self):",
+            "line": 547,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_search_incompatible_custom_schema_reports_clean_diagnostic(self):",
+            "line": 565,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_search_empty_exact_and_read_only(self):",
+            "line": 1148,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_explicit_dossier_and_evidence_fields(self):",
+            "line": 1179,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_filter_boolean_and_all_dimensions(self):",
+            "line": 1200,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_recorded_state_distinct_from_derived(self):",
+            "line": 1236,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_explicit_sort_and_stable_ties(self):",
+            "line": 1254,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_categories_and_pagination_bindings(self):",
+            "line": 1270,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_digest_determinism_and_continuation(self):",
+            "line": 1286,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_markdown_json_parity_and_claimed_sha(self):",
+            "line": 1307,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_dossier_basis_and_excluded_packets(self):",
+            "line": 1322,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_search_preview_limits_do_not_limit_canonical_text(self):",
+            "line": 1336,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 12
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "advanced-search",
+      "label": "Advanced catalog search and filtering",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def plan(source, destination, profile=\"auto\"):",
+            "line": 328,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### v0.0.2.23 review candidate \u2014 engineering hardening",
+            "line": 254,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def plan(source, destination, profile=\"auto\"):",
+            "line": 328,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_hardened_oversized_host_manifest_is_not_read(self):",
+            "line": 1134,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_hardened_equal_size_comparison_is_bounded_and_exact(self):",
+            "line": 1227,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 2
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.23"
+      ],
+      "id": "bounded-adoption-comparison",
+      "label": "Bounded destination comparison",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def within_depth(value, limit=MAX_JSON_DEPTH):",
+            "line": 78,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Quick use (GitHub website only)",
+            "line": 18,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def within_depth(value, limit=MAX_JSON_DEPTH):",
+            "line": 78,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_red_parseable_nested_record_rejected_at_depth_limit(self):",
+            "line": 46,
+            "path": "packages/provenistem/tests/test_v002_six_team_repairs.py",
+            "sha256": "0c4b666b143f4ad804e642f42f35df447fff6cc15d37c0b21bc0ccdd54c814c9"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "## Quick use (GitHub website only)",
+          "path": "packages/provenistem/README.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def within_depth(value, limit=MAX_JSON_DEPTH):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def within_depth(value, limit=MAX_JSON_DEPTH):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2",
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "bounded-validation",
+      "label": "Reject unsupported or oversized validation inputs",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def compare(args, parser):",
+            "line": 3068,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Optional catalog revision comparison",
+            "line": 187,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def compare(args, parser):",
+            "line": 3068,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_compare_five_classes_and_reversed_direction(self):",
+            "line": 1396,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_explicit_host_extensions_and_existing_profiles(self):",
+            "line": 649,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_compare_extension_exact_numbers_null_empty_and_pointer(self):",
+            "line": 678,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_compare_incompatible_empty_schema_and_unsafe_inputs(self):",
+            "line": 589,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_compare_usage_and_legacy_isolation(self):",
+            "line": 604,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_compare_output_limit_no_partial_report(self):",
+            "line": 617,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_compare_schema_const_type_drift_rejected_even_empty(self):",
+            "line": 635,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_compare_after_input_invalid_despite_filter(self):",
+            "line": 642,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_compare_optional_standard_field_cannot_become_required(self):",
+            "line": 660,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_compare_rejects_records_missing_from_fingerprinted_inventory(self):",
+            "line": 670,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_compare_empty_identical_and_read_only(self):",
+            "line": 1381,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_membership_order_and_exact_value_identity(self):",
+            "line": 1414,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_relationship_reverse_effects_and_progress(self):",
+            "line": 1435,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_decision_evidence_occurrences_and_missing_states(self):",
+            "line": 1458,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_dossier_independent_and_bounded_excerpt(self):",
+            "line": 1477,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_filters_global_totals_and_binding(self):",
+            "line": 1493,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_markdown_parity_and_side_paths(self):",
+            "line": 1513,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_schema_representation_and_annotation_changes(self):",
+            "line": 1531,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_occurrence_order_with_additions_and_removals(self):",
+            "line": 1552,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_dossier_administrative_separators_and_removal(self):",
+            "line": 1566,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_actual_status_transitions_and_associated_facts(self):",
+            "line": 1584,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_combined_progress_preserves_applicability(self):",
+            "line": 1604,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_compare_dossier_text_is_lazy_and_digest_checked(self):",
+            "line": 1627,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 12
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "catalog-comparison",
+      "label": "Catalog revision comparison",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def reconcile(root, title):",
+            "line": 803,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Reconcile an evolving discussion before allocating IDs",
+            "line": 19,
+            "path": "packages/provenistem/LIBRARY-AGENT-GUIDE.md",
+            "sha256": "68f4327b8ace5540642d4cecd9ee11d86f786d590126996f28dcba51a74661c8"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def reconcile(root, title):",
+            "line": 803,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_reconcile_populated_stale_catalog_is_read_only(self):",
+            "line": 600,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4",
+        "v0.0.2.6",
+        "v0.0.2.7",
+        "v0.0.2.8",
+        "v0.0.2.9",
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "catalog-reconciliation",
+      "label": "Read-only literal and related record reconciliation",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def category_navigation_report(snapshot, query, offset):",
+            "line": 4122,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Optional category-based navigation",
+            "line": 236,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def category_navigation_report(snapshot, query, offset):",
+            "line": 4122,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_category_navigation_memberships_exact_order_counts_and_direct_features(self):",
+            "line": 2406,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "category-navigation",
+      "label": "Category-based navigation",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def verify(root):",
+            "line": 57,
+            "path": "audit/verify_current_licensing.py",
+            "sha256": "b2e2189f6068e8728f7c90a85c9ce008aba7519d51a9c8318c7ea81474c50eab"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Historical lane",
+            "line": 5,
+            "path": "audit/CI-LIFECYCLE.md",
+            "sha256": "88434325b8b90ba44010377188e58f4db9d8e846c00491a490396c96af923f0c"
+          },
+          {
+            "anchor": "## Prior active-lane baseline \u2014 .21 (historical)",
+            "line": 24,
+            "path": "audit/CI-LIFECYCLE.md",
+            "sha256": "88434325b8b90ba44010377188e58f4db9d8e846c00491a490396c96af923f0c"
+          },
+          {
+            "anchor": "## .23 Engineering Hardening & Compatibility (PROV-EHC-023 r1)",
+            "line": 42,
+            "path": "audit/CI-LIFECYCLE.md",
+            "sha256": "88434325b8b90ba44010377188e58f4db9d8e846c00491a490396c96af923f0c"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def verify(root):",
+            "line": 57,
+            "path": "audit/verify_current_licensing.py",
+            "sha256": "b2e2189f6068e8728f7c90a85c9ce008aba7519d51a9c8318c7ea81474c50eab"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_workflow_separation(self):",
+            "line": 154,
+            "path": "audit/test_ci_lifecycle.py",
+            "sha256": "66bc34ed5d3063e1ec89239998f79d883cb80b3218f03b4b79a2c49da1bbc544"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "## Active lane",
+          "path": "audit/CI-LIFECYCLE.md",
+          "reason": "anchor absent",
+          "relation": "documented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 3,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "## Active lane",
+          "path": "audit/CI-LIFECYCLE.md",
+          "reason": "anchor absent"
+        },
+        {
+          "anchor": "def verify(root):",
+          "path": "audit/verify_current_licensing.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_workflow_separation(self):",
+          "path": "audit/test_ci_lifecycle.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def verify(root):",
+          "path": "audit/verify_current_licensing.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.8"
+      ],
+      "id": "ci-lifecycle",
+      "label": "Separate historical and active licensing validation",
+      "last_historical_source": "299b0035083246a6d6bd9f3bad866383b0f8285f",
+      "last_historical_version": "v0.0.2.8",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def record_link(ident):",
+            "line": 495,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Clickable catalog navigation",
+            "line": 35,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def record_link(ident):",
+            "line": 495,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_navigation_build_resolves_records_and_preserves_bytes(self):",
+            "line": 61,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_navigation_legacy_and_mixed_indexes_are_read_only(self):",
+            "line": 95,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_navigation_wrong_targets_and_stale_rows_are_rejected(self):",
+            "line": 135,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_navigation_custom_safe_identifier(self):",
+            "line": 161,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_navigation_unsafe_custom_id_does_not_write_indexes(self):",
+            "line": 174,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_navigation_empty_indexes_are_unchanged(self):",
+            "line": 197,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 6
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.9",
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "clickable-navigation",
+      "label": "Clickable catalog navigation",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def validate_context(root, ideas, features):",
+            "line": 632,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Optional contextual dossiers",
+            "line": 117,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def validate_context(root, ideas, features):",
+            "line": 632,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_context_two_kinds_multiple_dossiers_and_unicode(self):",
+            "line": 380,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_is_excluded_from_all_copy_profiles_and_host_preserved(self):",
+            "line": 546,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_context_host_collision_does_not_change_adoption_plan(self):",
+            "line": 574,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_context_optional_and_legacy_unrelated_paths(self):",
+            "line": 367,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_malformed_heading_backlink_body_and_encoding(self):",
+            "line": 397,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_orphan_and_case_mismatch(self):",
+            "line": 424,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_unsafe_and_wrong_type_entries(self):",
+            "line": 436,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_symlink_entries_are_not_read(self):",
+            "line": 454,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_hard_link_and_linked_orientation(self):",
+            "line": 479,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_size_and_entry_bounds(self):",
+            "line": 503,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_custom_safe_and_unsafe_legacy_ids(self):",
+            "line": 523,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_case_colliding_canonical_ids(self):",
+            "line": 543,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_context_does_not_change_existing_operations(self):",
+            "line": 555,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 12
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "contextual-dossiers",
+      "label": "Optional contextual dossiers",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def capture(root, output_format=\"markdown\"):",
+            "line": 1876,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Optional conversation-to-catalog capture",
+            "line": 170,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def capture(root, output_format=\"markdown\"):",
+            "line": 1876,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_capture_new_records_retained_references_and_dossier(self):",
+            "line": 954,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_capture_namespace_is_host_owned_for_all_profiles(self):",
+            "line": 605,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_capture_malformed_and_resource_limits(self):",
+            "line": 285,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_capture_strict_operations_and_protected_fields(self):",
+            "line": 300,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_capture_duplicate_ids_and_creation_collision(self):",
+            "line": 327,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_capture_unsafe_paths_and_ancestor(self):",
+            "line": 342,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_capture_dossier_projected_size_and_competing_operations(self):",
+            "line": 373,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_capture_malformed_intrinsic_payloads_fail_for_all_review_and_basis_states(self):",
+            "line": 391,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_capture_proposal_link_limit_is_still_enforced(self):",
+            "line": 435,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_capture_optional_empty_and_raw_digest(self):",
+            "line": 938,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_capture_refinement_additive_links_and_raw_append(self):",
+            "line": 979,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_capture_conflicts_unresolved_claims_and_all_classifications(self):",
+            "line": 1010,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_capture_stale_removed_targets_and_index_exclusion(self):",
+            "line": 1031,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_capture_cli_flags_and_git_binding(self):",
+            "line": 1047,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_capture_projected_links_preserve_canonical_capacity(self):",
+            "line": 1062,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_capture_nonretained_contextual_findings_remain_advisory(self):",
+            "line": 1095,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 12
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "conversation-capture",
+      "label": "Conversation-to-catalog capture and reconciliation",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "MAX_DECIMAL_EXPONENT = MAX_RECORD_BYTES",
+            "line": 27,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Exact numeric identity (forward repair)",
+            "line": 29,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def parse_decimal(literal):",
+            "line": 92,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def parse_json(text):",
+            "line": 123,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def json_identity(value):",
+            "line": 147,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_exact_decimal_distinct_literals_through_record_loader(self):",
+            "line": 87,
+            "path": "packages/provenistem/tests/test_v002_six_team_repairs.py",
+            "sha256": "0c4b666b143f4ad804e642f42f35df447fff6cc15d37c0b21bc0ccdd54c814c9"
+          },
+          {
+            "anchor": "def test_exact_decimal_equivalent_literals_through_record_loader(self):",
+            "line": 97,
+            "path": "packages/provenistem/tests/test_v002_six_team_repairs.py",
+            "sha256": "0c4b666b143f4ad804e642f42f35df447fff6cc15d37c0b21bc0ccdd54c814c9"
+          },
+          {
+            "anchor": "def test_exact_decimal_bad_or_extreme_literals_are_normal_failures(self):",
+            "line": 106,
+            "path": "packages/provenistem/tests/test_v002_six_team_repairs.py",
+            "sha256": "0c4b666b143f4ad804e642f42f35df447fff6cc15d37c0b21bc0ccdd54c814c9"
+          },
+          {
+            "anchor": "def test_exact_decimal_keeps_existing_integer_contract(self):",
+            "line": 115,
+            "path": "packages/provenistem/tests/test_v002_six_team_repairs.py",
+            "sha256": "0c4b666b143f4ad804e642f42f35df447fff6cc15d37c0b21bc0ccdd54c814c9"
+          },
+          {
+            "anchor": "def test_exact_decimal_identity_independent_of_arithmetic_context(self):",
+            "line": 124,
+            "path": "packages/provenistem/tests/test_v002_six_team_repairs.py",
+            "sha256": "0c4b666b143f4ad804e642f42f35df447fff6cc15d37c0b21bc0ccdd54c814c9"
+          },
+          {
+            "anchor": "def test_schema_loader_rejects_nonfinite_or_extreme_literals(self):",
+            "line": 136,
+            "path": "packages/provenistem/tests/test_v002_six_team_repairs.py",
+            "sha256": "0c4b666b143f4ad804e642f42f35df447fff6cc15d37c0b21bc0ccdd54c814c9"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 3,
+        "tested_by": 6
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "### Exact numeric identity (forward repair)",
+          "path": "packages/provenistem/README.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "MAX_DECIMAL_EXPONENT = MAX_RECORD_BYTES",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def parse_decimal(literal):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def parse_json(text):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def json_identity(value):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "decimal-identity",
+      "label": "Exact bounded JSON decimal identity",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def load_manifest(source, expected_sha256=None):",
+            "line": 99,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Quick use (GitHub website only)",
+            "line": 18,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def load_manifest(source, expected_sha256=None):",
+            "line": 99,
+            "path": "packages/provenistem/tools/adopter.py",
+            "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_manifest_exact_inventory(self):",
+            "line": 919,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_manifest_plan_preserves_host_and_source(self):",
+            "line": 1085,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 2
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "distribution-manifest",
+      "label": "Portable install manifest integrity",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "object_pairs_hook=reject_duplicate_keys)",
+            "line": 126,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Duplicate JSON member rejection (forward repair)",
+            "line": 53,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def reject_duplicate_keys(pairs):",
+            "line": 112,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def parse_json(text):",
+            "line": 123,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def run(root, action):",
+            "line": 743,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def read_records(root, section, schema, budget=None):",
+            "line": 323,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_duplicate_record_keys_in_both_orders(self):",
+            "line": 146,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_duplicate_nested_record_keys_in_both_orders(self):",
+            "line": 160,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_duplicate_parser_scope_and_safe_diagnostic(self):",
+            "line": 171,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_duplicate_schema_keys_are_rejected(self):",
+            "line": 184,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "def read_records(root, section, schema):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "anchor absent",
+          "relation": "implemented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 4,
+        "tested_by": 4
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "### Duplicate JSON member rejection (forward repair)",
+          "path": "packages/provenistem/README.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "object_pairs_hook=reject_duplicate_keys)",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_duplicate_record_keys_in_both_orders(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_duplicate_nested_record_keys_in_both_orders(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_duplicate_parser_scope_and_safe_diagnostic(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_duplicate_schema_keys_are_rejected(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def reject_duplicate_keys(pairs):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def parse_json(text):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def read_records(root, section, schema):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "anchor absent"
+        },
+        {
+          "anchor": "def run(root, action):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "duplicate-json-members",
+      "label": "Reject duplicate decoded JSON member names before index generation",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "## Decision reconciliation \u2014 v0.0.2.6 candidate",
+            "line": 20,
+            "path": "ENGINEERING-LAWS.md",
+            "sha256": "2f507e6b362e1a4a92e5bc212808c16034c149738b83dbf4fb67fca4818714c2"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "# Six architectural laws",
+            "line": 1,
+            "path": "ENGINEERING-LAWS.md",
+            "sha256": "2f507e6b362e1a4a92e5bc212808c16034c149738b83dbf4fb67fca4818714c2"
+          }
+        ],
+        "implemented_in": [],
+        "tested_by": [
+          {
+            "anchor": "def test_laws_reconcile_with_existing_scope_and_integration_decisions(self):",
+            "line": 123,
+            "path": "packages/provenistem/tests/test_modularity_contract.py",
+            "sha256": "48d3d16470e8b7bd3267b9129d8c21e937f57ae0d6401b3c5b833d6eb7e70a1a"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 0,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.6",
+        "v0.0.2.7",
+        "v0.0.2.8",
+        "v0.0.2.9",
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "engineering-laws",
+      "label": "Reconcile engineering laws with standalone scope",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "if row.get(\"lifecycle_status\") == \"verified\":",
+            "line": 475,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Delivery and testing",
+            "line": 9,
+            "path": "packages/provenistem/docs/LIFECYCLE.md",
+            "sha256": "f4aaf437a2c9a1cd5f6fa7411652dbe325ec8743274d026f3ce9dc053a10cd13"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "if row.get(\"lifecycle_status\") == \"verified\":",
+            "line": 475,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_false_verified_feature_rejected(self):",
+            "line": 655,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.1",
+        "v0.0.2",
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4",
+        "v0.0.2.6",
+        "v0.0.2.7",
+        "v0.0.2.8",
+        "v0.0.2.9",
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "evidence-status",
+      "label": "Require evidence for verified feature status",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def traceability_report(snapshot, query, offset):",
+            "line": 3751,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Optional feature traceability matrix",
+            "line": 203,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def traceability_report(snapshot, query, offset):",
+            "line": 3751,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_traceability_all_seven_observations_preserve_independent_states(self):",
+            "line": 2017,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "feature-traceability",
+      "label": "Feature traceability matrix",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def index(kind, rows, *, linked=True):",
+            "line": 504,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Quick use (GitHub website only)",
+            "line": 18,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def index(kind, rows, *, linked=True):",
+            "line": 504,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_navigation_build_resolves_records_and_preserves_bytes(self):",
+            "line": 61,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_round_trip_indexes(self):",
+            "line": 590,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "def index(kind, rows):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "anchor absent",
+          "relation": "changed_in"
+        },
+        {
+          "anchor": "def index(kind, rows):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "anchor absent",
+          "relation": "implemented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 2
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.1",
+        "v0.0.2",
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4",
+        "v0.0.2.6",
+        "v0.0.2.7",
+        "v0.0.2.8",
+        "v0.0.2.9",
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "generated-indexes",
+      "label": "Generate and check Markdown indexes",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def history(argv):",
+            "line": 3541,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Optional historical idea intelligence",
+            "line": 198,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def history(argv):",
+            "line": 3541,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_history_decision_recurrence_is_not_authority(self):",
+            "line": 1700,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_existing_profiles_and_host_preservation(self):",
+            "line": 705,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_history_invalid_descriptors_and_legacy_isolation(self):",
+            "line": 707,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_history_complete_validation_and_consistent_claims(self):",
+            "line": 723,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_history_resource_refusal_has_no_partial_stdout(self):",
+            "line": 745,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_history_remaining_aggregate_limits_and_snapshot_bounds(self):",
+            "line": 759,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_history_sequence_binding_exact_fields_and_relocation(self):",
+            "line": 788,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_history_recurrence_presence_and_baseline(self):",
+            "line": 1650,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_order_gap_filters_and_binding(self):",
+            "line": 1675,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_associated_status_swap_and_markdown_parity(self):",
+            "line": 1716,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_both_absent_and_empty_selection(self):",
+            "line": 1742,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_initial_absence_is_not_continued_absence(self):",
+            "line": 1758,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_all_recurrence_projections_and_dossier_disclosure(self):",
+            "line": 1779,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_representation_projection_and_exact_typed_values(self):",
+            "line": 1822,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_direct_reverse_and_evidence_occurrence_changes(self):",
+            "line": 1845,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_combined_filters_accounting_and_freshness(self):",
+            "line": 1877,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_history_schema_drift_and_inert_bounded_markdown(self):",
+            "line": 1917,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 12
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "historical-intelligence",
+      "label": "Historical decision intelligence and idea evolution",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def prioritize(root, basis_only=False, output_format=\"markdown\"):",
+            "line": 1363,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Optional intelligent idea prioritization",
+            "line": 157,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def prioritize(root, basis_only=False, output_format=\"markdown\"):",
+            "line": 1363,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_priority_exact_scoring_and_ties(self):",
+            "line": 762,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_host_input_isolation_all_profiles(self):",
+            "line": 587,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          },
+          {
+            "anchor": "def test_priority_rejects_invalid_json_and_weights(self):",
+            "line": 189,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_priority_rejects_invalid_or_duplicate_dependencies(self):",
+            "line": 200,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_priority_oversize_and_wrong_type(self):",
+            "line": 225,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_priority_catalog_rejects_linked_ancestor(self):",
+            "line": 233,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_priority_linked_input_rejected(self):",
+            "line": 250,
+            "path": "packages/provenistem/tests/test_hardening.py",
+            "sha256": "d3c44c7f035eb95967c64e2e99b6120fa1edea40ce9586f68f447ab1f5d706cc"
+          },
+          {
+            "anchor": "def test_priority_blank_and_absent(self):",
+            "line": 724,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_review_timestamp_calendar_and_time(self):",
+            "line": 733,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_readiness_risk_confidence_and_draft(self):",
+            "line": 781,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_cycles_and_independent_candidates(self):",
+            "line": 799,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_fulfillment_requires_review_and_evidence(self):",
+            "line": 810,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_basis_newline_and_derived_exclusions(self):",
+            "line": 834,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_related_ideas_not_dependencies_and_canonical_exclusion(self):",
+            "line": 855,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_original_basis_and_rating_differences(self):",
+            "line": 874,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_priority_cli_basis_and_option_boundaries(self):",
+            "line": 897,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 12
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "idea-prioritization",
+      "label": "Intelligent idea prioritization",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "problems.extend(replace_indexes(root, encoded))",
+            "line": 764,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Recoverable index output failures",
+            "line": 41,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def replace_indexes(root, encoded):",
+            "line": 542,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_directory_at_either_index_preserves_other(self):",
+            "line": 279,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_second_index_replace_failure_rolls_back_first(self):",
+            "line": 304,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_missing_first_index_is_not_created_on_second_failure(self):",
+            "line": 328,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_second_stage_failure_preserves_both_indexes(self):",
+            "line": 345,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_rollback_failure_retains_previous_bytes(self):",
+            "line": 360,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 5
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "### Recoverable index output failures",
+          "path": "packages/provenistem/README.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "problems.extend(replace_indexes(root, encoded))",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_directory_at_either_index_preserves_other(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_second_index_replace_failure_rolls_back_first(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_missing_first_index_is_not_created_on_second_failure(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_second_stage_failure_preserves_both_indexes(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_rollback_failure_retains_previous_bytes(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def replace_indexes(root, encoded):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "index-output-integrity",
+      "label": "Preflight and recover derived index updates on ordinary I/O failures",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "problems.append(f\"{kind}/INDEX.md: invalid UTF-8 at byte {exc.start}: \"",
+            "line": 775,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "problems.append(f\"{kind}/INDEX.md: index read failed: {exc}\")",
+            "line": 778,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Read-only index diagnostics",
+            "line": 45,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def run(root, action):",
+            "line": 743,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_malformed_index_cli_check_is_read_only(self):",
+            "line": 201,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_index_read_errors_report_both_paths(self):",
+            "line": 233,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_missing_stale_and_valid_index_checks(self):",
+            "line": 254,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 2,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 3
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "### Read-only index diagnostics",
+          "path": "packages/provenistem/README.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "problems.append(f\"{kind}/INDEX.md: invalid UTF-8 at byte {exc.start}: \"",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "problems.append(f\"{kind}/INDEX.md: index read failed: {exc}\")",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_malformed_index_cli_check_is_read_only(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_index_read_errors_report_both_paths(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_missing_stale_and_valid_index_checks(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def run(root, action):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.4"
+      ],
+      "id": "index-read-integrity",
+      "label": "Report malformed or unreadable derived indexes without writes",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def replace_indexes(root, encoded):",
+            "line": 542,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### v0.0.2.23 review candidate \u2014 engineering hardening",
+            "line": 254,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def replace_indexes(root, encoded):",
+            "line": 542,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_q07_original_file_move_restore_fidelity(self):",
+            "line": 429,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_q08_interrupt_after_move_before_registration(self):",
+            "line": 692,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_q08_interrupt_before_first_publication(self):",
+            "line": 695,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_q08_interrupt_before_second_publication(self):",
+            "line": 698,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_q08_interrupt_during_rollback(self):",
+            "line": 701,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_q08_retained_original_survives_later_regeneration(self):",
+            "line": 704,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 6
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.23"
+      ],
+      "id": "interrupted-index-recovery",
+      "label": "Original-file index rollback and interruption recovery",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def verify(root):",
+            "line": 57,
+            "path": "audit/verify_current_licensing.py",
+            "sha256": "b2e2189f6068e8728f7c90a85c9ce008aba7519d51a9c8318c7ea81474c50eab"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Prospective licensing and adoption",
+            "line": 98,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def verify(root):",
+            "line": 57,
+            "path": "audit/verify_current_licensing.py",
+            "sha256": "b2e2189f6068e8728f7c90a85c9ce008aba7519d51a9c8318c7ea81474c50eab"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_current_policy_preserves_prior_legal_baseline(self):",
+            "line": 129,
+            "path": "audit/test_ci_lifecycle.py",
+            "sha256": "66bc34ed5d3063e1ec89239998f79d883cb80b3218f03b4b79a2c49da1bbc544"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "licensing-preservation",
+      "label": "Current licensing and archived rights preservation",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "if target not in ideas:",
+            "line": 461,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Canonical ownership",
+            "line": 12,
+            "path": "packages/provenistem/docs/LIFECYCLE.md",
+            "sha256": "f4aaf437a2c9a1cd5f6fa7411652dbe325ec8743274d026f3ce9dc053a10cd13"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "if target not in ideas:",
+            "line": 461,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_missing_idea_link_is_rejected(self):",
+            "line": 643,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.1",
+        "v0.0.2",
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4",
+        "v0.0.2.6",
+        "v0.0.2.7",
+        "v0.0.2.8",
+        "v0.0.2.9",
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "linked-records",
+      "label": "Check links between features and ideas",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+            "line": 221,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### v0.0.2.23 review candidate \u2014 engineering hardening",
+            "line": 254,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def inspect_managed_path(path, *, kind=\"file\", allow_missing=False):",
+            "line": 221,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_hardened_source_junction_blocks_before_payload_read(self):",
+            "line": 1105,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.23"
+      ],
+      "id": "managed-path-hardening",
+      "label": "Bounded managed-path validation",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def project_map_report(snapshot, limit=None, fmt=\"html\"):",
+            "line": 4290,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Optional offline project map",
+            "line": 245,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def project_map_report(snapshot, limit=None, fmt=\"html\"):",
+            "line": 4290,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_project_map_complete_inventory_directed_edges_and_isolates(self):",
+            "line": 2608,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "offline-project-map",
+      "label": "Offline project map",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def validate(root=ROOT):",
+            "line": 382,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Host-local records",
+            "line": 15,
+            "path": "packages/provenistem/docs/ADOPTION.md",
+            "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def validate(root=ROOT):",
+            "line": 382,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_synthetic_populated_host_not_bound_to_default_counts(self):",
+            "line": 90,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "## Host-local records",
+          "path": "packages/provenistem/docs/ADOPTION.md",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def validate(root=ROOT):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_synthetic_populated_host_not_bound_to_default_counts(self):",
+          "path": "packages/provenistem/tests/test_adopter_profiles.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def validate(root=ROOT):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2",
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "populated-adopter",
+      "label": "Validate a populated adopter independently of the starter",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "**Product checkpoint:** v0.0.2.16 | **Documentation:** README v0.0.5",
+            "line": 7,
+            "path": "README.md",
+            "sha256": "ba87d3327d07be4c907a0d1124105cd54d1a093a13ad82ba066518aad35a4aae"
+          },
+          {
+            "anchor": "# Documentation",
+            "line": 1,
+            "path": "docs/README.md",
+            "sha256": "bd053038a9ff45294f6c1a473dbf2d10607808ac7861ff2a33a71f052355f1f2"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Documentation",
+            "line": 58,
+            "path": "README.md",
+            "sha256": "ba87d3327d07be4c907a0d1124105cd54d1a093a13ad82ba066518aad35a4aae"
+          },
+          {
+            "anchor": "# Agent integration",
+            "line": 1,
+            "path": "docs/AGENT-INTEGRATION.md",
+            "sha256": "d2f53c6cb2e531bf634cf8bec0195109b3d091d8e3676cfc0886058ccbab95b0"
+          },
+          {
+            "anchor": "## Evidence matrix",
+            "line": 5,
+            "path": "docs/ENGINEERING-ASSURANCE.md",
+            "sha256": "b2ccb42315bd5c90c908b91f05df3a22a982b00712a8d9eda9bb01a186ad0220"
+          }
+        ],
+        "implemented_in": [],
+        "tested_by": [
+          {
+            "anchor": "def main():",
+            "line": 28,
+            "path": "examples/check_walkthrough.py",
+            "sha256": "7103897d88a38813aeb8a9315d50eb247df46ee5c63f54cbe2cb7c3235fded6d"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 2,
+        "documented_in": 3,
+        "implemented_in": 0,
+        "tested_by": 1
+      },
+      "historical_versions": [],
+      "id": "production-documentation",
+      "label": "Published README and agent-facing documentation",
+      "previously_mapped": true,
+      "status": "production-only-identity"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def digest(root):",
+            "line": 16,
+            "path": "examples/check_adoption.py",
+            "sha256": "f57a9dfee70801726c260961991c953ad6579347c7831ae99e179ecc36731f8a"
+          },
+          {
+            "anchor": "def main():",
+            "line": 28,
+            "path": "examples/check_walkthrough.py",
+            "sha256": "7103897d88a38813aeb8a9315d50eb247df46ee5c63f54cbe2cb7c3235fded6d"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Run the ordinary walkthrough",
+            "line": 5,
+            "path": "examples/README.md",
+            "sha256": "2d0e17f0d7b8a444a351fe5503e0fb58f0c34ad7df9d6cdaeb9a1f26060495c9"
+          },
+          {
+            "anchor": "## Optional preflight",
+            "line": 17,
+            "path": "docs/ADOPTION.md",
+            "sha256": "456cf67167c6004aea2fe0a28dfb7cf38e9fc27666bbb282171498401684e9c3"
+          }
+        ],
+        "implemented_in": [],
+        "tested_by": [
+          {
+            "anchor": "def run(script, args, code=0, cwd=source, package=source):",
+            "line": 11,
+            "path": "examples/check_adoption.py",
+            "sha256": "f57a9dfee70801726c260961991c953ad6579347c7831ae99e179ecc36731f8a"
+          },
+          {
+            "anchor": "def main():",
+            "line": 28,
+            "path": "examples/check_walkthrough.py",
+            "sha256": "7103897d88a38813aeb8a9315d50eb247df46ee5c63f54cbe2cb7c3235fded6d"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 2,
+        "documented_in": 2,
+        "implemented_in": 0,
+        "tested_by": 2
+      },
+      "historical_versions": [],
+      "id": "production-examples",
+      "label": "Synthetic catalog examples and adoption walkthrough",
+      "previously_mapped": true,
+      "status": "production-only-identity"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def verify_notices(source, expected):",
+            "line": 10,
+            "path": "packages/provenistem/tools/license_guard.py",
+            "sha256": "50b0d06b0ec8e6e92e85e6d9ed256d9ffdd599b3fdf8ab2962585ad7fa4b80bf"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Prospective licensing and adoption",
+            "line": 98,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def verify_notices(source, expected):",
+            "line": 10,
+            "path": "packages/provenistem/tools/license_guard.py",
+            "sha256": "50b0d06b0ec8e6e92e85e6d9ed256d9ffdd599b3fdf8ab2962585ad7fa4b80bf"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_legal_notice_tampering_blocks_all_profiles(self):",
+            "line": 507,
+            "path": "packages/provenistem/tests/test_adopter_profiles.py",
+            "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.7",
+        "v0.0.2.8",
+        "v0.0.2.9",
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "prospective-license-guard",
+      "label": "Preserve approved licensing and adopter notices",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def record_page_markdown(snapshot, ident):",
+            "line": 3954,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Optional human-readable record pages",
+            "line": 224,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def record_page_markdown(snapshot, ident):",
+            "line": 3954,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_record_page_feature_complete_fields_and_multiplicity(self):",
+            "line": 2309,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "record-pages",
+      "label": "Human-readable record pages",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def read_records(root, section, schema, budget=None):",
+            "line": 323,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "## Quick use (GitHub website only)",
+            "line": 18,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def read_records(root, section, schema, budget=None):",
+            "line": 323,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_examples_pass_schema(self):",
+            "line": 584,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "def read_records(root, section, schema):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "anchor absent",
+          "relation": "changed_in"
+        },
+        {
+          "anchor": "def read_records(root, section, schema):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "anchor absent",
+          "relation": "implemented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 1
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.1",
+        "v0.0.2",
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4",
+        "v0.0.2.6",
+        "v0.0.2.7",
+        "v0.0.2.8",
+        "v0.0.2.9",
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "record-validation",
+      "label": "Validate canonical idea and feature records",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "def relationship_report(ideas, features, ident=None):",
+            "line": 855,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "### Optional relationship views (repository-native)",
+            "line": 103,
+            "path": "packages/provenistem/README.md",
+            "sha256": "b70b6af2cde6bee29b7dcc2da94821f873f1ae8c7ae1429c7e3c931e508c2025"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def relationship_report(ideas, features, ident=None):",
+            "line": 855,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_relationship_direct_reverse_and_cycle(self):",
+            "line": 222,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_relationship_exact_selection_and_direction(self):",
+            "line": 242,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_relationship_markdown_and_json_parity(self):",
+            "line": 258,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_relationship_empty_and_unknown_id(self):",
+            "line": 279,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_relationship_invalid_reference_and_legacy_unsafe_id(self):",
+            "line": 291,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_relationship_markdown_escapes_record_text(self):",
+            "line": 315,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_relationship_custom_id_collision_is_not_silently_combined(self):",
+            "line": 328,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          },
+          {
+            "anchor": "def test_relationship_cli_options_do_not_change_existing_commands(self):",
+            "line": 343,
+            "path": "packages/provenistem/tests/test_library.py",
+            "sha256": "a158ce628a55ce960607d44748cd9fa033cf6c4c1e5e25b73ef4dd5d6f118bf1"
+          }
+        ]
+      },
+      "excluded_refs": [],
+      "graph_counts": {
+        "changed_in": 1,
+        "documented_in": 1,
+        "implemented_in": 1,
+        "tested_by": 8
+      },
+      "historical_evidence_differences": [],
+      "historical_versions": [
+        "v0.0.2.10",
+        "v0.0.2.11",
+        "v0.0.2.12",
+        "v0.0.2.13",
+        "v0.0.2.14",
+        "v0.0.2.15",
+        "v0.0.2.16",
+        "v0.0.2.17",
+        "v0.0.2.18",
+        "v0.0.2.19",
+        "v0.0.2.20",
+        "v0.0.2.21",
+        "v0.0.2.22",
+        "v0.0.2.23"
+      ],
+      "id": "reverse-relationships",
+      "label": "Direct and reverse relationship views",
+      "last_historical_source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf",
+      "last_historical_version": "v0.0.2.23",
+      "previously_mapped": true,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "retained"
+    },
+    {
+      "current_refs": {
+        "changed_in": [
+          {
+            "anchor": "if not valid_unicode(row):",
+            "line": 362,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "encoded[kind] = content.encode(\"utf-8\", errors=\"strict\")",
+            "line": 757,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "documented_in": [
+          {
+            "anchor": "\"\"\"Issue #11: malformed Unicode must never damage either derived index.\"\"\"",
+            "line": 1,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          }
+        ],
+        "implemented_in": [
+          {
+            "anchor": "def valid_unicode(value):",
+            "line": 129,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def run(root, action):",
+            "line": 743,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          },
+          {
+            "anchor": "def read_records(root, section, schema, budget=None):",
+            "line": 323,
+            "path": "packages/provenistem/tools/library.py",
+            "sha256": "3aff7fa8fc904e587b53c85c7f7d6c256bc539dabbf3e8bb6a9d6e28185c5871"
+          }
+        ],
+        "tested_by": [
+          {
+            "anchor": "def test_unpaired_title_surrogates_preserve_both_indexes(self):",
+            "line": 61,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_nested_values_and_keys_are_rejected_safely(self):",
+            "line": 69,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_valid_unicode_and_supplementary_pairs_round_trip(self):",
+            "line": 76,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_both_views_encoded_before_any_index_is_opened(self):",
+            "line": 89,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          },
+          {
+            "anchor": "def test_combined_exact_decimal_and_unicode_record_loader(self):",
+            "line": 101,
+            "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+            "sha256": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667"
+          }
+        ]
+      },
+      "excluded_refs": [
+        {
+          "anchor": "def read_records(root, section, schema):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "anchor absent",
+          "relation": "implemented_in"
+        }
+      ],
+      "graph_counts": {
+        "changed_in": 2,
+        "documented_in": 1,
+        "implemented_in": 3,
+        "tested_by": 5
+      },
+      "historical_evidence_differences": [
+        {
+          "anchor": "\"\"\"Issue #11: malformed Unicode must never damage either derived index.\"\"\"",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "if not valid_unicode(row):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "encoded[kind] = content.encode(\"utf-8\", errors=\"strict\")",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_unpaired_title_surrogates_preserve_both_indexes(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_nested_values_and_keys_are_rejected_safely(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_valid_unicode_and_supplementary_pairs_round_trip(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_both_views_encoded_before_any_index_is_opened(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def test_combined_exact_decimal_and_unicode_record_loader(self):",
+          "path": "packages/provenistem/tests/test_unicode_index_integrity.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def valid_unicode(value):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        },
+        {
+          "anchor": "def read_records(root, section, schema):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "anchor absent"
+        },
+        {
+          "anchor": "def run(root, action):",
+          "path": "packages/provenistem/tools/library.py",
+          "reason": "source blob changed"
+        }
+      ],
+      "historical_versions": [
+        "v0.0.2.1",
+        "v0.0.2.2",
+        "v0.0.2.3",
+        "v0.0.2.4"
+      ],
+      "id": "unicode-index-integrity",
+      "label": "Reject malformed Unicode before either index write",
+      "last_historical_source": "9f321b6142d77112f3f32b9d0d31e748a47a1915",
+      "last_historical_version": "v0.0.2.4",
+      "previously_mapped": false,
+      "reason": "Compared exact latest historical anchor and source file digest; changed describes evidence bytes, not a proven semantic change.",
+      "status": "changed"
+    },
+    {
+      "historical_versions": [
+        "v0.0.2.5"
+      ],
+      "id": "workspace-replay",
+      "label": "Canonical Veraphify workspace migration and replay",
+      "previously_mapped": false,
+      "reason": "Workspace-only checkpoint; historical graph and strict replay remain in the canonical archive workflow. Not a product removal.",
+      "status": "outside-production"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "historical feature-ID union plus original production features; not exhaustive code/test coverage",
+  "source": "1b19e2b6f64cd93134a82fb0d599c450e9e62abf"
+}
