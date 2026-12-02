@@ -103,6 +103,11 @@ def reconcile(checkout, dest):
             if ident in ("record-validation","duplicate-json-members","unicode-index-integrity") and relation=="implemented_in":
                 ref={"path":PKG+"tools/library.py","anchor":"def read_records(root, section, schema, budget=None):"}
                 candidates.setdefault((ref["path"],ref["anchor"]),ref)
+            # The active-lane section was explicitly relabeled historical in .23.
+            if ident=="ci-lifecycle" and relation=="documented_in":
+                for anchor in ("## Historical lane","## Prior active-lane baseline — .21 (historical)","## .23 Engineering Hardening & Compatibility (PROV-EHC-023 r1)"):
+                    ref={"path":"audit/CI-LIFECYCLE.md","anchor":anchor}
+                    candidates.setdefault((ref["path"],ref["anchor"]),ref)
             # Named regression families supplement exact historical test references.
             if relation=="tested_by" and ident in FAMILIES:
                 prefix="def test_"+FAMILIES[ident]+"_"
