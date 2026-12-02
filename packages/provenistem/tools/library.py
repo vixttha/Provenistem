@@ -13,11 +13,15 @@ import sys
 import tempfile
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from os import scandir
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).absolute().parents[1]
 DECISION_STATES = {"adopted", "parked", "rejected", "superseded", "duplicate", "retired"}
 MAX_RECORD_BYTES = 65536
 MAX_RECORD_FILES = 10000
+MAX_SCHEMA_BYTES = 64 * 1024
+MAX_CORE_INPUT_BYTES = 128 * 1024 * 1024
+MAX_INDEX_BYTES = 16 * 1024 * 1024
 MAX_JSON_DEPTH = 96
 # Bound exponent magnitude without expanding scientific notation into strings.
 MAX_DECIMAL_EXPONENT = MAX_RECORD_BYTES
@@ -275,33 +279,71 @@ def has_link_component(root, path):
     return False
 
 
-def read_records(root, section, schema):
+def iter_local_entries(folder):
+    """Incremental local directory enumeration; callers enforce their own limits."""
+    with scandir(folder) as entries:
+        for entry in entries:
+            yield folder / entry.name
+
+
+def bounded_managed_bytes(path, limit, *, budget=None, label="input"):
+    """Bound reads by actual bytes, charging a shared budget before parsing."""
+    info = inspect_managed_path(path)
+    if info.st_size > limit:
+        raise ValueError(f"{path}: oversize {label}")
+    remaining = limit if budget is None else budget[0]
+    if remaining < 0 or info.st_size > remaining:
+        raise ValueError(f"{path}: aggregate core input budget exceeded")
+    with path.open("rb") as stream:
+        raw = stream.read(min(limit, remaining) + 1)
+    if budget is not None:
+        budget[0] -= len(raw)
+        if budget[0] < 0:
+            raise ValueError(f"{path}: aggregate core input budget exceeded")
+    if len(raw) > limit:
+        raise ValueError(f"{path}: oversize {label}")
+    return raw
+
+
+def bounded_managed_text(path, limit, *, budget=None, label="input"):
+    # Preserve Path.read_text's previous universal-newline behavior.
+    return (bounded_managed_bytes(path, limit, budget=budget, label=label)
+            .decode("utf-8").replace("\r\n", "\n").replace("\r", "\n"))
+
+
+def read_records(root, section, schema, budget=None):
     problems, records = [], {}
     folder = root / section / "records"
-    if has_link_component(root, folder):
-        return [f"{section}/records: symlink component is forbidden"], records
-    if not folder.is_dir():
-        return [f"missing {section}/records directory"], records
+    if budget is None:
+        budget = [MAX_CORE_INPUT_BYTES]
     try:
-        entries = sorted(folder.iterdir())
+        inspect_managed_path(folder, kind="directory")
+        entries = []
+        for path in iter_local_entries(folder):
+            if len(entries) >= MAX_RECORD_FILES:
+                return [f"{section}/records: too many entries"], records
+            entries.append(path)
+        entries.sort()
+    except ValueError as exc:
+        return [f"{section}/records: symlink component is forbidden or unsafe: {exc}"], records
+    except FileNotFoundError:
+        return [f"missing {section}/records directory"], records
     except OSError as exc:
         return [f"{section}/records: unreadable directory: {exc}"], records
-    if len(entries) > MAX_RECORD_FILES:
-        return [f"{section}/records: too many entries"], records
     for path in entries:
-        if has_link_component(root, path):
-            problems.append(f"{path}: symlink record entry forbidden")
+        try:
+            inspect_managed_path(path)
+        except (ValueError, OSError) as exc:
+            problems.append(f"{path}: symlink record entry forbidden or unexpected record entry: {exc}")
             continue
         if path.name == ".gitkeep":
             continue
-        if not path.is_file() or path.suffix != ".json":
+        if path.suffix != ".json":
             problems.append(f"{path}: unexpected record entry")
             continue
         try:
-            if path.stat().st_size > MAX_RECORD_BYTES:
-                problems.append(f"{path}: oversize record")
-                continue
-            row = parse_json(path.read_text(encoding="utf-8"))
+            row = parse_json(bounded_managed_text(path, MAX_RECORD_BYTES,
+                                                  budget=budget, label="record"))
         except (ValueError, OSError, RecursionError) as exc:
             problems.append(f"{path}: bad JSON: {exc}")
             continue
@@ -330,17 +372,29 @@ def read_records(root, section, schema):
 
 def validate(root=ROOT):
     problems = []
-    # Inspect path components before opening schemas or indexes.
+    budget = [MAX_CORE_INPUT_BYTES]
+    # Inspect both sections before opening schemas or generated views.
     for section, filename in (("ideas", "idea"), ("features", "feature")):
         for candidate in (f"{section}/schema/v1/{filename}.schema.json",
                           f"{section}/INDEX.md"):
-            if has_link_component(root, root / candidate):
-                problems.append(f"{candidate}: symlink component forbidden")
+            try:
+                index_path = candidate.endswith("/INDEX.md")
+                inspect_managed_path(root / candidate,
+                                     kind="file-or-directory" if index_path else "file",
+                                     allow_missing=index_path)
+            except ValueError as exc:
+                problems.append(f"{candidate}: symlink component forbidden or unsafe: {exc}")
+            except OSError as exc:
+                problems.append(f"{candidate}: schema unavailable or invalid or index inaccessible: {exc}")
     if problems:
         return problems, {}, {}
     try:
-        idea_schema = parse_json((root / "ideas/schema/v1/idea.schema.json").read_text(encoding="utf-8"))
-        feat_schema = parse_json((root / "features/schema/v1/feature.schema.json").read_text(encoding="utf-8"))
+        idea_schema = parse_json(bounded_managed_text(
+            root / "ideas/schema/v1/idea.schema.json", MAX_SCHEMA_BYTES,
+            budget=budget, label="schema"))
+        feat_schema = parse_json(bounded_managed_text(
+            root / "features/schema/v1/feature.schema.json", MAX_SCHEMA_BYTES,
+            budget=budget, label="schema"))
     except (ValueError, OSError, RecursionError) as exc:
         return [f"schema unavailable or invalid: {exc}"], {}, {}
     for name, spec in (("ideas", idea_schema), ("features", feat_schema)):
@@ -354,9 +408,9 @@ def validate(root=ROOT):
             problems.append(f"{path}: schema dialect changed")
     if problems:
         return problems, {}, {}
-    p, ideas = read_records(root, "ideas", idea_schema)
+    p, ideas = read_records(root, "ideas", idea_schema, budget)
     problems.extend(p)
-    p, feats = read_records(root, "features", feat_schema)
+    p, feats = read_records(root, "features", feat_schema, budget)
     problems.extend(p)
     for ident, row in ideas.items():
         if row.get("lifecycle_status") in DECISION_STATES and "decision" not in row:
@@ -450,11 +504,18 @@ def index(kind, rows, *, linked=True):
                "`python tools/library.py build`."), "",
               f"| ID | {singular.title()} | Lifecycle | Implementation |",
               "| --- | --- | --- | --- |"]
+    size = sum(len(line.encode("utf-8", errors="strict")) + 1 for line in output)
+    if size > MAX_INDEX_BYTES:
+        raise ValueError("derived index exceeds byte limit")
     for ident, data in sorted(rows.items()):
         identifier = record_link(ident) if linked else cell(ident)
-        output.append(f"| {identifier} | {cell(data.get('title', ''))} | "
-                      f"{cell(data.get('lifecycle_status', ''))} | "
-                      f"{cell(data.get('implementation_status', ''))} |")
+        line = (f"| {identifier} | {cell(data.get('title', ''))} | "
+                f"{cell(data.get('lifecycle_status', ''))} | "
+                f"{cell(data.get('implementation_status', ''))} |")
+        size += len(line.encode("utf-8", errors="strict")) + 1
+        if size > MAX_INDEX_BYTES:
+            raise ValueError("derived index exceeds byte limit")
+        output.append(line)
     return "\n".join(output) + "\n"
 
 
@@ -483,20 +544,23 @@ def replace_indexes(root, encoded):
     try:
         for kind, content in encoded.items():
             path = root / kind / "INDEX.md"
-            try:
-                mode = path.lstat().st_mode
-            except FileNotFoundError:
-                mode = None
-            if mode is not None and not stat.S_ISREG(mode):
-                raise OSError("index output is not a regular file")
+            if len(content) > MAX_INDEX_BYTES:
+                raise ValueError("derived index exceeds byte limit")
+            info = inspect_managed_path(path, allow_missing=True)
+            mode = None if info is None else info.st_mode
             if mode is not None and not mode & stat.S_IWUSR:
                 raise PermissionError("index output is read-only")
-            plans.append((path, content, mode))
-        for path, content, mode in plans:
+            # Preflight and bound both prior backups before staging either view.
+            prior = (None if info is None else
+                     bounded_managed_bytes(path, MAX_INDEX_BYTES, label="index"))
+            plans.append((path, content, mode, prior))
+        for path, content, mode, prior in plans:
             directory = Path(tempfile.mkdtemp(prefix=".provenistem-index-", dir=path.parent))
             staged.append((path, directory, mode))
-            if mode is not None:
-                shutil.copy2(path, directory / "previous")
+            if prior is not None:
+                previous = directory / "previous"
+                previous.write_bytes(prior)
+                shutil.copystat(path, previous)
             new = directory / "new"
             new.write_bytes(content)
             if mode is not None:
@@ -504,7 +568,7 @@ def replace_indexes(root, encoded):
         for path, directory, mode in staged:
             (directory / "new").replace(path)
             committed.append((path, directory, mode))
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         problems.append(f"{path}: index update failed: {exc}")
         for path, directory, mode in reversed(committed):
             try:
@@ -572,9 +636,8 @@ def validate_context(root, ideas, features):
             continue
         entries = []
         try:
-            # Use the existing pathlib boundary. Retain at most the configured
-            # number of paths; pathlib may enumerate directory names eagerly.
-            for path in folder.iterdir():
+            # Incrementally enumerate and retain only the configured number of paths.
+            for path in iter_local_entries(folder):
                 if len(entries) >= MAX_RECORD_FILES:
                     problem(folder, "too many context entries")
                     break
@@ -669,12 +732,15 @@ def run(root, action):
         for kind, rows in records.items():
             path = root / kind / "INDEX.md"
             try:
-                if not path.is_file() or not index_matches(kind, rows, path.read_text(encoding="utf-8")):
+                info = inspect_managed_path(path, kind="file-or-directory", allow_missing=True)
+                if (info is None or not stat.S_ISREG(info.st_mode) or
+                        not index_matches(kind, rows, bounded_managed_text(
+                            path, MAX_INDEX_BYTES, label="index"))):
                     problems.append(f"{kind}/INDEX.md: stale or missing; run build")
             except UnicodeDecodeError as exc:
                 problems.append(f"{kind}/INDEX.md: invalid UTF-8 at byte {exc.start}: "
                                 f"{exc.reason}; run build")
-            except OSError as exc:
+            except (OSError, ValueError) as exc:
                 problems.append(f"{kind}/INDEX.md: index read failed: {exc}")
     if problems:
         for issue in problems:
@@ -729,9 +795,12 @@ def reconcile(root, title):
     for kind, records in (("ideas", ideas), ("features", feats)):
         path = root / kind / "INDEX.md"
         try:
-            if not path.is_file() or not index_matches(kind, records, path.read_text(encoding="utf-8")):
+            info = inspect_managed_path(path, kind="file-or-directory", allow_missing=True)
+            if (info is None or not stat.S_ISREG(info.st_mode) or
+                    not index_matches(kind, records, bounded_managed_text(
+                        path, MAX_INDEX_BYTES, label="index"))):
                 stale.append(kind)
-        except (OSError, UnicodeError):
+        except (OSError, ValueError):
             stale.append(kind)
     result = {
         "scope": "literal candidates only; owner review required",
@@ -912,7 +981,7 @@ def priority_bytes(root, path, limit):
 def priority_entries(root, folder):
     priority_path(root, folder, directory=True)
     entries = []
-    for path in folder.iterdir():
+    for path in iter_local_entries(folder):
         if len(entries) >= MAX_RECORD_FILES:
             raise ValueError(f"too many priority inputs: {folder.relative_to(root)}")
         entries.append(path)

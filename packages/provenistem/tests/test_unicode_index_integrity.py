@@ -231,7 +231,7 @@ class UnicodeIndexIntegrity(unittest.TestCase):
                                      {k:v for k,v in repaired.items() if not k.endswith("/INDEX.md")})
 
     def test_index_read_errors_report_both_paths(self):
-        original = Path.read_text
+        original = Path.open
         before = self.snapshot()
         for sections in (("ideas",), ("features",), ("ideas", "features")):
             for error in (PermissionError("injected permission error"),
@@ -243,7 +243,7 @@ class UnicodeIndexIntegrity(unittest.TestCase):
                             raise error
                         return original(path, *args, **kwargs)
                     output = io.StringIO()
-                    with patch.object(Path, "read_text", fail_read):
+                    with patch.object(Path, "open", fail_read):
                         with contextlib.redirect_stdout(output):
                             self.assertEqual(library.run(self.host, "check"), 1)
                     for section in sections:

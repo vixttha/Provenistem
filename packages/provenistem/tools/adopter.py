@@ -98,10 +98,7 @@ def required_file(source, name):
 
 def load_manifest(source, expected_sha256=None):
     path = required_file(source, MANIFEST)
-    with path.open("rb") as stream:
-        raw = stream.read(MANIFEST_MAX + 1)
-    if len(raw) > MANIFEST_MAX:
-        raise ValueError("distribution manifest exceeds size limit")
+    raw = library.bounded_managed_bytes(path, MANIFEST_MAX, label="distribution manifest")
     if expected_sha256 is not None and (
             not sha256_text(expected_sha256) or
             hashlib.sha256(raw).hexdigest() != expected_sha256):
@@ -158,13 +155,13 @@ def verify_managed_directories(source, names):
     for directory, allowed in sorted(children.items(), key=lambda item: item[0].as_posix()):
         folder = source / directory
         library.inspect_managed_path(folder, kind="directory")
-        for entry in folder.iterdir():
+        for entry in library.iter_local_entries(folder):
             if entry.name not in allowed:
                 raise ValueError(f"unexpected managed source entry under {directory.as_posix()}")
     # A case-insensitive filesystem must not accept a misspelled root member.
     top = {Path(name).parts[0] for name in names}
     folded = {name.casefold() for name in top}
-    for entry in source.iterdir():
+    for entry in library.iter_local_entries(source):
         if entry.name.casefold() in folded and entry.name not in top:
             raise ValueError("ambiguous managed source root entry")
 
