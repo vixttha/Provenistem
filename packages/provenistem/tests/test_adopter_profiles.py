@@ -1151,6 +1151,135 @@ class AdopterProfiles(unittest.TestCase):
         self.assertFalse(plan["writes"])
         self.assertEqual(target.read_bytes(), original_bytes)
 
+    def test_hardened_linked_source_payload_rejected(self):
+        source = self.manifest_fixture()
+        path = source / "README.md"
+        original = path.read_bytes()
+        outside = self.root / "outside-source.md"
+        outside.write_bytes(original)
+        path.unlink()
+        try:
+            path.hardlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("hard links unavailable: " + str(exc))
+        self.assert_manifest_blocked(source)
+        self.assertEqual(outside.read_bytes(), original)
+
+    def test_hardened_source_ancestor_symlink_blocks_before_read(self):
+        from unittest.mock import patch
+        outer = self.root / "outer"
+        outer.mkdir()
+        source = outer / "source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
+        alias = self.root / "outer-alias"
+        try:
+            alias.symlink_to(outer, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        original = Path.open
+
+        def guard(path, *args, **kwargs):
+            if alias in path.parents:
+                self.fail("source content read through linked ancestor")
+            return original(path, *args, **kwargs)
+
+        try:
+            with patch.object(Path, "open", guard):
+                with self.assertRaises(ValueError):
+                    adopter.plan(alias / "source", self.root / "absent", "full")
+        finally:
+            alias.unlink()
+
+    def test_hardened_destination_ancestor_link_blocks_before_schema_read(self):
+        from unittest.mock import patch
+        alias = self.root / "host-alias"
+        try:
+            alias.symlink_to(self.host, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        original = Path.open
+
+        def guard(path, *args, **kwargs):
+            if alias in path.parents:
+                self.fail("host schema read through linked ancestor")
+            return original(path, *args, **kwargs)
+
+        try:
+            with patch.object(Path, "open", guard):
+                for dest in (alias, alias / "absent"):
+                    with self.assertRaises(ValueError):
+                        adopter.plan(ROOT, dest, "full")
+        finally:
+            alias.unlink()
+
+    def test_hardened_destination_hard_link_is_not_a_successful_plan(self):
+        outside = self.root / "outside-host.md"
+        outside.write_bytes(b"HOST")
+        target = self.host / "README.md"
+        try:
+            target.hardlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        with self.assertRaises(ValueError):
+            adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(outside.read_bytes(), b"HOST")
+
+    def test_hardened_equal_size_comparison_is_bounded_and_exact(self):
+        from unittest.mock import patch
+        left = self.root / "left"
+        right = self.root / "right"
+        raw = b"x" * (adopter.COMPARISON_CHUNK * 2 + 1)
+        left.write_bytes(raw)
+        right.write_bytes(raw)
+        original = Path.open
+        sizes = []
+
+        class Reader:
+            def __init__(self, stream):
+                self.stream = stream
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                self.stream.close()
+            def read(self, size=-1):
+                sizes.append(size)
+                if not 0 < size <= adopter.COMPARISON_CHUNK:
+                    raise AssertionError("unbounded comparison")
+                return self.stream.read(size)
+
+        def guard(path, *args, **kwargs):
+            stream = original(path, *args, **kwargs)
+            return Reader(stream) if path in (left, right) else stream
+
+        with patch.object(Path, "open", guard):
+            self.assertTrue(adopter.same_managed_bytes(left, right, len(raw)))
+        self.assertTrue(sizes)
+        right.write_bytes(raw[:-1] + b"y")
+        with patch.object(Path, "open", guard):
+            self.assertFalse(adopter.same_managed_bytes(left, right, len(raw)))
+
+    def test_hardened_linked_destination_schema_is_not_opened(self):
+        from unittest.mock import patch
+        path = self.host / "ideas/schema/v1/idea.schema.json"
+        outside = self.root / "host-schema.json"
+        outside.write_bytes(path.read_bytes())
+        path.unlink()
+        try:
+            path.hardlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        original = Path.open
+
+        def guard(candidate, *args, **kwargs):
+            if candidate == path:
+                self.fail("unsafe schema opened")
+            return original(candidate, *args, **kwargs)
+
+        with patch.object(Path, "open", guard):
+            with self.assertRaises(ValueError):
+                adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(path.read_bytes(), outside.read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()

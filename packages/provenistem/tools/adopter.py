@@ -89,14 +89,10 @@ def sha256_text(value):
 
 def required_file(source, name):
     path = source / name
-    if library.has_link_component(source, path):
-        raise ValueError(f"source symlink component forbidden: {name}")
     try:
-        mode = path.lstat().st_mode
-    except OSError as exc:
-        raise ValueError(f"required source file missing or not a regular file: {name}") from exc
-    if not stat.S_ISREG(mode):
-        raise ValueError(f"required source file missing or not a regular file: {name}")
+        library.inspect_managed_path(path)
+    except (ValueError, OSError) as exc:
+        raise ValueError(f"required source file missing or unsafe: {name}: {exc}") from exc
     return path
 
 
@@ -161,8 +157,7 @@ def verify_managed_directories(source, names):
             children.setdefault(child.parent, set()).add(child.name)
     for directory, allowed in sorted(children.items(), key=lambda item: item[0].as_posix()):
         folder = source / directory
-        if library.has_link_component(source, folder) or not folder.is_dir():
-            raise ValueError(f"source section absent or linked: {directory.as_posix()}")
+        library.inspect_managed_path(folder, kind="directory")
         for entry in folder.iterdir():
             if entry.name not in allowed:
                 raise ValueError(f"unexpected managed source entry under {directory.as_posix()}")
@@ -176,7 +171,7 @@ def verify_managed_directories(source, names):
 
 def verify_payload(path, row):
     size = row["size_bytes"]
-    if path.stat().st_size != size:
+    if library.inspect_managed_path(path).st_size != size:
         raise ValueError(f"distribution payload size mismatch: {row['path']}")
     digest = hashlib.sha256()
     count = 0
@@ -198,13 +193,16 @@ def verified_candidates(source, profile="auto", expected_sha256=None):
     source = Path(source)
     if profile not in PROFILES:
         raise ValueError(f"unknown source profile: {profile}")
-    if library.has_link_component(source, source):
-        raise ValueError("source root symlink")
+    library.inspect_managed_path(source, kind="directory")
     if profile == "auto":
-        # Preserve explicit selection and existing optional-group detection.
-        tests, tools = source / "tests", source / "tools"
-        profile = ("full" if tests.is_symlink() or tests.exists() else
-                   "tools" if tools.is_symlink() or tools.exists() else "basic")
+        # Detect optional group presence by metadata, without following a link.
+        def present(name):
+            try:
+                (source / name).lstat()
+                return True
+            except FileNotFoundError:
+                return False
+        profile = "full" if present("tests") else "tools" if present("tools") else "basic"
     groups = ("basic",) if profile == "basic" else (
         ("basic", "tools") if profile == "tools" else ("basic", "tools", "full"))
     selected = sorted(name for name, group in payload_groups().items() if group in groups)
@@ -217,44 +215,87 @@ def verified_candidates(source, profile="auto", expected_sha256=None):
         verify_payload(path, files[name])
     # A self-consistent manifest is not authority to distribute a populated catalog.
     for section in ("ideas", "features"):
-        if ((source / section / "records/.gitkeep").stat().st_size != 0 or
-                (source / section / "INDEX.md").read_bytes() !=
-                library.index(section, {}).encode("utf-8")):
+        expected_index = library.index(section, {}).encode("utf-8")
+        index_path = required_file(source, f"{section}/INDEX.md")
+        with index_path.open("rb") as stream:
+            actual_index = stream.read(len(expected_index) + 1)
+        if (required_file(source, f"{section}/records/.gitkeep").lstat().st_size != 0
+                or actual_index != expected_index):
             raise ValueError(f"non-neutral starter catalog: {section}")
     verify_notices(source, LICENSE_DIGESTS)
     return [Path(name) for name in sorted([*selected, MANIFEST])]
 
 
 def governance_collision(destination):
-    """Identify canonical Governance namespaces at the requested installation root.
-
-    Do not scan parent directories: an isolated optional subdirectory is allowed.
-    These are positive markers, not a claim to detect every Governance edition.
-    """
+    """Inspect only positive namespace markers at the chosen host root."""
     found = []
     for relative in ("ideas/library.yaml",
                      "src/governance_branch/libraries/ideas.py",
                      "governance"):
-        if (destination / relative).exists() or (destination / relative).is_symlink():
-            found.append(relative)
-    idea_schema = destination / "ideas/schema/v1/idea.schema.json"
-    if idea_schema.exists() or idea_schema.is_symlink():
-        if library.has_link_component(destination, idea_schema):
-            found.append("ideas/schema/v1/idea.schema.json (symlink)")
+        path = destination / relative
+        # A marker is a collision, not permission to follow linked content.
+        current = destination
+        for part in Path(relative).parts:
+            current = current / part
+            try:
+                info = current.lstat()
+            except (FileNotFoundError, NotADirectoryError):
+                break
+            if current == path:
+                found.append(relative)
+                break
+            if (not stat.S_ISDIR(info.st_mode) or
+                    getattr(info, "st_file_attributes", 0) &
+                    getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+                break
+    relative = "ideas/schema/v1/idea.schema.json"
+    idea_schema = destination / relative
+    # Reject unsafe managed ancestors before any schema read. A directory at
+    # the leaf keeps the original namespace collision (unreadable schema).
+    info = library.inspect_managed_path(idea_schema, kind="file-or-directory",
+                                        allow_missing=True)
+    if info is not None:
+        if not stat.S_ISREG(info.st_mode):
+            found.append(relative + " (unreadable schema)")
+        elif info.st_size > library.MAX_RECORD_BYTES:
+            found.append(relative + " (unrecognized oversized schema)")
         else:
             try:
-                if idea_schema.stat().st_size > library.MAX_RECORD_BYTES:
-                    found.append("ideas/schema/v1/idea.schema.json (unrecognized oversized schema)")
+                with idea_schema.open("rb") as stream:
+                    raw = stream.read(library.MAX_RECORD_BYTES + 1)
+                if len(raw) > library.MAX_RECORD_BYTES:
+                    found.append(relative + " (unrecognized oversized schema)")
                 else:
-                    spec = json.loads(idea_schema.read_text(encoding="utf-8"))
+                    spec = json.loads(raw.decode("utf-8"))
                     if isinstance(spec, dict) and (
                         "uid" in spec.get("required", []) or
                         "uid" in spec.get("properties", {}) or
                         "$defs" in spec or "$ref" in spec):
-                        found.append("ideas/schema/v1/idea.schema.json (Governance schema signature)")
+                        found.append(relative + " (Governance schema signature)")
             except (OSError, ValueError, TypeError, RecursionError):
-                found.append("ideas/schema/v1/idea.schema.json (unreadable schema)")
+                found.append(relative + " (unreadable schema)")
     return sorted(set(found))
+
+
+COMPARISON_CHUNK = 64 * 1024
+
+
+def same_managed_bytes(source, target, limit):
+    """Size-first exact comparison; never open a size-mismatched host file."""
+    source_info = library.inspect_managed_path(source)
+    target_info = library.inspect_managed_path(target)
+    size = source_info.st_size
+    if size > limit or target_info.st_size != size:
+        return False
+    with source.open("rb") as left, target.open("rb") as right:
+        remaining = size
+        while remaining:
+            count = min(remaining, COMPARISON_CHUNK)
+            a, b = left.read(count), right.read(count)
+            if len(a) != count or len(b) != count or a != b:
+                return False
+            remaining -= count
+        return left.read(1) == right.read(1) == b""
 
 
 def plan(source, destination, profile="auto"):
@@ -262,57 +303,41 @@ def plan(source, destination, profile="auto"):
 
 
 def verified_plan(source, destination, profile="auto", expected_sha256=None):
-    source = Path(source).absolute()
-    destination = Path(destination).absolute()
-    if source == destination:
+    source = Path(source)
+    destination = Path(destination)
+    library.inspect_managed_path(source, kind="directory")
+    destination_info = library.inspect_managed_path(destination, kind="directory",
+                                                    allow_missing=True)
+    source, destination = source.absolute(), destination.absolute()
+    # Resolve only after the lexical safety check, to catch same-directory
+    # aliases without hiding an unsafe ancestor.
+    if source.resolve() == destination.resolve():
         raise ValueError("source and host destination may not be the same")
-    if library.has_link_component(source, source):
-        raise ValueError("source root symlink")
-    # Check ancestors first: exists() can hide ENOTDIR for a missing child.
-    for parent in reversed(destination.parents):
-        if (parent.exists() or parent.is_symlink()) and not parent.is_dir():
-            raise ValueError(f"host destination ancestor is not a directory: {parent}")
-    if destination.is_symlink() or (destination.exists() and not destination.is_dir()):
-        raise ValueError("host destination is not a safe directory")
-    if not destination.exists():
-        # Parent path cannot be treated as an authorized installation.
+    if destination_info is None:
         return {"status": "NEW_DESTINATION", "writes": False,
                 "entries": [{"path": p.as_posix(), "action": "ADD"}
                             for p in verified_candidates(source, profile, expected_sha256)]}
-    if library.has_link_component(destination, destination):
-        raise ValueError("host root symlink")
     collision = governance_collision(destination)
     if collision:
-        # Deliberately no upgrade file actions: this is a hard stop.
         return {"status": "NAMESPACE_COLLISION", "writes": False,
                 "entries": [], "markers": collision}
     entries = []
     for relative in verified_candidates(source, profile, expected_sha256):
         target = destination / relative
-        # Walk from the selected host root before inspecting the leaf. A file
-        # at an intermediate component can make the leaf appear merely absent.
-        current = destination
-        for part in relative.parts[:-1]:
-            current = current / part
-            if current.is_symlink():
-                raise ValueError(f"host path symlink: {relative}")
-            if current.exists() and not current.is_dir():
-                raise ValueError(f"host path ancestor is not a directory: {current}")
-        if library.has_link_component(destination, target):
-            raise ValueError(f"host path symlink: {relative}")
-        if target.is_dir():
-            entries.append({"path": relative.as_posix(), "action": "CONFLICT_DIRECTORY"})
-        elif target.is_file():
-            # Do not interpret canonical host data or user documentation as upstream-managed.
-            if "records" in relative.parts or relative.name == "INDEX.md":
-                action = "KEEP_HOST"
-            elif target.read_bytes() == (source / relative).read_bytes():
-                action = "SAME"
-            else:
-                action = "REVIEW_LOCAL_DIFFERENCE"
-            entries.append({"path": relative.as_posix(), "action": action})
+        info = library.inspect_managed_path(target, kind="file-or-directory",
+                                            allow_missing=True)
+        if info is None:
+            action = "ADD"
+        elif stat.S_ISDIR(info.st_mode):
+            action = "CONFLICT_DIRECTORY"
+        elif "records" in relative.parts or relative.name == "INDEX.md":
+            action = "KEEP_HOST"
+        elif same_managed_bytes(source / relative, target,
+                                MANIFEST_MAX if relative.name == MANIFEST else PAYLOAD_MAX):
+            action = "SAME"
         else:
-            entries.append({"path": relative.as_posix(), "action": "ADD"})
+            action = "REVIEW_LOCAL_DIFFERENCE"
+        entries.append({"path": relative.as_posix(), "action": action})
     return {"status": "EXISTING_DESTINATION", "writes": False, "entries": entries}
 
 
