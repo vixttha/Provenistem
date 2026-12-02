@@ -148,8 +148,8 @@
     {
       "group": "full",
       "path": "tests/test_adopter_profiles.py",
-      "sha256": "283f96470329d0476442eb652203ecdf027f09c00439402de3932455ea258c21",
-      "size_bytes": 76275
+      "sha256": "115f4065d69b28c8425a449910e5b97a568807df6db37e41fde40de2d262b131",
+      "size_bytes": 80634
     },
     {
       "group": "full",
@@ -178,8 +178,8 @@
     {
       "group": "full",
       "path": "tests/test_unicode_index_integrity.py",
-      "sha256": "fd2c0f10078fab550780fcb9f6d112741055d1d55e1d028f5cca3f595eea0b66",
-      "size_bytes": 19600
+      "sha256": "ebf5bc07b5b761989732cae586fbb1e2e3c562d82e552f3e140a094ce04dbbd3",
+      "size_bytes": 22027
     },
     {
       "group": "full",
@@ -190,8 +190,8 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "9adf991134f1b790c03a3a3b451247701e31114cad373a28bfd8fbebd50cdfaf",
-      "size_bytes": 18012
+      "sha256": "2150dbff7edb1b157ac2c915c8180937dcaa2380ac439f28aa706ffcede176a6",
+      "size_bytes": 18436
     },
     {
       "group": "tools",

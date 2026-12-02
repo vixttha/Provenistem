@@ -336,14 +336,20 @@ def verified_plan(source, destination, profile="auto", expected_sha256=None):
     destination_info = library.inspect_managed_path(destination, kind="directory",
                                                     allow_missing=True)
     source, destination = source.absolute(), destination.absolute()
-    # Resolve only after the lexical safety check, to catch same-directory
-    # aliases without hiding an unsafe ancestor.
-    if source.resolve() == destination.resolve():
-        raise ValueError("source and host destination may not be the same")
     if destination_info is None:
+        # Inspection stops at the first absent component. Do not resolve
+        # an unchecked suffix, or allow a parent step to escape that absence.
+        for i, part in enumerate(destination.parts):
+            if part == ".." and library.inspect_managed_path(
+                    Path(*destination.parts[:i]), kind="directory",
+                    allow_missing=True) is None:
+                raise ValueError("parent traversal after missing destination component")
         return {"status": "NEW_DESTINATION", "writes": False,
                 "entries": [{"path": p.as_posix(), "action": "ADD"}
                             for p in verified_candidates(source, profile, expected_sha256)]}
+    # Both complete paths have passed lexical inspection before resolution.
+    if source.resolve() == destination.resolve():
+        raise ValueError("source and host destination may not be the same")
     collision = governance_collision(destination)
     if collision:
         return {"status": "NAMESPACE_COLLISION", "writes": False,

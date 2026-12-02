@@ -1385,6 +1385,13 @@ class AdopterProfiles(unittest.TestCase):
         except (OSError, NotImplementedError) as exc:
             self.skipTest("file symlinks unavailable: " + str(exc))
         original = Path.open
+        original_stat = Path.stat
+
+        def guard_stat(candidate, *, follow_symlinks=True):
+            if (candidate == outside or outside in candidate.parents or
+                    path in candidate.parents or (candidate == path and follow_symlinks)):
+                self.fail("followed metadata on linked schema")
+            return original_stat(candidate, follow_symlinks=follow_symlinks)
 
         def guard(candidate, *args, **kwargs):
             if candidate in (path, outside):
@@ -1392,7 +1399,7 @@ class AdopterProfiles(unittest.TestCase):
             return original(candidate, *args, **kwargs)
 
         try:
-            with patch.object(Path, "open", guard):
+            with patch.object(Path, "stat", guard_stat), patch.object(Path, "open", guard):
                 result = adopter.plan(ROOT, self.host, "full")
                 self.assertEqual(result["status"], "NAMESPACE_COLLISION")
                 self.assertFalse(result["writes"])
@@ -1401,7 +1408,7 @@ class AdopterProfiles(unittest.TestCase):
                 self.assert_q04_collision_cli(relative + " (symlink)")
             self.assertEqual(outside.read_bytes(), before)
             outside.unlink()
-            with patch.object(Path, "open", guard):
+            with patch.object(Path, "stat", guard_stat), patch.object(Path, "open", guard):
                 self.assert_q04_collision_cli(relative + " (symlink)")
             self.assertTrue(path.is_symlink())
             self.assertFalse(outside.exists())
@@ -1413,6 +1420,13 @@ class AdopterProfiles(unittest.TestCase):
         leaf = outside / "idea.schema.json"
         before = leaf.read_bytes()
         original_lstat, original_open = Path.lstat, Path.open
+        original_stat = Path.stat
+
+        def guard_stat(candidate, *, follow_symlinks=True):
+            if (alias in candidate.parents or candidate == outside or
+                    outside in candidate.parents or (candidate == alias and follow_symlinks)):
+                self.fail("followed metadata on linked schema ancestor")
+            return original_stat(candidate, follow_symlinks=follow_symlinks)
 
         def guard_lstat(candidate, *args, **kwargs):
             if alias in candidate.parents or candidate == outside or outside in candidate.parents:
@@ -1424,7 +1438,9 @@ class AdopterProfiles(unittest.TestCase):
                 self.fail("opened linked schema ancestor")
             return original_open(candidate, *args, **kwargs)
 
-        with patch.object(Path, "lstat", guard_lstat), patch.object(Path, "open", guard_open):
+        with (patch.object(Path, "lstat", guard_lstat),
+              patch.object(Path, "stat", guard_stat),
+              patch.object(Path, "open", guard_open)):
             result = adopter.plan(ROOT, self.host, "full")
             self.assertEqual(result["status"], "NAMESPACE_COLLISION")
             self.assertFalse(result["writes"])
@@ -1503,6 +1519,70 @@ class AdopterProfiles(unittest.TestCase):
             self.assertNotIn("entries", result)
         self.assertEqual(outside.read_bytes(), before)
         self.assertEqual(path.read_bytes(), before)
+
+    def test_missing_destination_parent_step_never_resolves_unchecked_suffix(self):
+        """IA-023-Q06: reject a missing prefix followed by parent traversal."""
+        from unittest.mock import patch
+        missing = self.root / "missing"
+        alias = self.root / "linked-loop"
+        try:
+            alias.symlink_to(alias, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        original_stat, original_resolve = Path.stat, Path.resolve
+
+        def guard_stat(candidate, *, follow_symlinks=True):
+            if alias in candidate.parents or candidate == alias or (
+                    missing in candidate.parents and ".." in candidate.parts):
+                self.fail("inspected unchecked destination suffix")
+            return original_stat(candidate, follow_symlinks=follow_symlinks)
+
+        def guard_resolve(candidate, *args, **kwargs):
+            if candidate == missing or missing in candidate.parents:
+                self.fail("resolved unchecked missing destination")
+            return original_resolve(candidate, *args, **kwargs)
+
+        try:
+            for destination in (missing / ".." / self.host.name,
+                                missing / "nested" / ".." / ".." / alias.name):
+                with self.subTest(destination=destination):
+                    with (patch.object(Path, "stat", guard_stat),
+                          patch.object(Path, "resolve", guard_resolve)):
+                        with self.assertRaisesRegex(ValueError, "parent traversal after missing"):
+                            adopter.plan(ROOT, destination, "full")
+                        output = io.StringIO()
+                        with contextlib.redirect_stdout(output):
+                            code = adopter.main([str(destination), "--source", str(ROOT),
+                                                 "--profile", "full"])
+                        result = json.loads(output.getvalue())
+                        self.assertEqual(code, 2)
+                        self.assertEqual(result["status"], "BLOCKED")
+                        self.assertFalse(result["writes"])
+                        self.assertNotIn("entries", result)
+            self.assertFalse(missing.exists())
+            self.assertTrue(alias.is_symlink())
+        finally:
+            alias.unlink()
+
+    def test_missing_destination_safe_parent_step_and_existing_alias(self):
+        from unittest.mock import patch
+        absent = self.host / ".." / "absent" / "nested"
+        original = Path.resolve
+
+        def guard(candidate, *args, **kwargs):
+            if candidate == absent:
+                self.fail("ordinary missing destination needlessly resolved")
+            return original(candidate, *args, **kwargs)
+
+        with patch.object(Path, "resolve", guard):
+            result = adopter.plan(ROOT, absent, "full")
+        self.assertEqual(result["status"], "NEW_DESTINATION")
+        self.assertFalse(result["writes"])
+        self.assertEqual(len(result["entries"]), 35)
+        self.assertTrue(all(entry["action"] == "ADD" for entry in result["entries"]))
+        self.assertFalse((self.root / "absent").exists())
+        with self.assertRaisesRegex(ValueError, "source and host destination may not be the same"):
+            adopter.plan(ROOT, ROOT / "tools" / "..", "full")
 
 
 if __name__ == "__main__":

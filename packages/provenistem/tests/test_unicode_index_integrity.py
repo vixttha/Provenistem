@@ -380,5 +380,51 @@ class UnicodeIndexIntegrity(unittest.TestCase):
         shutil.rmtree(backups[0].parent)
         self.assertEqual(self.index_bytes(), self.before)
 
+    def test_q07_observe_windows_alternate_stream_rollback(self):
+        """Observational feasibility only; no guarantee or production ADS handling."""
+        if sys.platform != "win32":
+            self.skipTest("Q07 alternate-stream observation requires Windows")
+        self.prepare_changed_indexes()
+        first = self.host / "ideas/INDEX.md"
+        second = self.host / "features/INDEX.md"
+        payload = b"synthetic Q07 alternate stream"
+        def stream(path):
+            return Path(str(path) + ":provenistem_q07")
+        try:
+            stream(first).write_bytes(payload)
+            self.assertEqual(stream(first).read_bytes(), payload)
+        except OSError as exc:
+            print("Q07_ADS_OBSERVATION unavailable:", type(exc).__name__, flush=True)
+            self.skipTest("runner filesystem alternate streams unavailable")
+        # The historical backup primitive from exact .22 used copy2.
+        # Observe its actual behavior on the same runner and Python version.
+        historical = self.host.parent / "historical-index-backup"
+        shutil.copy2(first, historical)
+        self.assertEqual(historical.read_bytes(), self.before[0])
+        def observe(path):
+            try:
+                return "preserved" if stream(path).read_bytes() == payload else "different"
+            except FileNotFoundError:
+                return "absent"
+            except OSError as exc:
+                return "indeterminate-" + type(exc).__name__
+        historical_result = observe(historical)
+        original = Path.replace
+        def fail_second(source, destination):
+            if Path(destination) == second:
+                raise PermissionError("Q07 synthetic second replacement failure")
+            return original(source, destination)
+        output = io.StringIO()
+        with patch.object(Path, "replace", fail_second):
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(library.run(self.host, "build"), 1)
+        self.assertIn("Q07 synthetic second replacement failure", output.getvalue())
+        self.assertEqual(self.index_bytes(), self.before)
+        self.assertFalse(list(self.host.glob("*/.provenistem-index-*")))
+        current_result = observe(first)
+        print("Q07_ADS_OBSERVATION historical_copy2=" + historical_result +
+              " current_rollback=" + current_result +
+              " primary_bytes=preserved", flush=True)
+
 if __name__ == "__main__":
     unittest.main()
