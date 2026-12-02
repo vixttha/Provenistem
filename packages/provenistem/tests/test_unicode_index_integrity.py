@@ -426,5 +426,47 @@ class UnicodeIndexIntegrity(unittest.TestCase):
               " current_rollback=" + current_result +
               " primary_bytes=preserved", flush=True)
 
+    def test_q07_original_file_move_restore_fidelity(self):
+        """Q07-R01/W02: prove original-file move/restore on disposable indexes."""
+        first = self.host / "ideas/INDEX.md"
+        second = self.host / "features/INDEX.md"
+        streams = {"provenistem_q07_a": b"synthetic stream A",
+                   "provenistem_q07_b": b"synthetic stream B"}
+        def stream(path, name):
+            return Path(str(path) + ":" + name)
+        if sys.platform == "win32":
+            for name, payload in streams.items():
+                stream(first, name).write_bytes(payload)
+                self.assertEqual(stream(first, name).read_bytes(), payload)
+        info = first.stat()
+        identity = (info.st_dev, info.st_ino)
+        with tempfile.TemporaryDirectory(prefix=".provenistem-index-",
+                                         dir=first.parent) as scratch:
+            directory = Path(scratch)
+            previous, new = directory / "previous", directory / "new"
+            new.write_bytes(b"synthetic replacement\n")
+            first.replace(previous)
+            self.assertFalse(first.exists())
+            self.assertEqual(previous.read_bytes(), self.before[0])
+            moved = previous.stat()
+            self.assertEqual((moved.st_dev, moved.st_ino), identity)
+            if sys.platform == "win32":
+                for name, payload in streams.items():
+                    self.assertEqual(stream(previous, name).read_bytes(), payload)
+            new.replace(first)
+            self.assertEqual(first.read_bytes(), b"synthetic replacement\n")
+            previous.replace(first)
+            self.assertFalse(previous.exists())
+            self.assertEqual(self.index_bytes(), self.before)
+            restored = first.stat()
+            self.assertEqual((restored.st_dev, restored.st_ino), identity)
+            if sys.platform == "win32":
+                for name, payload in streams.items():
+                    self.assertEqual(stream(first, name).read_bytes(), payload)
+        self.assertEqual(second.read_bytes(), self.before[1])
+        print("Q07_MOVE_RESTORE_FEASIBILITY identity=preserved primary=preserved "
+              + ("ads=preserved" if sys.platform == "win32" else "ads=not-applicable"),
+              flush=True)
+
 if __name__ == "__main__":
     unittest.main()

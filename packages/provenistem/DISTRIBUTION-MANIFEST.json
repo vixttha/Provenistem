@@ -178,8 +178,8 @@
     {
       "group": "full",
       "path": "tests/test_unicode_index_integrity.py",
-      "sha256": "ebf5bc07b5b761989732cae586fbb1e2e3c562d82e552f3e140a094ce04dbbd3",
-      "size_bytes": 22027
+      "sha256": "6399219b5345cd1148a55eae4daf59406548c30775b4036cfc7dc4d571042ea2",
+      "size_bytes": 24299
     },
     {
       "group": "full",
