@@ -1155,5 +1155,64 @@ class HardeningTests(unittest.TestCase):
             self.assertIn("16 MiB",diagnostic.getvalue())
 
 
+    def test_common_path_inspection_preserves_missing_and_type_distinctions(self):
+        leaf = self.root / "ideas/INDEX.md"
+        self.assertEqual(library.inspect_managed_path(leaf), leaf.lstat())
+        self.assertEqual(library.inspect_managed_path(self.root, kind="directory"),
+                         self.root.lstat())
+        self.assertEqual(library.inspect_managed_path(self.root, kind="file-or-directory"),
+                         self.root.lstat())
+        with self.assertRaisesRegex(ValueError, "wrong-type managed path"):
+            library.inspect_managed_path(self.root)
+        with self.assertRaisesRegex(ValueError, "ancestor is not a directory"):
+            library.inspect_managed_path(leaf / "child", allow_missing=True)
+        missing = self.root / "missing-parent"
+        child = missing / "child"
+        original = Path.lstat
+
+        def guard(path, *args, **kwargs):
+            if path == child:
+                self.fail("inspected a descendant of an absent ancestor")
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "lstat", guard):
+            self.assertIsNone(library.inspect_managed_path(child, allow_missing=True))
+            with self.assertRaises(FileNotFoundError):
+                library.inspect_managed_path(child)
+        self.assertFalse(missing.exists())
+
+        def denied(path, *args, **kwargs):
+            if path == leaf:
+                raise PermissionError("synthetic inaccessible metadata")
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "lstat", denied):
+            with self.assertRaises(PermissionError):
+                library.inspect_managed_path(leaf, allow_missing=True)
+
+    def test_common_path_inspection_rejects_lexical_ancestor_before_descendants(self):
+        alias = Path(self.temp.name) / "linked-host"
+        try:
+            alias.symlink_to(self.root, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable here: " + str(exc))
+        original = Path.lstat
+
+        def guard(path, *args, **kwargs):
+            if alias in path.parents:
+                self.fail("inspected a descendant of an unsafe lexical ancestor")
+            return original(path, *args, **kwargs)
+
+        try:
+            with patch.object(Path, "lstat", guard):
+                for candidate in (alias / "ideas/INDEX.md",
+                                  alias / ".." / "host/ideas/INDEX.md"):
+                    with self.subTest(candidate=candidate):
+                        with self.assertRaisesRegex(ValueError, "linked or reparse"):
+                            library.inspect_managed_path(candidate, allow_missing=True)
+        finally:
+            alias.unlink()
+
+
 if __name__ == "__main__":
     unittest.main()

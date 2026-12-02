@@ -214,6 +214,51 @@ def safe_repo_path(value):
             not any(ord(c) < 32 or ord(c) == 127 for c in value) and
             all(p not in ("", ".", "..") for p in value.split("/")))
 
+def inspect_managed_path(path, *, kind="file", allow_missing=False):
+    """Inspect a stable local path in lexical ancestor order, without resolving it.
+
+    Return the leaf lstat result, or None for an allowed absent component.
+    All existing ancestors must be plain directories; a managed regular
+    file must have one link. A leaf directory is allowed only when requested.
+    No content is read, and unexpected metadata errors are not swallowed.
+    This preflight cannot isolate concurrent filesystem changes.
+    """
+    if kind not in ("file", "directory", "file-or-directory"):
+        raise ValueError("unknown managed path kind")
+    path = Path(path)
+    # A drive-relative Windows spelling can require implicit drive resolution.
+    if path.drive and not path.is_absolute():
+        raise ValueError(f"drive-relative managed path is not supported: {path}")
+    path = path.absolute()
+    if not path.is_absolute():
+        raise ValueError(f"managed path must have an absolute anchor: {path}")
+    # In particular, do not collapse '..' before inspecting earlier components.
+    for candidate in (*reversed(path.parents), path):
+        try:
+            info = candidate.lstat()
+        except FileNotFoundError:
+            if allow_missing:
+                return None
+            raise
+        if (stat.S_ISLNK(info.st_mode) or
+                getattr(info, "st_file_attributes", 0) &
+                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+            raise ValueError(f"linked or reparse managed path: {candidate}")
+        if candidate != path:
+            if not stat.S_ISDIR(info.st_mode):
+                raise ValueError(f"managed path ancestor is not a directory: {candidate}")
+            continue
+        if stat.S_ISDIR(info.st_mode):
+            if kind in ("directory", "file-or-directory"):
+                return info
+        elif stat.S_ISREG(info.st_mode):
+            if info.st_nlink != 1:
+                raise ValueError(f"linked managed file: {candidate}")
+            if kind in ("file", "file-or-directory"):
+                return info
+        raise ValueError(f"wrong-type managed path: {candidate}")
+
+
 def has_link_component(root, path):
     """Reject pre-existing symlinks along template-owned input/output paths.
 
