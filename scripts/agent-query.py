@@ -36,11 +36,18 @@ def select(version, production, comprehensive=False):
         scope = "production"
     else:
         pins = load(ROOT/"archive-pins.json")
-        require(version in pins,"unknown historical version")
-        folder = ROOT/"graphs"/version
-        pin = pins[version]
-        manifest = load(ROOT/"manifests"/(version+".json"))
-        scope = "historical"
+        if version in pins:
+            folder = ROOT/"graphs"/version
+            pin = pins[version]
+            manifest = load(ROOT/"manifests"/(version+".json"))
+            scope = "historical"
+        else:
+            require(version in tuple("v0.0.2."+str(n) for n in range(17,24)),
+                    "unknown historical version")
+            folder = ROOT/"forward"/version
+            pin = load(folder/"pin.json")
+            manifest = load(folder/"manifest.json")
+            scope = "forward"
     require(manifest["repository"]==PROJECT and manifest["source_commit"]==pin["source"],"manifest identity mismatch")
     for name in ("graph","receipt"):
         require(digest(folder/(name+".json"))==pin[name+"_sha256"],"committed "+name+" digest mismatch")
@@ -52,7 +59,7 @@ def select(version, production, comprehensive=False):
     return version,scope,pin,features,receipt,manifest
 
 def lookup(version, scope, pin, feature, artifact_root):
-    archive = artifact_root/((scope+"/archive") if scope in ("production","comprehensive") else "archive")
+    archive = artifact_root/((version+"/archive") if scope == "forward" else (scope+"/archive") if scope in ("production","comprehensive") else "archive")
     base=["--archive",str(archive),"--project",PROJECT,"--version",version,
           "--source",pin["source"],"--archive-sha256",pin["archive_sha256"]]
     def invoke(action, extra):

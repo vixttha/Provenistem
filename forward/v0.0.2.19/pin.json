@@ -1,0 +1,110 @@
+{
+  "source": "ea787f0fd8f763fd8a2feb2181bbee363802c74a",
+  "archive_sha256": "1c97c2d8429a96f4e6defbd393c3b010bce551d9b693badb4b2521533a5c1860",
+  "graph_sha256": "ba580053c4b6fd141dabc91a38dd7a9203ac2ad3f4bd09ff95701ead603883f8",
+  "receipt_sha256": "cfbddad8933b9907fa1559c1084c4809c3a4f782411da17395c893246ae51809",
+  "lookup_citations": {
+    "feature:record-validation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 233
+      }
+    ],
+    "feature:linked-records": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 353
+      }
+    ],
+    "feature:generated-indexes": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 396
+      }
+    ],
+    "feature:evidence-status": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 367
+      }
+    ],
+    "feature:catalog-reconciliation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 658
+      }
+    ],
+    "feature:prospective-license-guard": [
+      {
+        "path": "packages/provenistem/tools/license_guard.py",
+        "line": 10
+      }
+    ],
+    "feature:clickable-navigation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 387
+      }
+    ],
+    "feature:reverse-relationships": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 707
+      }
+    ],
+    "feature:contextual-dossiers": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 489
+      }
+    ],
+    "feature:idea-prioritization": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 1215
+      }
+    ],
+    "feature:conversation-capture": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 1728
+      }
+    ],
+    "feature:advanced-search": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 2230
+      }
+    ],
+    "feature:catalog-comparison": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 2920
+      }
+    ],
+    "feature:historical-intelligence": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3393
+      }
+    ],
+    "feature:feature-traceability": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3603
+      }
+    ],
+    "feature:record-pages": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3804
+      }
+    ],
+    "feature:category-navigation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3970
+      }
+    ]
+  }
+}

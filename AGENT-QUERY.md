@@ -47,3 +47,7 @@ python scripts/agent-query.py --comprehensive --feature feature:decimal-identity
 ```
 
 Use `EVIDENCE/comprehensive/archive` for the native v0.0.9 runtime, not either of the other archive roots. A GitHub-capable agent may read the graph and full reconciliation ledger directly. The ledger retains additional resolved test anchors beyond the producer's 12-reference-per-relation bound. These are test definitions, not execution claims.
+
+## Forward version access
+
+The seven additional version maps use the separate `provenistem-veraphify-forward` workflow artifact. `--version v0.0.2.17` through `--version v0.0.2.23` select durable graph/receipt/pin files under `forward/`. Exact lookup requires the extracted forward artifact root (each version has its own `archive/` subdirectory). Existing historical selectors and .16 production/comprehensive selectors are preserved. Current production at this collection is .23, selectable by its exact version.

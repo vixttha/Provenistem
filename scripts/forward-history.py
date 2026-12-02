@@ -1,5 +1,4 @@
 """Build and replay seven forward checkpoint maps using the unchanged native Veraphify CLI."""
-import base64
 import hashlib
 import json
 import os
@@ -12,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PROD = None
 VERSION = None
 VERSIONS = tuple("v0.0.2." + str(n) for n in range(17, 24))
-REVIEW_REF = "review/veraphify-history-through-023"
 PROJECT = "vixttha/Provenistem"
 
 def load(p):
@@ -98,15 +96,10 @@ def replay(out, strict):
     print("FORWARD REPLAY PASS "+VERSION+": "+str(len(pin["lookup_citations"]))+" exact implementation lookups; strict="+str(strict),flush=True)
 
 def strict_mode():
-    states = [(ROOT/"forward"/version/(name+".json")).is_file()
-              for version in VERSIONS for name in ("graph","receipt","pin")]
-    if all(states):
-        return True
-    require(not any(states), "partial durable forward evidence inventory")
-    require(os.environ.get("GITHUB_REF_NAME") == REVIEW_REF
-            and os.environ.get("GITHUB_EVENT_NAME") == "push",
-            "collection mode only allowed on isolated review push")
-    return False
+    require(all((ROOT/"forward"/version/(name+".json")).is_file()
+                for version in VERSIONS for name in ("graph","receipt","pin")),
+            "incomplete durable forward evidence inventory")
+    return True
 
 def main():
     global PROD, VERSION
@@ -123,15 +116,6 @@ def main():
         PROD = ROOT/"forward"/version
         if mode == "build":
             build(kit, output/version, strict)
-            if not strict:
-                # Exact public graph, receipt and pin bytes for connector readback;
-                # the workflow artifact remains the authoritative replay payload.
-                for name in ("graph","receipt","pin"):
-                    data = (output/version/"evidence"/(name+".json")).read_bytes()
-                    encoded = base64.b64encode(data).decode("ascii")
-                    chunks = [encoded[i:i+4096] for i in range(0,len(encoded),4096)]
-                    for index,chunk in enumerate(chunks):
-                        print(f"FORWARD_PAYLOAD {version} {name} {index+1}/{len(chunks)} {chunk}", flush=True)
         else:
             replay(output/version, strict)
     print("FORWARD ALL PASS: seven exact checkpoint archives; strict="+str(strict),flush=True)

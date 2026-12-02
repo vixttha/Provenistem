@@ -1,0 +1,122 @@
+{
+  "source": "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159",
+  "archive_sha256": "96b53f4d69dcaad4690bebbb9082e3bb4218861761e05744857164fe8423b03e",
+  "graph_sha256": "e97bfca6c3b37a32bcd60f4279fdf8c5b5cce486eae8cf77db9a288f96d23142",
+  "receipt_sha256": "c68fe9e4fadc3b71b083c9ee9b6cf59686e17d30df5c3a3c86e4fa2728f3eeee",
+  "lookup_citations": {
+    "feature:record-validation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 233
+      }
+    ],
+    "feature:linked-records": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 353
+      }
+    ],
+    "feature:generated-indexes": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 396
+      }
+    ],
+    "feature:evidence-status": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 367
+      }
+    ],
+    "feature:catalog-reconciliation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 658
+      }
+    ],
+    "feature:prospective-license-guard": [
+      {
+        "path": "packages/provenistem/tools/license_guard.py",
+        "line": 10
+      }
+    ],
+    "feature:clickable-navigation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 387
+      }
+    ],
+    "feature:reverse-relationships": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 707
+      }
+    ],
+    "feature:contextual-dossiers": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 489
+      }
+    ],
+    "feature:idea-prioritization": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 1215
+      }
+    ],
+    "feature:conversation-capture": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 1728
+      }
+    ],
+    "feature:advanced-search": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 2230
+      }
+    ],
+    "feature:catalog-comparison": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 2920
+      }
+    ],
+    "feature:historical-intelligence": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3393
+      }
+    ],
+    "feature:feature-traceability": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3603
+      }
+    ],
+    "feature:record-pages": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3804
+      }
+    ],
+    "feature:category-navigation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3970
+      }
+    ],
+    "feature:offline-project-map": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 4138
+      }
+    ],
+    "feature:licensing-preservation": [
+      {
+        "path": "audit/verify_current_licensing.py",
+        "line": 57
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@ This branch holds Provenistem's Veraphify workspace. Its Graphify manifests
 link selected capabilities to documentation, implementation, and test
 definitions at the exact version commits.
 
-[Complete graph index](graphs/README.md): 18 immutable historical snapshots and one separate current production revision. [Agent query guide](AGENT-QUERY.md).
+[Complete graph index](graphs/README.md): 25 historical checkpoints (24 product snapshots plus the workspace-only .5 checkpoint), including the seven [forward maps](forward/README.md), and preserved .16 production scopes. [Agent query guide](AGENT-QUERY.md).
 
 The [public GitHub workflow](.github/workflows/veraphify.yml) builds each map
 twice, verifies it with Graphify MCP, imports it into Veraphify, and checks the
@@ -65,6 +65,6 @@ change is included.
 
 Forward map and pin collection: [run 46005296719, attempt 1](https://github.com/vixttha/Provenistem/actions/runs/46005296719/attempts/1), workspace head `604aed43107752fc1a9d96f75a5ddc1824b08038`. All new graph/receipt bytes are checked in; the strict workflow re-derives and compares them, and verifies archive pins in separate Ubuntu and Windows replay jobs. Archive payloads remain regenerable CI outputs, not permanent Git blobs.
 
-## Current production graph
+## Historical .16 production graph
 
-The latest mapped production revision is [1d61ae6](https://github.com/vixttha/Provenistem/commit/1d61ae65da663ed9958ea400549aefecd1b19c3e), with README v0.0.5. The accepted product remains v0.0.2.16. Its earlier historical graph and pins are immutable; the production graph and its separate archive pin are in [production/](production/). Collection evidence: [run 46454061067](https://github.com/vixttha/Provenistem/actions/runs/46454061067). Final strict replay and agent query checks are required by the workflow. Archive payloads remain regenerable CI artifacts, not committed payloads.
+The separate historical .16 production revision is [1d61ae6](https://github.com/vixttha/Provenistem/commit/1d61ae65da663ed9958ea400549aefecd1b19c3e), with README v0.0.5. The product is now v0.0.2.23; its exact snapshot is mapped in [forward/v0.0.2.23](forward/v0.0.2.23/graph.json). Its earlier historical graph and pins are immutable; the production graph and its separate archive pin are in [production/](production/). Collection evidence: [run 46454061067](https://github.com/vixttha/Provenistem/actions/runs/46454061067). Final strict replay and agent query checks are required by the workflow. Archive payloads remain regenerable CI artifacts, not committed payloads.

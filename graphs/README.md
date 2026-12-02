@@ -38,3 +38,7 @@ The production map includes 111 nodes, 181 relationships, 17 selected feature no
 ## Comprehensive reconciled production evidence
 
 [Expanded current-production graph and reconciliation](../comprehensive/README.md) — same production SHA, separate immutable evidence scope. It preserves the historical feature union (28 historical product IDs plus two production-only IDs), and accounts for workspace replay separately. Use the explicit `--comprehensive` agent selector. All 19 existing graph/receipt pairs remain unchanged.
+
+## Forward checkpoints — v0.0.2.17 through v0.0.2.23
+
+[Seven forward graphs, receipts and archive pins](../forward/README.md). Together with the eighteen original entries, this covers all 25 historical checkpoints. Current .23 production is the exact .23 snapshot. The old .16 production/comprehensive sections above are historical, not current-production selectors.
