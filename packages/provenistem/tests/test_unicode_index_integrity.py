@@ -628,5 +628,111 @@ class UnicodeIndexIntegrity(unittest.TestCase):
         self.assertEqual(self.index_bytes(), self.before)
         self.assertFalse(list(self.host.glob("*/.provenistem-index-*")))
 
+
+    def q08_interrupt_witness(self, boundary):
+        self.prepare_changed_indexes()
+        first = self.host / "ideas/INDEX.md"
+        second = self.host / "features/INDEX.md"
+        identity = (first.stat().st_dev, first.stat().st_ino)
+        second_identity = (second.stat().st_dev, second.stat().st_ino)
+        payload = b"Q08 original alternate stream"
+        def stream(path):
+            return Path(str(path) + ":provenistem_q08")
+        if sys.platform == "win32":
+            stream(first).write_bytes(payload)
+            self.assertEqual(stream(first).read_bytes(), payload)
+        original = Path.replace
+        reached = []
+        def interrupt(source, destination):
+            destination = Path(destination)
+            if source == first and destination.name == "previous" and boundary == "after_move":
+                original(source, destination)
+                reached.append(boundary)
+                raise KeyboardInterrupt("Q08 after original move")
+            if source.name == "new" and destination == first and boundary == "before_publish":
+                self.assertTrue((source.parent / "previous").is_file())
+                reached.append(boundary)
+                raise KeyboardInterrupt("Q08 before first publication")
+            if source.name == "new" and destination == second:
+                if boundary == "second_publish":
+                    reached.append(boundary)
+                    raise KeyboardInterrupt("Q08 before second publication")
+                if boundary == "rollback":
+                    raise PermissionError("Q08 second publication error")
+            if source.name == "previous" and destination == first and boundary == "rollback":
+                reached.append(boundary)
+                raise KeyboardInterrupt("Q08 during restoration")
+            return original(source, destination)
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with (patch.object(Path, "replace", interrupt),
+              contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr)):
+            with self.assertRaises(KeyboardInterrupt):
+                library.run(self.host, "build")
+        self.assertEqual(reached, [boundary])
+        self.assertEqual(second.read_bytes(), self.before[1])
+        self.assertEqual((second.stat().st_dev, second.stat().st_ino), second_identity)
+        candidates = [p for p in [first, *first.parent.glob(".provenistem-index-*/previous")]
+                      if p.is_file() and (p.stat().st_dev, p.stat().st_ino) == identity]
+        print("Q08_INTERRUPT_WITNESS boundary=" + boundary +
+              " original=" + ("preserved" if candidates else "lost"), flush=True)
+        self.assertEqual(len(candidates), 1, "Q08 original file lost at " + boundary)
+        saved = candidates[0]
+        self.assertEqual(saved.read_bytes(), self.before[0])
+        if sys.platform == "win32":
+            self.assertEqual(stream(saved).read_bytes(), payload)
+        if saved != first:
+            self.assertIn(str(saved), stdout.getvalue() + stderr.getvalue())
+            saved.replace(first)
+            shutil.rmtree(saved.parent)
+        self.assertEqual(self.index_bytes(), self.before)
+        self.assertEqual((first.stat().st_dev, first.stat().st_ino), identity)
+        if sys.platform == "win32":
+            self.assertEqual(stream(first).read_bytes(), payload)
+
+    def test_q08_interrupt_after_move_before_registration(self):
+        self.q08_interrupt_witness("after_move")
+
+    def test_q08_interrupt_before_first_publication(self):
+        self.q08_interrupt_witness("before_publish")
+
+    def test_q08_interrupt_before_second_publication(self):
+        self.q08_interrupt_witness("second_publish")
+
+    def test_q08_interrupt_during_rollback(self):
+        self.q08_interrupt_witness("rollback")
+
+    def test_q08_retained_original_survives_later_regeneration(self):
+        self.prepare_changed_indexes()
+        first = self.host / "ideas/INDEX.md"
+        second = self.host / "features/INDEX.md"
+        identity = (first.stat().st_dev, first.stat().st_ino)
+        original = Path.replace
+        def fail(source, destination):
+            if Path(destination) == first and source.name in ("new", "previous"):
+                raise PermissionError("Q08 " + source.name + " failure")
+            return original(source, destination)
+        output = io.StringIO()
+        with patch.object(Path, "replace", fail), contextlib.redirect_stdout(output):
+            self.assertEqual(library.run(self.host, "build"), 1)
+        self.assertIn("Q08 new failure", output.getvalue())
+        self.assertIn("Q08 previous failure", output.getvalue())
+        backups = list(first.parent.glob(".provenistem-index-*/previous"))
+        self.assertEqual(len(backups), 1)
+        saved = backups[0]
+        self.assertIn(str(saved), output.getvalue())
+        # Characterize the existing manual-recovery boundary, not an automatic
+        # recovery protocol: a subsequent build must not delete retained data.
+        self.assertEqual(library.run(self.host, "build"), 0)
+        self.assertEqual(library.run(self.host, "check"), 0)
+        self.assertEqual(saved.read_bytes(), self.before[0])
+        self.assertEqual((saved.stat().st_dev, saved.stat().st_ino), identity)
+        self.assertNotEqual((first.stat().st_dev, first.stat().st_ino), identity)
+        saved.replace(first)
+        shutil.rmtree(saved.parent)
+        self.assertEqual(first.read_bytes(), self.before[0])
+        self.assertEqual((first.stat().st_dev, first.stat().st_ino), identity)
+        self.assertNotEqual(second.read_bytes(), self.before[1])
+
+
 if __name__ == "__main__":
     unittest.main()
