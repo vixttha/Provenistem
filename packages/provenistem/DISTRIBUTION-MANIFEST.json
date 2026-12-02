@@ -34,14 +34,14 @@
     {
       "group": "basic",
       "path": "README.md",
-      "sha256": "0a439fc91a69d5153b69a79015d42d1202f4f9e16b639a04f9aa5e302ca944a7",
-      "size_bytes": 30471
+      "sha256": "0975b84e11beb25afe2d7870da75fe2786024310cbbdd51d825118d9032822a6",
+      "size_bytes": 32078
     },
     {
       "group": "basic",
       "path": "docs/ADOPTION.md",
-      "sha256": "94eb0c8e35f1ff697c77465b8083251ef9d7c763fb8c9da4e9de3b75ea2142c8",
-      "size_bytes": 12831
+      "sha256": "955d0ea2aeb76ad4db92da5f1b45db9a2921280d0763ed9a193e33eaa0ace072",
+      "size_bytes": 14438
     },
     {
       "group": "basic",
@@ -190,7 +190,7 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "358ac786dfc7be1c32485ae9766d35a39b59238ccf5a31438f4b8b013e0a574e",
+      "sha256": "7599a4dd457f8b45b92560d616c0896c9a24972a9ab87a232daf3e9e52d75e32",
       "size_bytes": 16588
     },
     {
@@ -214,5 +214,5 @@
     "tools": 28
   },
   "schema": "provenistem/distribution-manifest/v1",
-  "version": "v0.0.2.22"
+  "version": "v0.0.2.23"
 }
