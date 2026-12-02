@@ -549,6 +549,10 @@ def replace_indexes(root, encoded):
     staged = []
     rollback = []
     retained = set()
+    # Arm cleanup protection before an original can move, including an
+    # interruption inside Path.replace before it returns to Python.
+    at_risk = set()
+    settled = False
     problems = []
     try:
         for kind, content in encoded.items():
@@ -576,12 +580,14 @@ def replace_indexes(root, encoded):
             # The final original stays in place until its direct replacement.
             # Earlier originals move within their own parent filesystem.
             if needs_rollback and mode is not None:
+                at_risk.add(directory)
                 path.replace(directory / "previous")
                 # Register the moved original even if publishing new fails.
                 rollback.append((path, directory, mode))
             (directory / "new").replace(path)
             if needs_rollback and mode is None:
                 rollback.append((path, directory, mode))
+        settled = True
     except (OSError, ValueError) as exc:
         problems.append(f"{path}: index update failed: {exc}")
         for path, directory, mode in reversed(rollback):
@@ -596,7 +602,21 @@ def replace_indexes(root, encoded):
                          else f"previous bytes at {directory / 'previous'}")
                 problems.append(f"{path}: rollback failed: {rollback_error}; {prior}; "
                                 f"recovery directory retained: {directory}")
+        settled = True
     finally:
+        if not settled:
+            # Unexpected unwinding (including interrupted rollback) must not
+            # delete a possible original. Do not probe or move it again here:
+            # the prior operation may have completed before interruption.
+            retained.update(at_risk)
+            if at_risk:
+                for issue in problems:
+                    print(issue, file=sys.stderr, flush=True)
+                for path, directory, _ in staged:
+                    if directory in at_risk:
+                        print(f"{path}: interrupted index update; recovery directory retained: "
+                              f"{directory}; possible original at {directory / 'previous'}; "
+                              "stop and reconcile manually", file=sys.stderr, flush=True)
         for path, directory, _ in staged:
             if directory not in retained:
                 try:
