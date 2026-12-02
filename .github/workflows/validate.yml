@@ -2,7 +2,7 @@ name: Portable package validation
 
 on:
   push:
-    branches: [main, 'development/v0.0.2.24']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:

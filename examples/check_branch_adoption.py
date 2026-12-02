@@ -192,12 +192,15 @@ class Host:
         safe_paths(list(existing) + list(selected))
         return {"ref": ref, "expected": expected, "paths": sorted(selected),
                 "dispositions": {name: "ADD" for name in selected},
+                "digests": {name: digest(data) for name, data in selected.items()},
                 "writes": False}
 
     def publish(self, preview, additions, authorized=True, guarded=True):
         require(authorized and guarded, "missing permission or guarded writer")
         require(preview["ref"] == TARGET and preview["paths"] == sorted(additions),
                 "preview mismatch")
+        require(preview["digests"] == {name: digest(data) for name, data in additions.items()},
+                "preview payload mismatch; re-preview exact bytes")
         candidate = self.commit(preview["expected"], additions)
         result = run_git(self.repo, "update-ref", TARGET, candidate, preview["expected"],
                          check=False)
@@ -270,6 +273,11 @@ class Rehearsal(unittest.TestCase):
         preview = self.host.preview(TARGET, self.host.base, additions)
         self.assertEqual(preview["paths"], sorted(additions))
         self.assertFalse(preview["writes"])
+        self.unchanged()
+        changed = dict(additions)
+        changed["library/README.md"] += b"\nchanged after preview\n"
+        with self.assertRaisesRegex(ValueError, "preview payload mismatch"):
+            self.host.publish(preview, changed)
         self.unchanged()
         installed = self.host.publish(preview, additions)
         self.assert_delta(self.host.base, installed, additions)
@@ -443,11 +451,24 @@ class Rehearsal(unittest.TestCase):
         self.assertEqual(discover(root_text + guide, self.selected()), "LIBRARY-AGENT-GUIDE.md")
         nested = {"packages/provenistem/LIBRARY-AGENT-GUIDE.md": guide}
         self.assertEqual(discover(main_text, nested), "packages/provenistem/LIBRARY-AGENT-GUIDE.md")
-        for text, available in ((main_text, {}), (root_text + main_text, nested),
-                                (root_text.replace('"entrypoint":"LIBRARY-AGENT-GUIDE.md"',
-                                                   '"entrypoint":"../escape"'), nested),
-                                ("no declaration", nested)):
-            with self.assertRaises(ValueError):
+        # Distinguish independent rejection reasons; a missing guide must not
+        # accidentally make conflict or unsafe-path assertions pass.
+        bare = "LIBRARY-AGENT-GUIDE.md"
+        nested_path = "packages/provenistem/LIBRARY-AGENT-GUIDE.md"
+        self.assertEqual(marker(main_text)["entrypoint"], nested_path)
+        synthetic_nested = root_text.replace('"entrypoint":"LIBRARY-AGENT-GUIDE.md"',
+                                             '"entrypoint":"packages/provenistem/LIBRARY-AGENT-GUIDE.md"')
+        self.assertEqual(discover(synthetic_nested, nested), nested_path)
+        unsafe = root_text.replace('"entrypoint":"LIBRARY-AGENT-GUIDE.md"',
+                                   '"entrypoint":"../escape"')
+        for text, available, error in (
+                (main_text, {}, "UNVERIFIED: missing entrypoint"),
+                (root_text, nested, "UNVERIFIED: missing entrypoint"),
+                (root_text + synthetic_nested, {bare: guide, nested_path: guide},
+                 "UNVERIFIED: conflicting markers"),
+                (unsafe, {"../escape": guide}, "unsafe path"),
+                ("no declaration", nested, "UNVERIFIED: absent marker")):
+            with self.assertRaisesRegex(ValueError, error):
                 discover(text, available)
         raw = self.selected()["README.md"]
         normalized = raw.replace(b"\n", b"\r\n")

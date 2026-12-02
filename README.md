@@ -4,7 +4,7 @@ Repository-native ideas and features tracking for humans and LLM agents. Preserv
 
 [Documentation](docs/README.md) · [Getting started](docs/GETTING-STARTED.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering assurance](docs/ENGINEERING-ASSURANCE.md)
 
-**Product checkpoint:** v0.0.2.16 | **Documentation:** README v0.0.5
+**Product version described:** v0.0.2.24 — Human & Agent Adoption Readiness | **Accepted development baseline:** v0.0.2.23 | **Status:** review candidate, not a published release
 
 ## Overview
 
@@ -23,6 +23,8 @@ The core is usable manually. Optional dependency-free Python utilities provide v
 | Search | Retrieve records by literal expressions and structured filters. |
 | Comparison | Inspect changes between two prepared catalogs. |
 | History | Trace recorded decisions and recurring ideas across ordered observations. |
+| Navigation | Inspect record pages, category membership, traceability and offline project maps using existing optional helpers. |
+| Adoption | Preview a dedicated branch and exact source inventory before authorized copying; preserve host-owned records and files. |
 
 [Explore capabilities](docs/CAPABILITIES.md) and the [synthetic example](examples/README.md).
 
@@ -70,19 +72,19 @@ Exit 0 indicates a valid blank starter. Do not use the empty flag on populated c
 
 ## Engineering assurance
 
-The accepted product checkpoint is [v0.0.2.16](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b), integrated in [PR #49](https://github.com/vixttha/Provenistem/pull/49). The recorded Ubuntu and Windows post-merge validation jobs succeeded. Platform claims are limited to the tested revisions and paths; no enterprise security or compliance certification is asserted.
+The accepted development baseline is [v0.0.2.23](https://github.com/vixttha/Provenistem/tree/1b19e2b6f64cd93134a82fb0d599c450e9e62abf), integrated in [PR #67](https://github.com/vixttha/Provenistem/pull/67). The earlier [v0.0.2.16 checkpoint](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b) and [PR #49](https://github.com/vixttha/Provenistem/pull/49) remain historical evidence. The .24 review in [PR #76](https://github.com/vixttha/Provenistem/pull/76) adds branch-first human and agent guidance, exact .24 manifest matching, and ordinary synthetic adoption rehearsals. Consult the exact review head and its checks for qualification; synthetic evidence does not establish genuine adoption. Platform claims are limited to the tested revisions and paths; no enterprise security or compliance certification is asserted.
 
 [Verification and compatibility details](docs/ENGINEERING-ASSURANCE.md)
 
 ## Project lifecycle
 
-[Product source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
+[Portable product source](packages/provenistem/README.md) · [Accepted .23 baseline](https://github.com/vixttha/Provenistem/tree/1b19e2b6f64cd93134a82fb0d599c450e9e62abf) · [.24 review](https://github.com/vixttha/Provenistem/pull/76) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
 
-This documentation describes the integrated product checkpoint. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
+This documentation describes the .24 review candidate and identifies the .23 accepted baseline separately. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
 
 ## Licensing
 
-The product documentation above describes the historical .16 checkpoint. For the .21 rights-holder-approved licensing terms, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
+For the .21 rights-holder-approved licensing terms retained by the .24 candidate, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
 
 ## Engineering ecosystem
 
@@ -102,4 +104,4 @@ Installation convention: human or agent selects a reviewed exact source SHA, che
 
 ## Adoption readiness review
 
-The historical .16 documentation checkpoint above remains historical. The accepted .23 product source is [the exact .23 revision](https://github.com/vixttha/Provenistem/tree/1b19e2b6f64cd93134a82fb0d599c450e9e62abf). The .24 review candidate adds branch-first human and agent adoption guidance and ordinary synthetic rehearsals; it is not a release or a distribution grant. Start with [getting started](docs/GETTING-STARTED.md) or [adoption](docs/ADOPTION.md).
+The .16 documentation and accepted .23 source remain historical reference points for this review. The .24 review candidate adds branch-first human and agent adoption guidance and ordinary synthetic rehearsals; it is not a release or a distribution grant. Start with [getting started](docs/GETTING-STARTED.md) or [adoption](docs/ADOPTION.md).
