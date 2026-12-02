@@ -49,3 +49,11 @@ humans and agents, and a read-only project map generated from a pinned catalog.
 Each walkthrough should show the selected source revision, the destination and
 its collision checks, and how the adopter reviews the result. Generated maps and
 other outputs follow the adopter's own publication policy.
+
+## Agent capability discovery — v1
+
+<!-- agent-capability:v1
+{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"packages/provenistem/LIBRARY-AGENT-GUIDE.md","scope":"Ideas and features; owner decisions and progress","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
+-->
+
+The entrypoint is relative to this branch root. Resolve the branch to an exact commit and verify the named file at that commit before reading it. This workspace retains its existing nested package; the marker is discovery metadata, not a claim that the installed package is current, qualified for installation, or authorized for writes. Root-installed portable packages retain their own package-root marker. Missing, unsafe or contradictory metadata is UNVERIFIED; do not silently substitute a different target or write to another branch.
