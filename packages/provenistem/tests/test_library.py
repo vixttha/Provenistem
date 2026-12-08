@@ -2766,5 +2766,96 @@ class LibraryTemplateTests(unittest.TestCase):
         self.project_map_cli("--expect-basis",digest,expected=1)
 
 
+    def test_rt012_capture_casefold_creation_collision(self):
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_bytes())
+        schema["properties"]["id"]["pattern"] = "^(?:IDEA|idea)-[0-9]{6}$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = example("idea")
+        row["id"] = "idea-000001"
+        self.write("ideas", row)
+        doc = self.capture_document()
+        candidate = example("idea")
+        doc["items"] = [self.capture_item(1, "create_idea", candidate["id"], {"record": candidate})]
+        report = self.capture_result(doc, expected=1)
+        self.assertIn("collision", str(report["diagnostics"]).lower())
+
+    def test_rt026_capture_refines_decimal_extension_losslessly(self):
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_bytes())
+        schema["properties"]["ext_metrics"] = {}
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = example("idea")
+        row["ext_metrics"] = ["DECIMAL_PLACEHOLDER"]
+        path = self.root / "ideas/records/IDEA-000001.json"
+        raw = json.dumps(row).replace('"DECIMAL_PLACEHOLDER"', "1.234567890123456789012345678901")
+        path.write_text(raw, encoding="utf-8")
+        doc = self.capture_document()
+        doc["items"] = [self.capture_item(
+            1, "refine_record", row["id"], {"fields": {"summary": "An exact synthetic refinement."}},
+            disposition="refinement", candidates=[row["id"]], classification="idea_refinement")]
+        report = self.capture_result(doc)
+        self.assertEqual(report["diagnostics"], [])
+        self.assertEqual(report["items"][0]["proposed_change"]["after"]["summary"],
+                         "An exact synthetic refinement.")
+        self.assertEqual(path.read_text(encoding="utf-8"), raw)
+
+    def test_rt029_requested_search_excerpt_visible(self):
+        self.search_fixture()
+        flags = ("--phrase", "alternative approach", "--field", "context",
+                 "--include-context", "--excerpt")
+        report = self.search_cli(*flags)
+        self.assertIn("alternative approach", report["results"][0]["excerpt"]["text"])
+        md = self.search_cli(*flags, fmt="markdown")
+        visible = md.split("Complete structured report (inert data):", 1)[0]
+        self.assertIn("local", visible.lower())
+        self.assertIn("exploration", visible.lower())
+
+    def test_rt029_requested_compare_excerpts_visible(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        for root, body in ((a, "Original witnesswordalpha."), (b, "Updated witnesswordbeta.")):
+            self.compare_put(root, row)
+            path = root / "context/ideas/IDEA-000001.md"
+            path.parent.mkdir(parents=True)
+            path.write_text("# IDEA-000001 \u2014 Context\n\n"
+                            "[Canonical record](../../ideas/records/IDEA-000001.json)\n\n"
+                            + body + "\n", encoding="utf-8")
+        report = self.compare_cli(a, b, "--details", "--context-excerpts")
+        self.assertIn("witnesswordbeta", report["results"][0]["dossier"]["excerpts"]["after"]["text"])
+        md = self.compare_cli(a, b, "--details", "--context-excerpts", fmt="markdown")
+        visible = md.split("Complete structured report (inert data):", 1)[0]
+        self.assertIn("witnesswordalpha", visible)
+        self.assertIn("witnesswordbeta", visible)
+
+    def test_rt029_requested_history_excerpts_visible(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        for root, body in ((a, "Original witnesswordalpha."), (b, "Updated witnesswordbeta.")):
+            self.compare_put(root, row)
+            path = root / "context/ideas/IDEA-000001.md"
+            path.parent.mkdir(parents=True)
+            path.write_text("# IDEA-000001 \u2014 Context\n\n"
+                            "[Canonical record](../../ideas/records/IDEA-000001.json)\n\n"
+                            + body + "\n", encoding="utf-8")
+        run = self.history_cli([a, b], "--details", "--context-excerpts")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        visible = run.stdout.decode("utf-8").split("Complete structured report (inert data):", 1)[0]
+        self.assertIn("witnesswordalpha", visible)
+        self.assertIn("witnesswordbeta", visible)
+
+    def test_rt008_relationship_bare_autolinks_and_bidi_inert(self):
+        row = example("idea")
+        row["title"] = "https://example.invalid www.example.invalid user@example.invalid \u202e\u2066\u0085"
+        self.write("ideas", row)
+        result = self.relationship_query()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        visible = result.stdout.decode("utf-8")
+        for token in ("https://example.invalid", "www.example.invalid", "user@example.invalid",
+                      "\u202e", "\u2066", "\u0085"):
+            self.assertNotIn(token, visible)
+        self.assertIn("[IDEA-000001](ideas/records/IDEA-000001.json)", visible)
+
+
 if __name__ == "__main__":
     unittest.main()
