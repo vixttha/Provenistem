@@ -1,8 +1,8 @@
 # Agent integration
 
-Orientation for the v0.0.2.25 candidate; [v0.0.2.24](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) remains the accepted baseline. This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
+For the authoritative checkpoint and production status, see the [product overview](../README.md) and [version history](VERSION-HISTORY.md). Historical evidence remains pinned to its original source. This guide is an orientation layer; the linked product contracts remain authoritative.
 
-Read the [canonical human and LLM guide](../packages/provenistem/LIBRARY-AGENT-GUIDE.md), host instructions, and locked scope first. Resolve actual branch and exact revision; discovery is read-only and provides no write, execution, integration or release authority. The .24 review identifies the actual branch-relative nested guide; the separate catalog root marker correction must be reviewed and integrated independently. The old workspace package is not upgraded by discovery. Verify the named blob at the pinned revision; if metadata is missing or contradictory report UNVERIFIED.
+Read the [canonical human and LLM guide](../packages/provenistem/LIBRARY-AGENT-GUIDE.md), host instructions, and locked scope first. Resolve actual branch and exact revision; discovery is read-only and provides no write, execution, integration or release authority. The .24 review identifies the actual branch-relative nested guide; the catalog root marker correction was synchronized separately in .25. The old workspace package is not upgraded by discovery. Verify the named blob at the pinned revision; if metadata is missing or contradictory report UNVERIFIED.
 
 1. Select the host catalog and inspect applicable schemas and records.
 2. Reconcile literal matches and directly declared relationships before allocating IDs.

@@ -4,7 +4,8 @@
 
 | Product checkpoint | Change | Exact source |
 | --- | --- | --- |
-| v0.0.2.25 | Core stabilization and ecosystem consolidation — candidate only | [Draft PR #78](https://github.com/vixttha/Provenistem/pull/78) |
+| v0.0.2.26 | Core simplification and maintenance — see exact status receipt | [Issue #80](https://github.com/vixttha/Provenistem/issues/80) |
+| v0.0.2.25 | Core stabilization and ecosystem consolidation — accepted | [Integrated snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.25), [PR #78](https://github.com/vixttha/Provenistem/pull/78) |
 | v0.0.2.24 | Human and agent adoption readiness — revised accepted scope | [Integrated and qualified snapshot](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) |
 | v0.0.2.23 | Engineering hardening and compatibility | [Integrated source](https://github.com/vixttha/Provenistem/tree/1b19e2b6f64cd93134a82fb0d599c450e9e62abf) |
 | v0.0.2.16 | Historical decision intelligence and idea evolution | [Integrated source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b) |

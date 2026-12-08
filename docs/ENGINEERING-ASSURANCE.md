@@ -1,6 +1,6 @@
 # Engineering assurance
 
-Orientation for the v0.0.2.25 development candidate; [v0.0.2.24](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) is the accepted production baseline. Historical .16 receipts remain valid only for their original source. This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
+For the authoritative checkpoint and production status, see the [product overview](../README.md) and [version history](VERSION-HISTORY.md). Historical evidence remains pinned to its original source. This guide is an orientation layer; the linked product contracts remain authoritative.
 
 ## Evidence matrix
 
@@ -18,4 +18,4 @@ Documentation acceptance retains AC-24 as conditional: local desktop and narrow 
 
 ## Current accepted baseline and review evidence
 
-Accepted v0.0.2.24: [PR #76](https://github.com/vixttha/Provenistem/pull/76), [exact historical snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.24), [production validation](https://github.com/vixttha/Provenistem/actions/runs/48155895292), [engineering laws](https://github.com/vixttha/Provenistem/actions/runs/48155895417). Production ran 321 original and 321 copied portable methods per OS, 14 lifecycle, ten populated checks and 12 synthetic adoption rehearsals. Expected platform skips are recorded in the logs. Current review inventory is 25/28/35; 12 optional commands; no required Python for manual use. .25 adds regression and verifier evidence tracked on [PR #78](https://github.com/vixttha/Provenistem/pull/78) and [Issue #77](https://github.com/vixttha/Provenistem/issues/77), not an accepted release. The two genuine adoption demonstrations remain distinct from all synthetic CI evidence.
+Historical .24: [PR #76](https://github.com/vixttha/Provenistem/pull/76), [snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.24), [production validation](https://github.com/vixttha/Provenistem/actions/runs/48155895292). Accepted .25 starting baseline: [PR #78](https://github.com/vixttha/Provenistem/pull/78), [snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.25), [production validation](https://github.com/vixttha/Provenistem/actions/runs/48177104465), [engineering laws](https://github.com/vixttha/Provenistem/actions/runs/48177104462), [receipt](https://github.com/vixttha/Provenistem/issues/77#issuecomment-7533481681). .25 ran 358 original and copied methods per OS, 23 lifecycle, ten populated and 12 synthetic rehearsals. Genuine adoption witnesses remain optional follow-up evidence. .26 status is recorded in Issue #80; do not infer acceptance from a checkpoint.

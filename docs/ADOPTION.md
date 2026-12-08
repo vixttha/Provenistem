@@ -1,6 +1,6 @@
 # Adoption and upgrade
 
-The copy inventory below describes the .25 manifest-bound review candidate; .24 is the accepted baseline. Historical source at [exact source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b). This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
+For the authoritative checkpoint and production status, see the [product overview](../README.md) and [version history](VERSION-HISTORY.md). Historical evidence remains pinned to its original source. This guide is an orientation layer; the linked product contracts remain authoritative.
 
 ## Copy profiles
 
@@ -40,4 +40,6 @@ Require explicit owner authorization for the exact source repository/commit, ind
 
 After rechecking source, destination and permission, use an existing host operation that can enforce the expected-old ref and exact approved tree delta. In a disposable local Git repository, git update-ref with an explicit old object ID illustrates the lease; it does not establish remote guard support. If the actual writer cannot enforce the expected-head guard, do not write. Never force, delete, create an unapproved branch, merge or change unrelated paths. Read back the exact target head, tree and original bytes and compare against the preview. On failure retain recoverable partial work, report exact state and re-preview; do not blindly retry. Use the same existing templates and canonical relationship/index rules as the human route. No provider, plugin, prior session or runtime service is required. Report real observations separately from synthetic test receipts.
 
-For the manual route see [getting started](GETTING-STARTED.md). Use the matching manifest and planner for .25 after exact authorization; .24, .23 and .22 remain exact historical inputs. Before .22, old planners can omit the manifest; never use them to upgrade to a manifest-bound source. The external SHA-256 accepts 64 ASCII hex digits in either case. The profiles and no-clobber limits are unchanged.
+For the manual route see [getting started](GETTING-STARTED.md). Use the matching manifest and planner for the exact authorized source; .25, .24, .23 and .22 remain pinned historical inputs. Before .22, old planners can omit the manifest; never use them to upgrade to a manifest-bound source. The external SHA-256 accepts 64 ASCII hex digits in either case. The profiles and no-clobber limits are unchanged.
+
+For upgrade decisions, see the [portable adoption guide](../packages/provenistem/docs/ADOPTION.md#when-to-keep-a-pin-or-upgrade). Keep compatible pins when unaffected; review .26 for corrected Markdown display or new installs. No mandatory migration or automatic upgrade.
