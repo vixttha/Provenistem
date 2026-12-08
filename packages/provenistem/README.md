@@ -19,7 +19,7 @@ When authorized to edit this library:
 1. Inspect existing records first; reuse the same ID for the same item. Choose the next unused ID for a distinct item.
 2. Copy [idea example](templates/idea.example.json) into `ideas/records/IDEA-000001.json` (use your actual unused ID). Replace synthetic details with facts and match the [idea schema](ideas/schema/v1/idea.schema.json).
 3. Copy [feature example](templates/feature.example.json) into `features/records/FEAT-000001.json`; set `idea_ids` to the actual idea ID and follow the [feature schema](features/schema/v1/feature.schema.json). Features may also originate directly without an idea.
-4. Update both derived indexes to match the records, or report them stale. Use relative links such as `[IDEA-000001](records/IDEA-000001.json)` in Ideas. Preserve existing rows and never recycle IDs.
+4. Update both derived indexes to match the records, or report them stale. When adding the first record, change "No canonical idea records yet." to "Generated from canonical idea records." (use "feature" in Features). Keep the existing table headings and add a row with ID link, title, lifecycle and implementation status; escape Markdown punctuation in values. For example, the idea template's row is `| [IDEA-000001](records/IDEA-000001.json) | Example: improve a project workflow | captured | not\_planned |`. Use actual record values, keep rows sorted by ID, preserve existing rows and never recycle IDs.
 5. Read back the committed records, links and changed paths. Only record decisions and test/release claims supported by actual authority and evidence; templates do not establish claims.
 
 ### Optional tools
