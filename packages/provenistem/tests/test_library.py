@@ -831,6 +831,67 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(result["ready_recommendations"], [b["idea_id"]])
         self.assertFalse(result["records"][2]["eligible"])
 
+    def test_026_actual_report_renderers_keep_bidi_data_inert(self):
+        controls = "\u061c\u200e\u200f"
+        idea = example("idea")
+        idea["title"] = "Visible idea " + controls
+        idea["summary"] = "Visible summary " + controls
+        idea["categories"] = ["Visible category " + controls]
+        feature = example("feature")
+        feature["title"] = "Visible feature " + controls
+        feature["idea_ids"] = [idea["id"]]
+
+        def check_visible(markdown, token):
+            visible = "\n".join(line for line in markdown.splitlines()
+                                if not line.startswith("    "))
+            self.assertIn(token, visible)
+            for ch in controls:
+                self.assertNotIn(ch, visible)
+                self.assertIn("u%04x" % ord(ch), visible)
+
+        self.write("ideas", idea)
+        self.write("features", feature)
+        for flags, token in (((), "Visible idea"),
+                             (("--categories",), "Visible category"),
+                             (("--categories", "--navigation"), "Visible idea")):
+            check_visible(self.search_cli(*flags, fmt="markdown"), token)
+        check_visible(self.relationship_query().stdout.decode("utf-8"), "Visible idea")
+        check_visible(self.priority_result(fmt="markdown"), "Visible idea")
+        report = self.capture_result()
+        report["diagnostics"].append({"message": "Visible diagnostic " + controls})
+        check_visible(library.capture_markdown(report), "Visible diagnostic")
+        a, b = self.compare_fixture()
+        self.compare_put(b, idea)
+        self.compare_put(b, feature)
+        check_visible(self.compare_cli(a, b, fmt="markdown"), "Visible idea")
+        history = self.history_cli([a, b], "--details")
+        self.assertEqual(history.returncode, 0, history.stderr)
+        check_visible(history.stdout.decode("utf-8"), "Visible idea")
+        check_visible(self.traceability_cli(b, "--details", fmt="markdown"), "Visible feature")
+        self.assertEqual(next(row for row in self.search_cli()["results"]
+                              if row["id"] == idea["id"])["title"], idea["title"])
+
+    def test_026_catalog_digest_framing_parity(self):
+        def expected():
+            digest = hashlib.sha256(b"provenistem-catalog-sha256-v1\0")
+            paths = sorted(path for path in self.root.rglob("*")
+                           if path.suffix == ".json")
+            for path in paths:
+                name = path.relative_to(self.root).as_posix().encode("utf-8")
+                raw = path.read_bytes().replace(b"\r\n", b"\n")
+                for part in (name, raw):
+                    digest.update(len(part).to_bytes(8, "big"))
+                    digest.update(part)
+            return digest.hexdigest()
+        self.assertEqual(library.priority_catalog(self.root)[0]["digest"], expected())
+        self.navigation_fixture()
+        self.assertEqual(library.priority_catalog(self.root)[0]["digest"], expected())
+        snapshot = library.compare_load(self.root, "fixture", None)
+        self.assertEqual(snapshot["basis"]["digest"], expected())
+        path = self.root / "ideas/records/IDEA-000001.json"
+        path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.assertEqual(library.priority_catalog(self.root)[0]["digest"], expected())
+
     def test_priority_basis_newline_and_derived_exclusions(self):
         doc = self.priority_fixture()
         before = doc["basis"]

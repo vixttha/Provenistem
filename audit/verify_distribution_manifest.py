@@ -124,7 +124,7 @@ def build_manifest(payload):
         rows.append({"path": name, "group": group, "size_bytes": len(data),
                      "sha256": hashlib.sha256(data).hexdigest()})
     value = {"schema": "provenistem/distribution-manifest/v1", "product": "Provenistem",
-             "version": "v0.0.2.25", "manifest_path": MANIFEST, "digest_algorithm": "sha256",
+             "version": "v0.0.2.26", "manifest_path": MANIFEST, "digest_algorithm": "sha256",
              "profiles": {"basic": 25, "tools": 28, "full": 35}, "files": rows}
     raw = canonical(value)
     require(len(raw) <= MAX_MANIFEST, "manifest budget exceeded")
