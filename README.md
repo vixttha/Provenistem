@@ -1,51 +1,26 @@
-# Provenistem
+# Provenistem — canonical project catalog
 
-Provenistem is a portable Ideas & Features tracker. Give each idea or feature a
-stable ID, link features to the ideas that led to them, and record implementation
-and testing progress alongside links to the original evidence.
+Provenistem is a standalone, repository-native Ideas & Features tracker for humans and agents. This branch contains the project's own canonical records and historical workspace evidence. It is not the current portable distribution.
 
-This is the standalone development repository. Its portable starter begins with
-empty catalogs and synthetic examples. Each adopter keeps its own records,
-evidence, and approvals in its repository.
+## Authoritative locations
 
-## Project catalog
+- [Project catalog](catalog/README.md): owner-controlled Ideas and Features records.
+- [Integrated v0.0.2.25 source](https://github.com/vixttha/Provenistem/tree/31a0279866beabec71e85f803a01c914a082d22b/packages/provenistem): exact merged product tree; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48177104465) is the authoritative run status.
+- [Integration PR #78](https://github.com/vixttha/Provenistem/pull/78) and [completion issue #77](https://github.com/vixttha/Provenistem/issues/77): revised engineering acceptance, actual post-integration checks, and residual evidence. [Prior v0.0.2.24 source](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) remains historical.
+- [Integrated guide](https://github.com/vixttha/Provenistem/blob/31a0279866beabec71e85f803a01c914a082d22b/packages/provenistem/LIBRARY-AGENT-GUIDE.md): matching operational orientation.
 
-Open the [Provenistem project catalog](catalog/README.md) for the audited
-Ideas and Features records, statuses, and evidence.
+The package subtree retained on this catalog branch is the earlier v0.0.2 workspace copy, not a current distribution. Its files and licenses remain preserved as historical material. Do not install from that stale subtree, infer release membership from catalog records, or synchronize package files over host-owned records.
 
-## Versions
+## Agent discovery — catalog context
 
-- [v0.0.2](https://github.com/vixttha/Provenistem/tree/v0.0.2) — current standalone baseline.
-- [v0.0.1](https://github.com/vixttha/Provenistem/tree/v0.0.1) — historical starter.
+<!-- agent-capability:v1
+{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"README.md","scope":"Canonical project catalog; read-only orientation","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
+-->
 
-## Start here
+Resolve the actual canonical branch and this entrypoint at the exact commit before reading the catalog. For product operations, separately resolve the accepted source and its matching guide/manifest. No discovery marker grants write, installation, upgrade, integration or distribution authority. Only owner-authorized exact distributions may be installed; prior rights and local material remain preserved.
 
-- [Portable package](packages/provenistem/README.md) — record structure, schemas,
-  examples, and optional validation.
-- [Adoption guide](packages/provenistem/docs/ADOPTION.md) — copy the starter into
-  an isolated destination and inspect upgrades for file conflicts.
-- [Agent guide](packages/provenistem/LIBRARY-AGENT-GUIDE.md) — read and edit
-  project-local catalogs within the host's instructions.
-- [Product scope](packages/provenistem/docs/PRODUCT-SCOPE-LOCK.md) — the tracker
-  covers ideas, features, their relationships, and their progress.
+## Historical baselines
 
-GitHub's web interface is sufficient to browse and edit records. The optional
-Python tools validate records, generate indexes, and preview adoption changes.
-Run them from the portable package directory:
+[v0.0.2](https://github.com/vixttha/Provenistem/tree/v0.0.2) and [v0.0.1](https://github.com/vixttha/Provenistem/tree/v0.0.1) remain historical sources. Retain canonical evidence and previous version receipts. This orientation update does not change catalog records or assert a new release.
 
-```sh
-python tools/library.py check --expect-empty
-python -m unittest discover -s tests -v
-```
-
-## Development
-
-The initial import preserves the portable source files and the upstream MIT
-notice. The previous private package release remains historical. New release
-claims belong to this repository's own tags and validation evidence.
-
-Planned work includes separate, tested branch-first adoption walkthroughs for
-humans and agents, and a read-only project map generated from a pinned catalog.
-Each walkthrough should show the selected source revision, the destination and
-its collision checks, and how the adopter reviews the result. Generated maps and
-other outputs follow the adopter's own publication policy.
+The exact .25 tree passed pre-integration qualification on Ubuntu and Windows. Genuine external adoption witnesses remain separate, unperformed evidence; no canonical Feature status is promoted by this orientation. No publication or adopter upgrade is inferred.
