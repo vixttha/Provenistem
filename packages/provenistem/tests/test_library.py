@@ -2945,5 +2945,46 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(self.navigation_snapshot(), before)
 
 
+    def test_rt027_canonical_whitespace_is_not_meaningful_text(self):
+        for section, kind, field, value in (
+            ("ideas", "idea", "title", "   "),
+            ("ideas", "idea", "summary", "          "),
+            ("ideas", "idea", "categories", [" \t"]),
+            ("features", "feature", "acceptance_criteria", [" "]),
+        ):
+            with self.subTest(field=field):
+                record = example(kind)
+                record[field] = value
+                self.write(section, record)
+                before = self.navigation_snapshot()
+                self.assertTrue(library.validate(self.root)[0])
+                self.assertEqual(library.run(self.root, "build"), 1)
+                self.assertEqual(self.navigation_snapshot(), before)
+                (self.root / section / "records" / (record["id"] + ".json")).unlink()
+
+    def test_rt027_capture_rejects_blank_canonical_projection(self):
+        record = example("idea")
+        schema = json.loads((self.root / "ideas/schema/v1/idea.schema.json").read_bytes())
+        record["title"] = "   "
+        with self.assertRaises(ValueError):
+            library.capture_record_check(record, schema, "ideas")
+
+    def test_rt011_case_colliding_core_inventory_rejected(self):
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_bytes())
+        schema["properties"]["id"]["pattern"] = "^[Ii][Dd][Ee][Aa]-[0-9]{6}$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        record = example("idea")
+        self.write("ideas", record)
+        lower = self.root / "ideas/records/idea-000001.json"
+        if lower.exists():
+            self.skipTest("filesystem is case-insensitive")
+        self.write("ideas", {**record, "id": "idea-000001"})
+        before = self.navigation_snapshot()
+        self.assertTrue(library.validate(self.root)[0])
+        self.assertEqual(library.run(self.root, "build"), 1)
+        self.assertEqual(self.navigation_snapshot(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
