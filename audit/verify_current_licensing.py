@@ -4,9 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import stat
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).absolute().parents[1]
 POLICY = ROOT / "audit/ci-lifecycle-policy.json"
 
 def require(condition, message):
@@ -27,10 +28,20 @@ def tree_entries(root, name, recursive=False):
     return result
 
 def plain(path, directory=False):
-    return (not path.is_symlink() and not path.is_junction()
-            and (path.is_dir() if directory else path.is_file()))
+    info = path.lstat()
+    return (not stat.S_ISLNK(info.st_mode) and
+            not (getattr(info, "st_file_attributes", 0) &
+                 getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)) and
+            (stat.S_ISDIR(info.st_mode) if directory else
+             stat.S_ISREG(info.st_mode) and info.st_nlink == 1))
+
+
+def check_directory_chain(path):
+    for part in (*reversed(path.absolute().parents), path.absolute()):
+        require(plain(part, directory=True), "unsafe licensing directory: " + str(part))
 
 def checked_path(root, relative, directory=False):
+    check_directory_chain(root)
     path = root
     parts = Path(relative).parts
     require(parts and not Path(relative).is_absolute() and ".." not in parts, "invalid policy path")
@@ -55,10 +66,18 @@ def verify_archive(root, archive):
 
 
 def verify(root):
-    policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    check_directory_chain(root)
+    # The invoking verifier owns the trusted frozen policy; a fixture may not
+    # replace it by supplying an alternate --root. Validate the policy path too.
+    policy_path = checked_path(ROOT, "audit/ci-lifecycle-policy.json")
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
     require(policy["schema"] == "provenistem/ci-lifecycle/v1", "unsupported policy")
     require(Path(git(root, "rev-parse", "--show-toplevel").decode("utf-8").strip()).resolve() == root.resolve(),
             "not the Git checkout root")
+    paths = [*policy["protected_files"], policy["historical_directory"]["path"],
+             policy["review_directory"]["path"]]
+    staged = git(root, "diff", "--cached", "--name-only", "-z", "--", *paths)
+    require(not staged, "staged licensing changes: " + repr(staged.decode("utf-8")))
     for name, expected in policy["protected_files"].items():
         require(tree_entries(root, name) == {name: ("100644", "blob", expected["blob"])},
                 "protected committed path differs: " + name)
@@ -71,7 +90,7 @@ def verify(root):
           "protected paths and frozen archives unchanged; no release authority")
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", type=Path, default=ROOT, help="Git checkout root (fixture testing supported)")
     args = parser.parse_args()
     try:

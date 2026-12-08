@@ -8,7 +8,7 @@ import stat
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).absolute().parents[1]
 PACKAGE = ROOT / "packages/provenistem"
 MANIFEST = "DISTRIBUTION-MANIFEST.json"
 MAX_MANIFEST = 64 * 1024
@@ -64,9 +64,22 @@ def git(*args):
     return result.stdout
 
 
+def plain(path, directory=False):
+    info = path.lstat()
+    return (not stat.S_ISLNK(info.st_mode) and
+            not (getattr(info, "st_file_attributes", 0) &
+                 getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)) and
+            (stat.S_ISDIR(info.st_mode) if directory else
+             stat.S_ISREG(info.st_mode) and info.st_nlink == 1))
+
+
+def check_directory_chain(path):
+    for part in (*reversed(path.absolute().parents), path.absolute()):
+        require(plain(part, directory=True), "unsafe distribution directory: " + str(part))
+
+
 def read_file(path, limit):
-    mode = path.lstat().st_mode
-    require(stat.S_ISREG(mode) and not path.is_symlink(), "unsafe distribution file")
+    require(plain(path), "unsafe distribution file: " + str(path))
     with path.open("rb") as stream:
         data = stream.read(limit + 1)
     require(len(data) <= limit, "distribution file exceeds limit")
@@ -74,13 +87,13 @@ def read_file(path, limit):
 
 
 def check_working_inventory(allow_missing_manifest=False):
+    check_directory_chain(PACKAGE)
     required = set(PAYLOAD) | {MANIFEST}
     dirs = {Path(name).parent.as_posix() for name in required}
     dirs |= {parent.as_posix() for name in required for parent in Path(name).parents}
     found = set()
     def visit(directory):
-        require(not directory.is_symlink() and not directory.is_junction()
-                and stat.S_ISDIR(directory.lstat().st_mode), "unsafe distribution directory")
+        require(plain(directory, directory=True), "unsafe distribution directory")
         with os.scandir(directory) as entries:
             for entry in entries:
                 path = Path(entry.path)
@@ -88,8 +101,7 @@ def check_working_inventory(allow_missing_manifest=False):
                 if name in dirs:
                     visit(path)
                 else:
-                    require(name in required and stat.S_ISREG(path.lstat().st_mode)
-                            and not path.is_symlink(), "unexpected or unsafe distribution entry")
+                    require(name in required and plain(path), "unexpected or unsafe distribution entry: " + name)
                     found.add(name)
     visit(PACKAGE)
     require(found == required or (allow_missing_manifest and found == set(PAYLOAD)),
@@ -112,7 +124,7 @@ def build_manifest(payload):
         rows.append({"path": name, "group": group, "size_bytes": len(data),
                      "sha256": hashlib.sha256(data).hexdigest()})
     value = {"schema": "provenistem/distribution-manifest/v1", "product": "Provenistem",
-             "version": "v0.0.2.24", "manifest_path": MANIFEST, "digest_algorithm": "sha256",
+             "version": "v0.0.2.25", "manifest_path": MANIFEST, "digest_algorithm": "sha256",
              "profiles": {"basic": 25, "tools": 28, "full": 35}, "files": rows}
     raw = canonical(value)
     require(len(raw) <= MAX_MANIFEST, "manifest budget exceeded")
@@ -120,6 +132,11 @@ def build_manifest(payload):
 
 
 def verify():
+    check_directory_chain(PACKAGE)
+    require(Path(os.fsdecode(git("rev-parse", "--show-toplevel").strip())).resolve() == ROOT.resolve(),
+            "not the Git checkout root")
+    require(not git("diff", "--cached", "--name-only", "-z", "--", "packages/provenistem"),
+            "staged distribution changes differ from HEAD")
     expected = set(PAYLOAD) | {MANIFEST}
     entries = {}
     for item in filter(None, git("ls-tree", "-rlz", "HEAD:packages/provenistem").split(b"\0")):
@@ -148,7 +165,7 @@ def verify():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--emit", action="store_true", help="emit finalized working payload manifest to stdout")
     args = parser.parse_args()
     try:

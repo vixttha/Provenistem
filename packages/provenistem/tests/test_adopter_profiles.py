@@ -1585,5 +1585,65 @@ class AdopterProfiles(unittest.TestCase):
             adopter.plan(ROOT, ROOT / "tools" / "..", "full")
 
 
+
+    def test_rt004_duplicate_namespace_key_blocks_adoption(self):
+        schema = self.host / "ideas/schema/v1/idea.schema.json"
+        raw = b'{"required":["uid"],"required":["id"]}'
+        schema.write_bytes(raw)
+        result = adopter.plan(ROOT, self.host, "full")
+        self.assertEqual(schema.read_bytes(), raw)
+        self.assertFalse(result["writes"])
+        self.assertEqual(result["status"], "NAMESPACE_COLLISION")
+        self.assertEqual(result["entries"], [])
+
+    def test_rt040_auto_profile_wrong_case_optional_roots_block(self):
+        source = self.manifest_fixture()
+        for name in ("tools", "tests"):
+            temporary = source / (name + "-temporary")
+            (source / name).rename(temporary)
+            temporary.rename(source / name.upper())
+        self.assert_manifest_blocked(source, profile="auto")
+
+    def test_rt041_nested_source_and_destination_block(self):
+        source = self.manifest_fixture()
+        nested = source / "docs" / "nested-destination"
+        before = (source / adopter.MANIFEST).read_bytes()
+        for destination in (nested, source.parent):
+            with self.subTest(destination=destination):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = adopter.main([str(destination), "--source", str(source),
+                                         "--profile", "full"])
+                result = json.loads(output.getvalue())
+                self.assertFalse(result["writes"])
+                self.assertEqual(code, 2)
+                self.assertEqual(result["status"], "BLOCKED")
+                self.assertNotIn("entries", result)
+        self.assertFalse(nested.exists())
+        self.assertEqual((source / adopter.MANIFEST).read_bytes(), before)
+        sibling = self.root / "safe-sibling"
+        self.assertEqual(adopter.plan(source, sibling, "full")["status"],
+                         "NEW_DESTINATION")
+        self.assertFalse(sibling.exists())
+
+    def test_rt044_uppercase_external_digest_pin(self):
+        pin = hashlib.sha256((ROOT / adopter.MANIFEST).read_bytes()).hexdigest()
+        lower = adopter.verified_candidates(ROOT, "full", pin)
+        upper = adopter.verified_candidates(ROOT, "full", pin.upper())
+        self.assertEqual(lower, upper)
+        self.assertEqual(len(upper), 35)
+
+
+    def test_rt040_explicit_profiles_wrong_case_optional_roots_block(self):
+        source = self.manifest_fixture()
+        for name in ("tools", "tests"):
+            temporary = source / (name + "-temporary")
+            (source / name).rename(temporary)
+            temporary.rename(source / name.upper())
+        for profile in ("basic", "tools"):
+            with self.subTest(profile=profile):
+                self.assert_manifest_blocked(source, profile=profile)
+
+
 if __name__ == "__main__":
     unittest.main()

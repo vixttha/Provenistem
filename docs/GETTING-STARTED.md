@@ -1,6 +1,6 @@
 # Getting started
 
-Documentation for product v0.0.2.16 at [exact source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b). This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
+Orientation for the v0.0.2.25 development candidate; [v0.0.2.24](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) is the accepted production baseline. Historical .16 receipts remain valid only for their original source. This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
 
 ## Browser-only route
 
@@ -8,11 +8,11 @@ Open the [project ideas](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f9
 
 ## Optional local route
 
-Obtain a trusted checkout of product commit 7f16b16415fcc3620106c18eaac1b3e47211569b; Python 3 must already be available. Start at its repository root, then run:
+Obtain a trusted checkout of the accepted product commit a053962a62779a4aefe7252228043078596a0097 or an explicitly authorized exact later source; Python 3.12 is the development qualification version. Start at its repository root, then run:
 
 ```sh
 cd packages/provenistem
-python tools/library.py check --expect-empty
+python -B tools/library.py check --expect-empty
 ```
 
 Expected exit 0 for the blank starter. Use plain check for populated roots; never delete host records to make the empty check pass. To explore a fictional catalog, follow the [isolated walkthrough](../examples/README.md). For actual adoption, follow [adoption](ADOPTION.md).

@@ -22,6 +22,8 @@ MANIFEST_BASE = "fa6179318342df28f21c87bd8364ebdb246053b7"
 MANIFEST_TREE = "a4c4c3b61fb20498fd6b092868a1c6057f1fed1f"
 PREVIOUS_023_BASE = "1b19e2b6f64cd93134a82fb0d599c450e9e62abf"
 PREVIOUS_023_TREE = "21df82115fd34f2564c7f1fa2d2fe74dad1a09cf"
+PREVIOUS_024_BASE = "a053962a62779a4aefe7252228043078596a0097"
+PREVIOUS_024_TREE = "f7e2ad466298444c8f636f8bab2bd8c6adbfdb2c"
 NEW_LEGAL = (*NOTICES[1:], "tools/license_guard.py")
 ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
 ENV.pop("PYTHONPATH", None)
@@ -247,6 +249,9 @@ def verify():
     verify_licensed_base(source_before)
     verify_manifest_base(source_before)
     verify_023_manifest_base(source_before)
+    verify_previous_manifest_base(source_before, PREVIOUS_024_BASE, PREVIOUS_024_TREE,
+                                  "24", "b18a26f50cf8070fca4421ae728f8c4fc3bf92a6285c193872c811110eb2ef0d")
+    verify_historical_rights_anchors()
     consumer = run_python(ROOT / "examples/check_adoption.py", SOURCE)
     require(consumer.returncode == 0 and "Clean consumer adoption passed" in consumer.stdout,
             "consumer replay failed: " + consumer.stdout + consumer.stderr)
@@ -496,28 +501,34 @@ def verify_manifest_base(source_files):
 
 
 def verify_023_manifest_base(source_files):
-    """Replay exact .23 source and migrate a disposable populated .23 host."""
-    git("fetch", "--no-tags", "--depth=1", "origin", PREVIOUS_023_BASE)
-    require(git("rev-parse", "FETCH_HEAD").decode().strip() == PREVIOUS_023_BASE,
-            "wrong .23 input")
+    verify_previous_manifest_base(source_files, PREVIOUS_023_BASE, PREVIOUS_023_TREE,
+                                  "23", "9c431054fee11a63dd57c0b98339604fcd30609cfea156e0696dc0ba2fee985d")
+
+
+def verify_previous_manifest_base(source_files, revision, tree, suffix, manifest_digest):
+    """Replay a pinned prior source and migrate a disposable populated host."""
+    label = "." + suffix
+    git("fetch", "--no-tags", "--depth=1", "origin", revision)
+    require(git("rev-parse", "FETCH_HEAD").decode().strip() == revision,
+            f"wrong {label} input")
     manifest = "DISTRIBUTION-MANIFEST.json"
     with tempfile.TemporaryDirectory() as scratch:
         host = Path(scratch) / "host"
         host.mkdir()
         dest = host / "provenistem"
-        baseline = materialize(PREVIOUS_023_BASE, PREVIOUS_023_TREE, dest, 35)
-        require(json.loads(baseline[manifest])["version"] == "v0.0.2.23", "wrong .23 manifest")
+        baseline = materialize(revision, tree, dest, 35)
+        require(json.loads(baseline[manifest])["version"] == "v0.0.2." + suffix, f"wrong {label} manifest")
         require(__import__("hashlib").sha256(baseline[manifest]).hexdigest() ==
-                "9c431054fee11a63dd57c0b98339604fcd30609cfea156e0696dc0ba2fee985d",
-                "wrong .23 manifest digest")
+                manifest_digest,
+                f"wrong {label} manifest digest")
         state = filesystem_state(host)
         for profile, count in (("basic", 25), ("tools", 28), ("full", 35)):
             matching = run_python(dest / "tools/adopter.py", host / "absent",
                                   "--source", dest, "--profile", profile)
-            require(matching.returncode == 0, ".23 matching planner rejected historical source")
+            require(matching.returncode == 0, f"{label} matching planner rejected historical source")
             entries = json.loads(matching.stdout)["entries"]
             require(len(entries) == count and all(e["action"] == "ADD" for e in entries)
-                    and manifest in {e["path"] for e in entries}, ".23 matching inventory changed")
+                    and manifest in {e["path"] for e in entries}, f"{label} matching inventory changed")
             for planner, source in ((dest / "tools/adopter.py", SOURCE),
                                     (SOURCE / "tools/adopter.py", dest)):
                 mismatch = run_python(planner, host / "absent", "--source", source,
@@ -525,9 +536,9 @@ def verify_023_manifest_base(source_files):
                 result = json.loads(mismatch.stdout)
                 require(mismatch.returncode == 2 and result["status"] == "BLOCKED"
                         and result["writes"] is False and "entries" not in result,
-                        ".23/.24 mismatched planner accepted source")
+                        label + "/.25 mismatched planner accepted source")
         require(filesystem_state(host) == state and not (host / "absent").exists(),
-                ".23 matching or mismatched planning wrote")
+                f"{label} matching or mismatched planning wrote")
         for section, kind in (("ideas", "idea"), ("features", "feature")):
             row = json.loads((dest / "templates" / (kind + ".example.json")).read_text(encoding="utf-8"))
             if kind == "feature":
@@ -535,42 +546,58 @@ def verify_023_manifest_base(source_files):
             (dest / section / "records" / (row["id"] + ".json")).write_bytes(
                 (json.dumps(row, indent=2) + "\n").encode("utf-8"))
         build = run_python(dest / "tools/library.py", "build", "--root", dest)
-        require(build.returncode == 0, ".23 historical fixture build failed")
+        require(build.returncode == 0, f"{label} historical fixture build failed")
         customized = "docs/ADOPTION.md"
         (dest / customized).write_bytes(b"HOST CUSTOM ADOPTION NOTES\n")
         (dest / "owner.txt").write_bytes(b"HOST OWNED\n")
         before = snapshot(dest)
         state = filesystem_state(host)
         actions = plan_upgrade(dest, source_files)
-        require(filesystem_state(host) == state, ".23 preflight wrote")
+        require(filesystem_state(host) == state, f"{label} preflight wrote")
         require(actions[manifest] == "REVIEW_LOCAL_DIFFERENCE"
                 and actions[customized] == "REVIEW_LOCAL_DIFFERENCE"
                 and all(actions[name] == "SAME" for name in NOTICES),
-                ".23 upgrade or customization actions differ")
+                f"{label} upgrade or customization actions differ")
         for path, action in actions.items():
             if path == customized or action == "KEEP_HOST":
                 continue
             if action == "SAME":
-                require(before[path] == source_files[path], "incorrect .23 SAME")
+                require(before[path] == source_files[path], f"incorrect {label} SAME")
                 continue
             require(action == "REVIEW_LOCAL_DIFFERENCE" and path in baseline
-                    and before[path] == baseline[path], "unsafe .23 fixture update: " + path)
+                    and before[path] == baseline[path], f"unsafe {label} fixture update: " + path)
             (dest / path).write_bytes(source_files[path])
         after = snapshot(dest)
         require(all(after[path] == data for path, data in before.items()
                     if "/records/" in path or path.endswith("/INDEX.md")
                     or path in NOTICES or path in (customized, "owner.txt")),
-                ".23 catalog, license or customization changed")
-        require(after[manifest] == source_files[manifest], ".23 manifest upgrade differs")
+                f"{label} catalog, license or customization changed")
+        require(after[manifest] == source_files[manifest], f"{label} manifest upgrade differs")
         state = filesystem_state(host)
         check_catalog(dest)
         repeated = plan_upgrade(dest, source_files)
         require(repeated[manifest] == "SAME"
                 and repeated[customized] == "REVIEW_LOCAL_DIFFERENCE"
                 and all(repeated[name] == "SAME" for name in NOTICES),
-                ".23 repeated plan differs")
-        require(filesystem_state(host) == state, ".23 post-upgrade validation wrote")
-    print("PREVIOUS_023_BASE_UPGRADE_PASS", PREVIOUS_023_BASE, "matching and mismatch fixtures; host data preserved")
+                f"{label} repeated plan differs")
+        require(filesystem_state(host) == state, f"{label} post-upgrade validation wrote")
+    print("PREVIOUS_0" + suffix + "_BASE_UPGRADE_PASS", revision, "matching and mismatch fixtures; host data preserved")
+
+
+
+def verify_historical_rights_anchors():
+    """Verify archived scope references against exact historical blobs, not moving lines."""
+    schedule = json.loads((ROOT / "licensing/v0.0.2.21/RIGHTS-SCHEDULE.json").read_text(encoding="utf-8"))
+    entries = {item["id"]: item for item in schedule["entries"]}
+    for ident in ("RS-003", "RS-004", "RS-005"):
+        item = entries[ident]
+        revision_path = LICENSED_BASE + ":" + item["path"]
+        require(git("rev-parse", revision_path).decode().strip() == item["reviewed_blob"],
+                "historical rights blob mismatch: " + ident)
+        raw = git("show", revision_path)
+        require(__import__("hashlib").sha256(raw).hexdigest() == item["sha256"],
+                "historical rights digest mismatch: " + ident)
+    print("HISTORICAL_RIGHTS_ANCHORS_PASS", LICENSED_BASE, "technical integrity only")
 
 
 if __name__ == "__main__":

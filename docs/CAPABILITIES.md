@@ -1,6 +1,6 @@
 # Capabilities
 
-Documentation for product v0.0.2.16 at [exact source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b). This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
+Orientation for the v0.0.2.25 development candidate; [v0.0.2.24](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) is the accepted production baseline. Historical .16 receipts remain valid only for their original source. This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
 
 | Operation | Result and boundary |
 | --- | --- |
@@ -15,6 +15,9 @@ Documentation for product v0.0.2.16 at [exact source](https://github.com/vixttha
 | search | Literal terms, phrases, filters; context opt-in |
 | compare | Two prepared roots; recorded changes, no migration or writes |
 | history | 2–32 ordered observations; idea changes, decision/rationale and exact recurrence, read-only |
+| traceability | Read-only Feature evidence and recorded-state matrix |
+| record-page | One derived readable canonical record page |
+| project-map | Complete bounded offline catalog map |
 
 ## Coherent demonstration
 
@@ -25,4 +28,4 @@ Documentation for product v0.0.2.16 at [exact source](https://github.com/vixttha
 | IDEA-000001 | captured / not planned |
 | FEAT-000001 | proposed / untested |
 
-Search defaults to title and summary, bounded results and no dossier matching. Continue a page only with the same normalized query and returned basis/query digests. Comparison defaults to affected records and bounded values; it does not authenticate declared source SHAs. History defaults to affected transitions, with an optional initial baseline and explicit gap metadata. Its sequence and request bindings differ from comparison and search. [Exact interfaces](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/LIBRARY-AGENT-GUIDE.md).
+Search defaults to title and summary, bounded results and no dossier matching. Continue a page only with the same normalized query and returned basis/query digests. Comparison defaults to affected records and bounded values; it does not authenticate declared source SHAs. History defaults to affected transitions, with an optional initial baseline and explicit gap metadata. Its sequence and request bindings differ from comparison and search. [Exact interfaces](../packages/provenistem/LIBRARY-AGENT-GUIDE.md).

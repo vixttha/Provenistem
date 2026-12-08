@@ -1,4 +1,5 @@
 """Ordinary README example replay in disposable directories; no product or host writes."""
+import argparse
 import hashlib
 import json
 import shutil
@@ -8,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PACKAGE = Path(sys.argv[1]).resolve()
+PACKAGE = None
 def invoke(root, *args, report=False):
     p = subprocess.run([sys.executable, "-X", "utf8", "-B", str(PACKAGE / "tools/library.py"), *args],
                        cwd=root, capture_output=True, text=True, encoding="utf-8")
@@ -25,7 +26,11 @@ def digest_tree(root):
 def fixture(name):
     return json.loads((HERE / "fixtures" / name).read_text(encoding="utf-8"))
 
-def main():
+def main(argv=None):
+    global PACKAGE
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("source", type=Path)
+    PACKAGE = parser.parse_args(argv).source.absolute()
     invoke(PACKAGE, "check", "--expect-empty")
     with tempfile.TemporaryDirectory(prefix="provenistem-readme-") as temp:
         before, after = Path(temp) / "before", Path(temp) / "after"

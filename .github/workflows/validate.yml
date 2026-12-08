@@ -52,6 +52,11 @@ jobs:
       - name: Rehearse branch-first adoption in disposable Git fixtures
         working-directory: .
         run: python -B examples/check_branch_adoption.py --source packages/provenistem
+      - name: Replay synthetic documentation examples
+        working-directory: .
+        run: |
+          python -B examples/check_walkthrough.py packages/provenistem
+          python -B examples/check_adoption.py packages/provenistem
       - name: Verify the checkout stayed clean
         shell: bash
         run: test -z "$(git status --porcelain)"

@@ -2766,5 +2766,232 @@ class LibraryTemplateTests(unittest.TestCase):
         self.project_map_cli("--expect-basis",digest,expected=1)
 
 
+    def test_rt012_capture_casefold_creation_collision(self):
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_bytes())
+        schema["properties"]["id"]["pattern"] = "^(?:IDEA|idea)-[0-9]{6}$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = example("idea")
+        row["id"] = "idea-000001"
+        self.write("ideas", row)
+        doc = self.capture_document()
+        candidate = example("idea")
+        doc["items"] = [self.capture_item(1, "create_idea", candidate["id"], {"record": candidate})]
+        report = self.capture_result(doc, expected=1)
+        self.assertIn("collision", str(report["diagnostics"]).lower())
+
+    def test_rt026_capture_refines_decimal_extension_losslessly(self):
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_bytes())
+        schema["properties"]["ext_metrics"] = {}
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = example("idea")
+        row["ext_metrics"] = ["DECIMAL_PLACEHOLDER"]
+        path = self.root / "ideas/records/IDEA-000001.json"
+        raw = json.dumps(row).replace('"DECIMAL_PLACEHOLDER"', "1.234567890123456789012345678901")
+        path.write_text(raw, encoding="utf-8")
+        doc = self.capture_document()
+        doc["items"] = [self.capture_item(
+            1, "refine_record", row["id"], {"fields": {"summary": "An exact synthetic refinement."}},
+            disposition="refinement", candidates=[row["id"]], classification="idea_refinement")]
+        report = self.capture_result(doc)
+        self.assertEqual(report["diagnostics"], [])
+        self.assertEqual(report["items"][0]["proposed_change"]["after"]["summary"],
+                         "An exact synthetic refinement.")
+        self.assertEqual(path.read_text(encoding="utf-8"), raw)
+
+    def test_rt029_requested_search_excerpt_visible(self):
+        self.search_fixture()
+        flags = ("--phrase", "alternative approach", "--field", "context",
+                 "--include-context", "--excerpt")
+        report = self.search_cli(*flags)
+        self.assertIn("alternative approach", report["results"][0]["excerpt"]["text"])
+        md = self.search_cli(*flags, fmt="markdown")
+        visible = md.split("Complete structured report (inert data):", 1)[0]
+        self.assertIn("local", visible.lower())
+        self.assertIn("exploration", visible.lower())
+
+    def test_rt029_requested_compare_excerpts_visible(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        for root, body in ((a, "Original witnesswordalpha."), (b, "Updated witnesswordbeta.")):
+            self.compare_put(root, row)
+            path = root / "context/ideas/IDEA-000001.md"
+            path.parent.mkdir(parents=True)
+            path.write_text("# IDEA-000001 \u2014 Context\n\n"
+                            "[Canonical record](../../ideas/records/IDEA-000001.json)\n\n"
+                            + body + "\n", encoding="utf-8")
+        report = self.compare_cli(a, b, "--details", "--context-excerpts")
+        self.assertIn("witnesswordbeta", report["results"][0]["dossier"]["excerpts"]["after"]["text"])
+        md = self.compare_cli(a, b, "--details", "--context-excerpts", fmt="markdown")
+        visible = md.split("Complete structured report (inert data):", 1)[0]
+        self.assertIn("witnesswordalpha", visible)
+        self.assertIn("witnesswordbeta", visible)
+
+    def test_rt029_requested_history_excerpts_visible(self):
+        a, b = self.compare_fixture()
+        row = example("idea")
+        for root, body in ((a, "Original witnesswordalpha."), (b, "Updated witnesswordbeta.")):
+            self.compare_put(root, row)
+            path = root / "context/ideas/IDEA-000001.md"
+            path.parent.mkdir(parents=True)
+            path.write_text("# IDEA-000001 \u2014 Context\n\n"
+                            "[Canonical record](../../ideas/records/IDEA-000001.json)\n\n"
+                            + body + "\n", encoding="utf-8")
+        run = self.history_cli([a, b], "--details", "--context-excerpts")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        visible = run.stdout.decode("utf-8").split("Complete structured report (inert data):", 1)[0]
+        self.assertIn("witnesswordalpha", visible)
+        self.assertIn("witnesswordbeta", visible)
+
+    def test_rt008_relationship_bare_autolinks_and_bidi_inert(self):
+        row = example("idea")
+        row["title"] = "https://example.invalid www.example.invalid user@example.invalid \u202e\u2066\u0085"
+        self.write("ideas", row)
+        result = self.relationship_query()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        visible = result.stdout.decode("utf-8")
+        for token in ("https://example.invalid", "www.example.invalid", "user@example.invalid",
+                      "\u202e", "\u2066", "\u0085"):
+            self.assertNotIn(token, visible)
+        self.assertIn("[IDEA-000001](ideas/records/IDEA-000001.json)", visible)
+
+
+
+    def test_rt014_contradictory_evidence_does_not_fulfill(self):
+        row = example("idea")
+        row.update(implementation_status="implemented", evidence=[{
+            "relation": "contradicts", "claim": "Synthetic negative observation",
+            "repository": "synthetic/repo", "commit": "a" * 40, "path": "src/example.py"}])
+        self.assertFalse(library.priority_fulfillment(row["id"], {"source_references": []}, row, {}))
+        row["evidence"][0]["relation"] = "supports"
+        self.assertTrue(library.priority_fulfillment(row["id"], {"source_references": []}, row, {}))
+
+    def test_rt014_pass_requires_support_but_negative_evidence_preserved(self):
+        row = example("idea")
+        row.update(testing={"status": "tested", "outcome": "pass", "refs": ["fixture"]},
+                   evidence=[{"relation": "contradicts", "claim": "Synthetic negative observation",
+                              "repository": "synthetic/repo", "commit": "a" * 40,
+                              "path": "src/example.py"}])
+        self.write("ideas", row)
+        self.assertTrue(library.validate(self.root)[0])
+        row["testing"]["outcome"] = "fail"
+        self.write("ideas", row)
+        self.assertEqual(library.validate(self.root)[0], [])
+        row["testing"]["outcome"] = "pass"
+        row["evidence"][0]["relation"] = "supports"
+        self.write("ideas", row)
+        self.assertEqual(library.validate(self.root)[0], [])
+
+    def test_rt031_empty_context_placeholders_excluded_from_basis(self):
+        self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
+        basis = library.priority_catalog(self.root)[0]
+        for section in ("ideas", "features"):
+            path = self.root / "context" / section / ".gitkeep"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"")
+        before = self.navigation_snapshot()
+        self.assertEqual(self.context_query().returncode, 0)
+        self.assertEqual(library.priority_catalog(self.root)[0], basis)
+        self.assertEqual(self.navigation_snapshot(), before)
+        path.write_bytes(b"not an empty placeholder")
+        self.assertNotEqual(self.context_query().returncode, 0)
+        with self.assertRaises(ValueError):
+            library.priority_catalog(self.root)
+
+    def test_rt024_traceability_empty_criteria_not_undisclosed(self):
+        _, root = self.compare_fixture()
+        row = example("feature")
+        self.compare_put(root, row)
+        report = self.traceability_cli(root, "--details")
+        # Canonical v1 requires nonempty criteria. Test the renderer fallback
+        # on a synthetic derived report, and separately retain schema rejection.
+        report["features"][0]["acceptance_criteria"]["items"] = []
+        visible = library.traceability_markdown(report).split(
+            "Complete structured report (inert data):", 1)[0]
+        self.assertNotIn("use --details", visible)
+        self.assertIn("None recorded", visible)
+        row["acceptance_criteria"] = []
+        self.compare_put(root, row)
+        self.assertIn("too few entries", self.traceability_cli(root, "--details", expected=1))
+
+    def test_rt024_capture_global_diagnostics_visible(self):
+        report = {"freshness": "current", "items": [], "sources": [],
+                  "diagnostics": [{"section": "ideas", "message": "projected record count exceeds limit"}]}
+        visible = "\n".join(line for line in library.capture_markdown(report).splitlines()
+                            if not line.startswith("    "))
+        self.assertIn("Global findings", visible)
+        self.assertIn("projected record count exceeds limit", visible)
+
+    def test_rt024_priority_dependency_summary_includes_external_blocker(self):
+        doc = self.priority_fixture()
+        doc["assessments"][0]["external_blockers"] = ["synthetic dependency blocker"]
+        md = self.priority_result(doc, fmt="markdown")
+        self.assertTrue(any("synthetic dependency blocker" in line
+                            for line in md.splitlines() if line.startswith("| dependencies |")))
+
+    def test_rt013_ambiguous_catalog_identity_rejected_before_combined_views(self):
+        schema_path = self.root / "features/schema/v1/feature.schema.json"
+        schema = json.loads(schema_path.read_bytes())
+        schema["properties"]["id"]["pattern"] = "^IDEA-[0-9]{6}$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = example("idea")
+        self.write("ideas", row)
+        self.write("features", {**example("feature"), "id": row["id"]})
+        before = self.navigation_snapshot()
+        with self.assertRaisesRegex(ValueError, "ambiguous record ID"):
+            library.priority_catalog(self.root)
+        self.assertEqual(self.navigation_snapshot(), before)
+
+
+    def test_rt027_canonical_whitespace_is_not_meaningful_text(self):
+        for section, kind, field, value in (
+            ("ideas", "idea", "title", "   "),
+            ("ideas", "idea", "summary", "          "),
+            ("features", "feature", "acceptance_criteria", [" "]),
+        ):
+            with self.subTest(field=field):
+                record = example(kind)
+                record[field] = value
+                self.write(section, record)
+                before = self.navigation_snapshot()
+                self.assertTrue(library.validate(self.root)[0])
+                self.assertEqual(library.run(self.root, "build"), 1)
+                self.assertEqual(self.navigation_snapshot(), before)
+                (self.root / section / "records" / (record["id"] + ".json")).unlink()
+
+    def test_rt027_exact_category_whitespace_remains_valid(self):
+        record = example("idea")
+        record["categories"] = [" ", " navigation ", "\t"]
+        self.write("ideas", record)
+        self.assertEqual(library.validate(self.root)[0], [])
+        schema = json.loads((self.root / "ideas/schema/v1/idea.schema.json").read_bytes())
+        self.assertEqual(library.capture_record_check(record, schema, "ideas"), [])
+
+    def test_rt027_capture_rejects_blank_canonical_projection(self):
+        record = example("idea")
+        schema = json.loads((self.root / "ideas/schema/v1/idea.schema.json").read_bytes())
+        record["title"] = "   "
+        with self.assertRaises(ValueError):
+            library.capture_record_check(record, schema, "ideas")
+
+    def test_rt011_case_colliding_core_inventory_rejected(self):
+        schema_path = self.root / "ideas/schema/v1/idea.schema.json"
+        schema = json.loads(schema_path.read_bytes())
+        schema["properties"]["id"]["pattern"] = "^[Ii][Dd][Ee][Aa]-[0-9]{6}$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        record = example("idea")
+        self.write("ideas", record)
+        lower = self.root / "ideas/records/idea-000001.json"
+        if lower.exists():
+            self.skipTest("filesystem is case-insensitive")
+        self.write("ideas", {**record, "id": "idea-000001"})
+        before = self.navigation_snapshot()
+        self.assertTrue(library.validate(self.root)[0])
+        self.assertEqual(library.run(self.root, "build"), 1)
+        self.assertEqual(self.navigation_snapshot(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
