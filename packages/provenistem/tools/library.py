@@ -473,7 +473,8 @@ def validate(root=ROOT):
         for ident, row in rows.items():
             structure_errors.extend(shape(row, structure, ident))
     if structure_errors:
-        return problems + structure_errors, ideas, feats
+        return problems + ["unsupported custom catalog structure: " + issue
+                           for issue in structure_errors], ideas, feats
     for ident, row in ideas.items():
         decision = row.get("decision")
         if decision is not None and not valid_decision_timestamp(decision["decided_at"]):
