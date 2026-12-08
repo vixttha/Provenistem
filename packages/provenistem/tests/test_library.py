@@ -831,6 +831,27 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertEqual(result["ready_recommendations"], [b["idea_id"]])
         self.assertFalse(result["records"][2]["eligible"])
 
+    def test_026_catalog_digest_framing_parity(self):
+        def expected():
+            digest = hashlib.sha256(b"provenistem-catalog-sha256-v1\0")
+            paths = sorted(path for path in self.root.rglob("*")
+                           if path.suffix == ".json")
+            for path in paths:
+                name = path.relative_to(self.root).as_posix().encode("utf-8")
+                raw = path.read_bytes().replace(b"\r\n", b"\n")
+                for part in (name, raw):
+                    digest.update(len(part).to_bytes(8, "big"))
+                    digest.update(part)
+            return digest.hexdigest()
+        self.assertEqual(library.priority_catalog(self.root)[0]["digest"], expected())
+        self.navigation_fixture()
+        self.assertEqual(library.priority_catalog(self.root)[0]["digest"], expected())
+        snapshot = library.compare_load(self.root, "fixture", None)
+        self.assertEqual(snapshot["basis"]["digest"], expected())
+        path = self.root / "ideas/records/IDEA-000001.json"
+        path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.assertEqual(library.priority_catalog(self.root)[0]["digest"], expected())
+
     def test_priority_basis_newline_and_derived_exclusions(self):
         doc = self.priority_fixture()
         before = doc["basis"]

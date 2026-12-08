@@ -251,6 +251,9 @@ def verify():
     verify_023_manifest_base(source_before)
     verify_previous_manifest_base(source_before, PREVIOUS_024_BASE, PREVIOUS_024_TREE,
                                   "24", "b18a26f50cf8070fca4421ae728f8c4fc3bf92a6285c193872c811110eb2ef0d")
+    verify_previous_manifest_base(source_before, "31a0279866beabec71e85f803a01c914a082d22b",
+                                  "d69c5e2150358708ea98f782ca41e7d29d5b5213",
+                                  "25", "d8eca8d90f48fde9ab433f6377582ed5b4df1d8315870cc5451bb4f2a4466291")
     verify_historical_rights_anchors()
     consumer = run_python(ROOT / "examples/check_adoption.py", SOURCE)
     require(consumer.returncode == 0 and "Clean consumer adoption passed" in consumer.stdout,
@@ -536,7 +539,7 @@ def verify_previous_manifest_base(source_files, revision, tree, suffix, manifest
                 result = json.loads(mismatch.stdout)
                 require(mismatch.returncode == 2 and result["status"] == "BLOCKED"
                         and result["writes"] is False and "entries" not in result,
-                        label + "/.25 mismatched planner accepted source")
+                        label + "/current mismatched planner accepted source")
         require(filesystem_state(host) == state and not (host / "absent").exists(),
                 f"{label} matching or mismatched planning wrote")
         for section, kind in (("ideas", "idea"), ("features", "feature")):

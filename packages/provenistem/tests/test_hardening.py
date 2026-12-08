@@ -1581,6 +1581,33 @@ class HardeningTests(unittest.TestCase):
             self.assertIn("u%04x" % ord(ch), output.getvalue())
         for ch in controls:
             self.assertNotIn(ch, library.search_plain(ch))
+    def test_026_markdown_control_policy_boundaries(self):
+        for code in (0, 9, 10, 13, 31, 127, 159, 0x061c, 0x200e, 0x200f,
+                     0x2028, 0x202e, 0x2066, 0x2069):
+            ch = chr(code)
+            with self.subTest(code=code):
+                self.assertNotIn(ch, library.search_plain(ch))
+                self.assertIn("u%04x" % code, library.search_plain(ch))
+                self.assertNotIn(ch, library.cell(ch))
+        for ch in (" ", "~", chr(160), "é", "漢", "🙂", chr(0x206a)):
+            self.assertEqual(library.search_plain(ch), library.legacy_cell(ch))
+        self.assertEqual(library.cell("\r\n"), "  ")
+        self.assertEqual(library._report_plain("\n\x1b\x7f"),
+                         library.cell(r"\x0a\x1b\x7f"))
+
+    def test_026_report_text_context_boundaries(self):
+        value = "Visible \u061c\u200e\u200f"
+        for render in (library.cell, library.search_plain,
+                       library._report_plain, library.record_page_text,
+                       library.project_map_text):
+            with self.subTest(renderer=render.__name__):
+                rendered = render(value)
+                for ch in value[-3:]:
+                    self.assertNotIn(ch, rendered)
+                self.assertIn("Visible", rendered)
+        excerpt = {"text": value, "truncated_before": False, "truncated_after": False}
+        self.assertEqual(library.excerpt_text(excerpt), library.search_plain(value))
+
 
 if __name__ == "__main__":
     unittest.main()

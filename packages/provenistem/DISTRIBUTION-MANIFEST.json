@@ -40,8 +40,8 @@
     {
       "group": "basic",
       "path": "docs/ADOPTION.md",
-      "sha256": "927c38217e973a22bc0c9b64fca96171845866c64cc4682be5f7faa5d5c07b4e",
-      "size_bytes": 21583
+      "sha256": "ca1b1759a3faaa9f0c796a6c469c3b7338acbc4d05a5d165fd4fb2f7f27f2256",
+      "size_bytes": 22333
     },
     {
       "group": "basic",
@@ -148,20 +148,20 @@
     {
       "group": "full",
       "path": "tests/test_adopter_profiles.py",
-      "sha256": "81d33a0efa8f72d509555bf618b9741acfd3031fdaf94a2ad513ed83db0c5ef9",
-      "size_bytes": 83464
+      "sha256": "5d28fa6e82247533493e45497150830d1fbddb6b09d4265ef8e729403ce0a645",
+      "size_bytes": 84176
     },
     {
       "group": "full",
       "path": "tests/test_hardening.py",
-      "sha256": "c3048c641a515620b4ff90c9d261344f84f713b0f93a9045fd5145679a3009bc",
-      "size_bytes": 83218
+      "sha256": "4ae095c0553d3d1780e52505db55ae6f3de2e2f4ffc9a3497593f654d4425f98",
+      "size_bytes": 84681
     },
     {
       "group": "full",
       "path": "tests/test_library.py",
-      "sha256": "0c0a6364496c12beaaf3826a455776840b6fee2541163cf29332f239866a9669",
-      "size_bytes": 169473
+      "sha256": "3d6077736f9fcbd8a4ccef124c28dca7029b8a4aa5aa6c3e0e819e8b4cfd6585",
+      "size_bytes": 170680
     },
     {
       "group": "full",
@@ -190,14 +190,14 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "ed3cf1a3c610924bd23313cb19227657fe0a91c0146c886eb5765afb292cb487",
+      "sha256": "9c933c077f3f088a249fc55619b9286c7fc4d006096e1d6427418bb960b81fcd",
       "size_bytes": 19708
     },
     {
       "group": "tools",
       "path": "tools/library.py",
-      "sha256": "fb627ce7a536fef5d80cadd47157de13f9b2ee5e8114b7f998bc64c2ddbe1221",
-      "size_bytes": 258446
+      "sha256": "cbafc4bbe018dccd83e99145535b92f5f1a846dd7a4fd2a7758a5fc43c61677e",
+      "size_bytes": 258136
     },
     {
       "group": "tools",
@@ -214,5 +214,5 @@
     "tools": 28
   },
   "schema": "provenistem/distribution-manifest/v1",
-  "version": "v0.0.2.25"
+  "version": "v0.0.2.26"
 }

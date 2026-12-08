@@ -1165,6 +1165,24 @@ class AdopterProfiles(unittest.TestCase):
         self.assert_manifest_blocked(source)
         self.assertEqual(outside.read_bytes(), original)
 
+    def test_026_supported_notice_boundary_blocks_before_guard(self):
+        from unittest.mock import patch
+        outer = self.root / "notice-source"
+        outer.mkdir()
+        (outer / "source").mkdir()
+        alias = self.root / "notice-alias"
+        try:
+            alias.symlink_to(outer, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(str(exc))
+        try:
+            with patch.object(adopter, "verify_notices") as guard:
+                with self.assertRaises(ValueError):
+                    adopter.verified_candidates(alias / "source", "full")
+                guard.assert_not_called()
+        finally:
+            alias.unlink()
+
     def test_hardened_source_ancestor_symlink_blocks_before_read(self):
         from unittest.mock import patch
         outer = self.root / "outer"

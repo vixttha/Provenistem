@@ -231,6 +231,12 @@ def safe_repo_path(value):
             return False
     return True
 
+def _linked_metadata(info):
+    return (stat.S_ISLNK(info.st_mode) or
+            bool(getattr(info, "st_file_attributes", 0) &
+                 getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)))
+
+
 def inspect_managed_path(path, *, kind="file", allow_missing=False):
     """Inspect a stable local path in lexical ancestor order, without resolving it.
 
@@ -257,9 +263,7 @@ def inspect_managed_path(path, *, kind="file", allow_missing=False):
             if allow_missing:
                 return None
             raise
-        if (stat.S_ISLNK(info.st_mode) or
-                getattr(info, "st_file_attributes", 0) &
-                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        if _linked_metadata(info):
             raise ValueError(f"linked or reparse managed path: {candidate}")
         if candidate != path:
             if not stat.S_ISDIR(info.st_mode):
@@ -577,11 +581,16 @@ def legacy_cell(text):
         value = value.replace(ch, "\\" + ch)
     return value
 
+def _markdown_control(ch):
+    code = ord(ch)
+    return (code < 32 or 127 <= code <= 159 or
+            code in (0x061c, 0x200e, 0x200f) or
+            0x2028 <= code <= 0x202e or 0x2066 <= code <= 0x2069)
+
+
 def cell(text):
     """Escape record text and prevent GFM bare autolinks in new views."""
-    value = "".join(ch if ord(ch) >= 32 and not 127 <= ord(ch) <= 159 and
-                    ord(ch) not in (0x061c, 0x200e, 0x200f) and
-                    not 0x2028 <= ord(ch) <= 0x202e and not 0x2066 <= ord(ch) <= 0x2069
+    value = "".join(ch if not _markdown_control(ch)
                     else " " if ch in "\r\n" else "\\u%04x" % ord(ch)
                     for ch in str(text))
     value = legacy_cell(value)
@@ -589,6 +598,12 @@ def cell(text):
     value = re.sub(r"(?i)(https?):(?=//)", r"\1&#58;", value)
     value = re.sub(r"(?i)www\.", lambda match: match[0][:-1] + "&#46;", value)
     return value.replace("@", "&#64;")
+
+
+def _report_plain(value):
+    """Preserve existing report-specific visible C0/DEL escapes."""
+    return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127 else
+                        f"\\x{ord(ch):02x}" for ch in value))
 
 
 def record_link(ident, *, legacy=False):
@@ -1012,10 +1027,7 @@ def relationship_markdown(report):
               ("referenced_ideas", "Referenced ideas (related_ideas)"),
               ("referencing_ideas", "Referencing ideas (reverse related_ideas)"))
 
-    def plain(value):
-        # Keep control characters visible as data, never Markdown syntax.
-        return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127
-                            else f"\\x{ord(ch):02x}" for ch in value))
+    plain = _report_plain
 
     def line(row):
         link = f"[{plain(row['id'])}]({row['path']})"
@@ -1105,9 +1117,7 @@ def priority_path(root, path, directory=False, optional=False):
             raise ValueError(f"missing priority input: {path.relative_to(root)}")
         want_dir = i < len(parts) - 1 or directory
         expected = stat.S_ISDIR if want_dir else stat.S_ISREG
-        if (stat.S_ISLNK(info.st_mode) or not expected(info.st_mode) or
-                getattr(info, "st_file_attributes", 0) &
-                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0) or
+        if (_linked_metadata(info) or not expected(info.st_mode) or
                 (not want_dir and info.st_nlink > 1)):
             raise ValueError(f"linked or wrong-type priority input: {candidate.relative_to(root)}")
     return True
@@ -1137,16 +1147,20 @@ def priority_entries(root, folder):
     return entries
 
 
+def _update_catalog_digest(digest, path, raw):
+    """Frame the same normalized catalog path and bytes for each independent read."""
+    for part in (path.encode("utf-8"), raw):
+        digest.update(len(part).to_bytes(8, "big"))
+        digest.update(part)
+
+
 def priority_catalog(root):
     """Validate and fingerprint a stable host snapshot; not an atomic FS boundary."""
     # Check lexical ancestors before any catalog read. Do not resolve the
     # supplied root first: resolution would conceal a pre-existing link.
     for ancestor in reversed(root.absolute().parents):
         info = ancestor.lstat()
-        if (not stat.S_ISDIR(info.st_mode) or
-                stat.S_ISLNK(info.st_mode) or
-                getattr(info, "st_file_attributes", 0) &
-                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        if not stat.S_ISDIR(info.st_mode) or _linked_metadata(info):
             raise ValueError("linked or wrong-type ancestor of priority catalog root")
     files = {}
     for section, singular in (("ideas", "idea"), ("features", "feature")):
@@ -1188,11 +1202,8 @@ def priority_catalog(root):
     refs = set()
     for path, limit in sorted(files.items(), key=lambda item: item[0].relative_to(root).as_posix()):
         rel = path.relative_to(root).as_posix()
-        name = rel.encode("utf-8")
         raw = priority_bytes(root, path, limit)
-        for part in (name, raw):
-            digest.update(len(part).to_bytes(8, "big"))
-            digest.update(part)
+        _update_catalog_digest(digest, rel, raw)
         refs.add(rel)
     return {"algorithm": PRIORITY_ALGORITHM, "digest": digest.hexdigest()}, ideas, features, refs
 
@@ -1434,8 +1445,7 @@ def priority_report(basis, ideas, features, assessments, weights, freshness, ass
 
 def priority_markdown(report):
     def plain(value):
-        return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127 else
-                            f"\\x{ord(ch):02x}" for ch in str(value)))
+        return _report_plain(str(value))
     out = ["# Idea prioritization (derived)", "",
            "> Decision support only; review and evidence claims are not authenticated.",
            "", "Current basis: " + report["basis"]["digest"],
@@ -2489,8 +2499,7 @@ def search_report(root, basis, ideas, features, refs, query, offset):
 
 def search_plain(value):
     # Encode punctuation that can form GFM autolinks; escape controls before table rendering.
-    value = "".join(ch if ord(ch) >= 32 and not 127 <= ord(ch) <= 159 and
-                    not 0x2028 <= ord(ch) <= 0x202e and not 0x2066 <= ord(ch) <= 0x2069
+    value = "".join(ch if not _markdown_control(ch)
                     else "\\u%04x" % ord(ch) for ch in str(value))
     return legacy_cell(value).replace(":", "&#58;").replace("@", "&#64;").replace(".", "&#46;").replace("/", "&#47;")
 
@@ -2732,9 +2741,7 @@ def compare_load(root, side, claimed_sha):
         rows = {**ideas, **features}
         for path in sorted(refs):
             raw = priority_bytes(root, root / path, MAX_DOSSIER_BYTES if path.startswith("context/") else MAX_RECORD_BYTES)
-            for part in (path.encode("utf-8"), raw):
-                digest.update(len(part).to_bytes(8, "big"))
-                digest.update(part)
+            _update_catalog_digest(digest, path, raw)
             files[path] = hashlib.sha256(raw).hexdigest()
             if path.startswith("context/"):
                 ident = Path(path).stem
