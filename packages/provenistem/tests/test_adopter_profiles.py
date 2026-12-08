@@ -1169,15 +1169,19 @@ class AdopterProfiles(unittest.TestCase):
         from unittest.mock import patch
         outer = self.root / "notice-source"
         outer.mkdir()
-        (outer / "source").mkdir()
+        source = outer / "source"
+        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns("__pycache__"))
         alias = self.root / "notice-alias"
         try:
             alias.symlink_to(outer, target_is_directory=True)
         except (OSError, NotImplementedError) as exc:
             self.skipTest(str(exc))
         try:
-            with patch.object(adopter, "verify_notices") as guard:
-                with self.assertRaises(ValueError):
+            with patch.object(adopter, "verify_notices", wraps=adopter.verify_notices) as guard:
+                self.assertEqual(len(adopter.verified_candidates(source, "full")), 35)
+                guard.assert_called_once()
+                guard.reset_mock()
+                with self.assertRaisesRegex(ValueError, "linked or reparse managed path"):
                     adopter.verified_candidates(alias / "source", "full")
                 guard.assert_not_called()
         finally:
