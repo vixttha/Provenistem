@@ -2902,14 +2902,18 @@ class LibraryTemplateTests(unittest.TestCase):
     def test_rt024_traceability_empty_criteria_not_undisclosed(self):
         _, root = self.compare_fixture()
         row = example("feature")
-        row["acceptance_criteria"] = []
         self.compare_put(root, row)
         report = self.traceability_cli(root, "--details")
-        self.assertEqual(report["features"][0]["acceptance_criteria"]["items"], [])
-        visible = self.traceability_cli(root, "--details", fmt="markdown").split(
+        # Canonical v1 requires nonempty criteria. Test the renderer fallback
+        # on a synthetic derived report, and separately retain schema rejection.
+        report["features"][0]["acceptance_criteria"]["items"] = []
+        visible = library.traceability_markdown(report).split(
             "Complete structured report (inert data):", 1)[0]
         self.assertNotIn("use --details", visible)
         self.assertIn("None recorded", visible)
+        row["acceptance_criteria"] = []
+        self.compare_put(root, row)
+        self.assertIn("too few entries", self.traceability_cli(root, "--details", expected=1))
 
     def test_rt024_capture_global_diagnostics_visible(self):
         report = {"freshness": "current", "items": [], "sources": [],

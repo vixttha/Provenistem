@@ -495,6 +495,9 @@ def validate(root=ROOT):
             problems.append(f"{ident}: premature testing outcome")
         if test.get("status") == "tested" and not row.get("evidence"):
             problems.append(f"{ident}: tested idea without evidence")
+        if (test.get("status") == "tested" and test.get("outcome") == "pass" and
+                not any(ev.get("relation") == "supports" for ev in row.get("evidence", []))):
+            problems.append(f"{ident}: passing idea test without supporting evidence")
         for target in row.get("related_ideas", []):
             if target == ident or target not in ideas:
                 problems.append(f"{ident}: missing or self-linked idea {target}")
@@ -772,6 +775,13 @@ def validate_context(root, ideas, features):
                         continue
                     folded_entries.add(folded)
                     if not inspect(path):
+                        continue
+                    if path.name == ".gitkeep":
+                        try:
+                            if path.lstat().st_size != 0:
+                                problem(path, "context placeholder must be empty")
+                        except OSError as exc:
+                            problem(path, f"context placeholder inspection failed: {ascii(str(exc))}")
                         continue
                     ident = path.stem
                     if path.suffix != ".md":
@@ -1137,6 +1147,11 @@ def priority_catalog(root):
             folder = context / section
             if priority_path(root, folder, directory=True, optional=True):
                 for path in priority_entries(root, folder):
+                    if path.name == ".gitkeep":
+                        priority_path(root, path)
+                        if path.lstat().st_size != 0:
+                            raise ValueError("context placeholder must be empty")
+                        continue
                     files[path] = MAX_DOSSIER_BYTES
     # Check bounded regular inputs before the legacy validator reads them.
     for path, limit in files.items():
@@ -1146,6 +1161,8 @@ def priority_catalog(root):
         problems = validate_context(root, ideas, features)
     if problems:
         raise ValueError("; ".join(problems))
+    if ideas.keys() & features.keys():
+        raise ValueError("ambiguous record ID across Ideas and Features")
     for ident in list(ideas) + list(features):
         record_link(ident)
     digest = hashlib.sha256()
@@ -1286,7 +1303,8 @@ def priority_fulfillment(ident, row, idea, features):
             idea["implementation_status"] in ("in_progress", "removed", "not_applicable")):
         return False
     sources = set(row["source_references"])
-    if idea["implementation_status"] == "implemented" and idea["evidence"]:
+    if (idea["implementation_status"] == "implemented" and
+            any(ev.get("relation") == "supports" for ev in idea["evidence"])):
         return True
     for ref in sorted(sources):
         if not ref.startswith("features/records/") or not ref.endswith(".json"):
@@ -1431,7 +1449,12 @@ def priority_markdown(report):
         out.extend(["", "### " + plain(r["idea_id"]), "",
                     "| Dimension | Assessment | Rationale |", "| --- | --- | --- |"])
         for k in sorted(PRIORITY_REASON_KEYS):
-            value = ", ".join(a["prerequisites"]) or "none" if k == "dependencies" else a[k]
+            if k == "dependencies":
+                value = ", ".join(a["prerequisites"]) or "none"
+                if a["external_blockers"]:
+                    value += "; external blockers: " + ", ".join(a["external_blockers"])
+            else:
+                value = a[k]
             out.append("| " + " | ".join(plain(x) for x in (k, value, a["reasoning"][k])) + " |")
         out.extend(["", "Canonical importance / complexity: " +
                     plain(r["canonical_importance"]) + " / " + plain(r["canonical_complexity"]),
@@ -1957,6 +1980,12 @@ def capture_markdown(report):
         lines.extend("    " + line for line in json.dumps(value, ensure_ascii=True, indent=2, sort_keys=True).splitlines())
         lines.append("")
     block(header)
+    global_findings = [d for d in report["diagnostics"] if "item_id" not in d]
+    if global_findings:
+        lines.extend(["## Global findings", ""])
+        for finding in global_findings:
+            lines.append("- " + search_plain(finding.get("message", "Unspecified diagnostic")))
+        lines.append("")
     lines.extend(["## Sources", ""])
     block(report["sources"])
     lines.extend(["## Review overview", "",
@@ -3994,7 +4023,7 @@ def traceability_markdown(report):
             if criteria:
                 out.extend("- " + search_plain(item) for item in criteria)
             else:
-                out.append("- Not disclosed; use --details to include complete criteria.")
+                out.append("- None recorded.")
             refs = row["recorded_status"]["testing"]["references"].get("items", [])
             out += ["", "### Testing references", ""]
             out.extend("- " + search_plain(item) for item in refs) if refs else out.append("- None recorded.")
