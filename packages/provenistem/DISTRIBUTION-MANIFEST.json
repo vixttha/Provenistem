@@ -190,8 +190,8 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "1af45c2b44b522cb25e9bba1b32d528dc01f705ddb12cf080bfd5b90c59117da",
-      "size_bytes": 18436
+      "sha256": "c435dc91f5c4a5222d862b1e645abcdbff74a087b5eceab5de4ed8a6b3b27c49",
+      "size_bytes": 19688
     },
     {
       "group": "tools",
