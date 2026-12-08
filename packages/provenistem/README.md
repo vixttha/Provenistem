@@ -33,6 +33,10 @@ From the library root, `python -B tools/library.py check` validates the existing
 The following sections are optional reference, not required onboarding. For exact distribution, installation, test-copy and licensing instructions use [adoption](docs/ADOPTION.md). The v0.0.1 design and private v0.0.2 tag are historical; this package does not republish them. Internal development audit machinery is excluded. See [provenance](docs/PROVENANCE.md), [optional integration](docs/PORTABILITY-AND-MODULE-CONTRACT.md) and [scope](docs/PRODUCT-SCOPE-LOCK.md).
 
 
+## Quick use (GitHub website only)
+
+For routine browser use, start with the [Human quickstart](#human-quickstart). The following exact copy instructions apply when installing.
+
 ### Exact Basic copy and development tests
 
 **Authorization boundary: do not install or upgrade from a review-only source.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
