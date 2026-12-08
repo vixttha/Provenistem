@@ -20,6 +20,8 @@ LICENSED_BASE = "e3cafd47dc4c9299096f71fd8d9a3eaeae4b3159"
 LICENSED_TREE = "d355da49098dff14c4241fea78510b5c1239000c"
 MANIFEST_BASE = "fa6179318342df28f21c87bd8364ebdb246053b7"
 MANIFEST_TREE = "a4c4c3b61fb20498fd6b092868a1c6057f1fed1f"
+PREVIOUS_023_BASE = "1b19e2b6f64cd93134a82fb0d599c450e9e62abf"
+PREVIOUS_023_TREE = "21df82115fd34f2564c7f1fa2d2fe74dad1a09cf"
 NEW_LEGAL = (*NOTICES[1:], "tools/license_guard.py")
 ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
 ENV.pop("PYTHONPATH", None)
@@ -244,6 +246,7 @@ def verify():
     verify_current_base(source_before)
     verify_licensed_base(source_before)
     verify_manifest_base(source_before)
+    verify_023_manifest_base(source_before)
     consumer = run_python(ROOT / "examples/check_adoption.py", SOURCE)
     require(consumer.returncode == 0 and "Clean consumer adoption passed" in consumer.stdout,
             "consumer replay failed: " + consumer.stdout + consumer.stderr)
@@ -490,6 +493,84 @@ def verify_manifest_base(source_files):
                 ".22 repeated plan differs")
         require(filesystem_state(host) == state, ".22 post-upgrade validation wrote")
     print("MANIFEST_BASE_UPGRADE_PASS", MANIFEST_BASE, "matching and mismatch fixtures; host data preserved")
+
+
+def verify_023_manifest_base(source_files):
+    """Replay exact .23 source and migrate a disposable populated .23 host."""
+    git("fetch", "--no-tags", "--depth=1", "origin", PREVIOUS_023_BASE)
+    require(git("rev-parse", "FETCH_HEAD").decode().strip() == PREVIOUS_023_BASE,
+            "wrong .23 input")
+    manifest = "DISTRIBUTION-MANIFEST.json"
+    with tempfile.TemporaryDirectory() as scratch:
+        host = Path(scratch) / "host"
+        host.mkdir()
+        dest = host / "provenistem"
+        baseline = materialize(PREVIOUS_023_BASE, PREVIOUS_023_TREE, dest, 35)
+        require(json.loads(baseline[manifest])["version"] == "v0.0.2.23", "wrong .23 manifest")
+        require(__import__("hashlib").sha256(baseline[manifest]).hexdigest() ==
+                "9c431054fee11a63dd57c0b98339604fcd30609cfea156e0696dc0ba2fee985d",
+                "wrong .23 manifest digest")
+        state = filesystem_state(host)
+        for profile, count in (("basic", 25), ("tools", 28), ("full", 35)):
+            matching = run_python(dest / "tools/adopter.py", host / "absent",
+                                  "--source", dest, "--profile", profile)
+            require(matching.returncode == 0, ".23 matching planner rejected historical source")
+            entries = json.loads(matching.stdout)["entries"]
+            require(len(entries) == count and all(e["action"] == "ADD" for e in entries)
+                    and manifest in {e["path"] for e in entries}, ".23 matching inventory changed")
+            for planner, source in ((dest / "tools/adopter.py", SOURCE),
+                                    (SOURCE / "tools/adopter.py", dest)):
+                mismatch = run_python(planner, host / "absent", "--source", source,
+                                      "--profile", profile)
+                result = json.loads(mismatch.stdout)
+                require(mismatch.returncode == 2 and result["status"] == "BLOCKED"
+                        and result["writes"] is False and "entries" not in result,
+                        ".23/.24 mismatched planner accepted source")
+        require(filesystem_state(host) == state and not (host / "absent").exists(),
+                ".23 matching or mismatched planning wrote")
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            row = json.loads((dest / "templates" / (kind + ".example.json")).read_text(encoding="utf-8"))
+            if kind == "feature":
+                row["idea_ids"] = ["IDEA-000001"]
+            (dest / section / "records" / (row["id"] + ".json")).write_bytes(
+                (json.dumps(row, indent=2) + "\n").encode("utf-8"))
+        build = run_python(dest / "tools/library.py", "build", "--root", dest)
+        require(build.returncode == 0, ".23 historical fixture build failed")
+        customized = "docs/ADOPTION.md"
+        (dest / customized).write_bytes(b"HOST CUSTOM ADOPTION NOTES\n")
+        (dest / "owner.txt").write_bytes(b"HOST OWNED\n")
+        before = snapshot(dest)
+        state = filesystem_state(host)
+        actions = plan_upgrade(dest, source_files)
+        require(filesystem_state(host) == state, ".23 preflight wrote")
+        require(actions[manifest] == "REVIEW_LOCAL_DIFFERENCE"
+                and actions[customized] == "REVIEW_LOCAL_DIFFERENCE"
+                and all(actions[name] == "SAME" for name in NOTICES),
+                ".23 upgrade or customization actions differ")
+        for path, action in actions.items():
+            if path == customized or action == "KEEP_HOST":
+                continue
+            if action == "SAME":
+                require(before[path] == source_files[path], "incorrect .23 SAME")
+                continue
+            require(action == "REVIEW_LOCAL_DIFFERENCE" and path in baseline
+                    and before[path] == baseline[path], "unsafe .23 fixture update: " + path)
+            (dest / path).write_bytes(source_files[path])
+        after = snapshot(dest)
+        require(all(after[path] == data for path, data in before.items()
+                    if "/records/" in path or path.endswith("/INDEX.md")
+                    or path in NOTICES or path in (customized, "owner.txt")),
+                ".23 catalog, license or customization changed")
+        require(after[manifest] == source_files[manifest], ".23 manifest upgrade differs")
+        state = filesystem_state(host)
+        check_catalog(dest)
+        repeated = plan_upgrade(dest, source_files)
+        require(repeated[manifest] == "SAME"
+                and repeated[customized] == "REVIEW_LOCAL_DIFFERENCE"
+                and all(repeated[name] == "SAME" for name in NOTICES),
+                ".23 repeated plan differs")
+        require(filesystem_state(host) == state, ".23 post-upgrade validation wrote")
+    print("PREVIOUS_023_BASE_UPGRADE_PASS", PREVIOUS_023_BASE, "matching and mismatch fixtures; host data preserved")
 
 
 if __name__ == "__main__":
