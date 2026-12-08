@@ -347,6 +347,8 @@ def read_records(root, section, schema, budget=None):
             if len(entries) >= MAX_RECORD_FILES:
                 return [f"{section}/records: too many entries"], records
             entries.append(path)
+        if len({path.name.casefold() for path in entries}) != len(entries):
+            return [f"{section}/records: case-colliding record filenames"], records
         entries.sort()
     except ValueError as exc:
         return [f"{section}/records: symlink component is forbidden or unsafe: {exc}"], records
@@ -407,6 +409,21 @@ def core_record_structure(spec):
     if "items" in spec:
         result["items"] = core_record_structure(spec["items"])
     return result
+
+
+def canonical_text_issues(value, spec, where):
+    """Reject whitespace-only required canonical text, without changing host extension fields."""
+    if isinstance(value, str):
+        if spec.get("minLength", 0) > 0 and not value.strip():
+            return [f"{where}: canonical text must not be blank"]
+    elif isinstance(value, dict):
+        return [issue for key, child in spec.get("properties", {}).items()
+                if key in value
+                for issue in canonical_text_issues(value[key], child, f"{where}.{key}")]
+    elif isinstance(value, list) and "items" in spec:
+        return [issue for i, item in enumerate(value)
+                for issue in canonical_text_issues(item, spec["items"], f"{where}[{i}]")]
+    return []
 
 
 def valid_decision_timestamp(value):
@@ -475,6 +492,7 @@ def validate(root=ROOT):
         structure = core_record_structure(COMPARE_STANDARD[kind])
         for ident, row in rows.items():
             structure_errors.extend(shape(row, structure, ident))
+            structure_errors.extend(canonical_text_issues(row, COMPARE_STANDARD[kind], ident))
     if structure_errors:
         return problems + ["unsupported custom catalog structure: " + issue
                            for issue in structure_errors], ideas, feats
@@ -1808,6 +1826,8 @@ def capture_preview_json(value, level=0):
 
 def capture_record_check(record, schema, section):
     errors = shape(record, schema, record["id"])
+    kind = "idea" if section == "ideas" else "feature"
+    errors.extend(canonical_text_issues(record, COMPARE_STANDARD[kind], record["id"]))
     if errors:
         raise ValueError("; ".join(errors))
     # Exact preview serialization, not a claim about arbitrary future formatting.
