@@ -1673,7 +1673,7 @@ class AdopterProfiles(unittest.TestCase):
                                  "--help"], capture_output=True, encoding="utf-8", timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
         for text in ("Read-only plan", "Basic 25", "Tools 28", "Full 35"):
-            self.assertIn(text, result.stdout.replace("\n", " "))
+            self.assertIn(text, " ".join(result.stdout.split()))
         self.assertEqual(result.stderr, "")
 
 

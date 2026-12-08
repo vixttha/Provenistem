@@ -4,8 +4,8 @@
     {
       "group": "basic",
       "path": "LIBRARY-AGENT-GUIDE.md",
-      "sha256": "b61783a8c8589f5fbb368ba3dc781313d256377da4dd1799d4bfdb8b73ccfd05",
-      "size_bytes": 85304
+      "sha256": "ba4c9cad12047d886bfa2cbd3d1ba422ccefbf7b2a9cdd54e64ebd2e318fedd6",
+      "size_bytes": 84041
     },
     {
       "group": "basic",
@@ -148,8 +148,8 @@
     {
       "group": "full",
       "path": "tests/test_adopter_profiles.py",
-      "sha256": "6c18a83d3fae80e2c85b25ce02cb3e91c77f747747b4de7f1b892dd9ee709f0a",
-      "size_bytes": 85038
+      "sha256": "a1b8cb6495c31bb6c5630c96c2a02ac557f03e599a4f118397cb0614b7c93dcc",
+      "size_bytes": 85037
     },
     {
       "group": "full",
@@ -160,8 +160,8 @@
     {
       "group": "full",
       "path": "tests/test_library.py",
-      "sha256": "17becf18b9f6710242ae277d698d7d19caa0caffaf2356129fa00baa365c5559",
-      "size_bytes": 175736
+      "sha256": "5c1675fd35ed5fe01a9c289ac441feb913c29a39b39eb527d36db442094446f7",
+      "size_bytes": 175754
     },
     {
       "group": "full",

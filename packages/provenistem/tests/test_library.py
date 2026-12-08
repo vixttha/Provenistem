@@ -71,7 +71,7 @@ class LibraryTemplateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("usage:", result.stdout)
                 if action not in ("history", "traceability", "record-page", "project-map"):
-                    self.assertIn("All other actions are read-only", result.stdout)
+                    self.assertIn("All other actions are read-only", " ".join(result.stdout.split()))
                 self.assertEqual(result.stderr, "")
         self.assertEqual(self.navigation_snapshot(), before)
 
