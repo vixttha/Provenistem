@@ -2,7 +2,7 @@
 
 ## Current product integration orientation
 
-[Provenistem v0.0.2.25](https://github.com/vixttha/Provenistem/tree/31a0279866beabec71e85f803a01c914a082d22b) is the integrated product source from [PR #78](https://github.com/vixttha/Provenistem/pull/78). Its exact tree qualified on Ubuntu and Windows before integration; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48177104465) is the authoritative production run status. [v0.0.2.24](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) is preserved historical source. Existing `current-023` graph partitions remain pinned to .23; they are not .24/.25 maps or proof of current source coverage. A fresh graph build/replay is separate optional evidence, not a runtime dependency or an engineering integration gate. No graph, runtime, historical archive or pin has been overwritten by this orientation.
+[Provenistem v0.0.2.26](https://github.com/vixttha/Provenistem/tree/2aa12630ec6220907118c111bdea0bf16fad2258) is the integrated product source from [PR #81](https://github.com/vixttha/Provenistem/pull/81). Its exact tree qualified on Ubuntu and Windows before integration; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48182315839) is the authoritative production run status. [v0.0.2.25](https://github.com/vixttha/Provenistem/tree/31a0279866beabec71e85f803a01c914a082d22b) is preserved historical source. Existing `current-023` graph partitions remain pinned to .23; they are not .24/.25/.26 maps or proof of current source coverage. A fresh graph build/replay is separate optional evidence, not a runtime dependency or an engineering integration gate. No graph, runtime, historical archive or pin has been overwritten by this orientation.
 
 This branch holds Provenistem's Veraphify workspace. Its Graphify manifests
 link selected capabilities to documentation, implementation, and test
@@ -71,8 +71,8 @@ Forward map and pin collection: [run 46005296719, attempt 1](https://github.com/
 
 ## Historical .16 production graph
 
-The separate historical .16 production revision is [1d61ae6](https://github.com/vixttha/Provenistem/commit/1d61ae65da663ed9958ea400549aefecd1b19c3e), with README v0.0.5. The product is now v0.0.2.23; its exact snapshot is mapped in [forward/v0.0.2.23](forward/v0.0.2.23/graph.json). Its earlier historical graph and pins are immutable; the production graph and its separate archive pin are in [production/](production/). Collection evidence: [run 46454061067](https://github.com/vixttha/Provenistem/actions/runs/46454061067). Final strict replay and agent query checks are required by the workflow. Archive payloads remain regenerable CI artifacts, not committed payloads.
+The separate historical .16 production revision is [1d61ae6](https://github.com/vixttha/Provenistem/commit/1d61ae65da663ed9958ea400549aefecd1b19c3e), with README v0.0.5. The historical .23 product snapshot is mapped in [forward/v0.0.2.23](forward/v0.0.2.23/graph.json). Its earlier historical graph and pins are immutable; the production graph and its separate archive pin are in [production/](production/). Collection evidence: [run 46454061067](https://github.com/vixttha/Provenistem/actions/runs/46454061067). Final strict replay and agent query checks are required by the workflow. Archive payloads remain regenerable CI artifacts, not committed payloads.
 
-## Current .23 production capability union
+## Historical .23 production capability union
 
 [Full reconciliation and partitioned evidence](current-023/README.md) covers 40 historical/production evidence identities, including one workspace-only exclusion. Earlier archive scopes remain historical.
