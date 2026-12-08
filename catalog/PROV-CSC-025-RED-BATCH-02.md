@@ -1,10 +1,9 @@
 # PROV-CSC-025 — second RED batch, prepared (not executed)
-Source inspected at 50b015ce5e49cac3f546a216e4274325c9cc832f; first batch public run 48167399311 must finish successfully before moving development head. This record stages test methods for existing HardeningTests in packages/provenistem/tests/test_hardening.py. No source or test execution claim. Apply only after first batch acceptance and rebind changed test manifest row; retain all 325 inherited/current methods. Six additive methods cover RT-006/007/009/010/013/015/027 (RT-006 and RT-013 share one method with two independent fixtures). No new file in shipped inventory. Runtime identity remains provisional .24 until coordinated .25 binding.
+Source inspected at 50b015ce5e49cac3f546a216e4274325c9cc832f; first batch public run 48167399311 must finish successfully before moving development head. This record stages test methods for existing HardeningTests in packages/provenistem/tests/test_hardening.py. No source or test execution claim. Apply only after first batch acceptance and rebind changed test manifest row; retain all 325 inherited/current methods. Seven additive methods independently cover RT-006/007/009/010/013/015/027. No new file in shipped inventory. Runtime identity remains provisional .24 until coordinated .25 binding.
 
 ```python
-    def test_rt006_and_rt013_core_schema_semantics_fail_closed(self):
+    def test_rt006_core_schema_semantics_fail_closed(self):
         idea_path = self.root / "ideas/schema/v1/idea.schema.json"
-        feature_path = self.root / "features/schema/v1/feature.schema.json"
         original = idea_path.read_bytes()
         spec = json.loads(original)
         spec["properties"]["testing"] = {"type": "array"}
@@ -14,8 +13,9 @@ Source inspected at 50b015ce5e49cac3f546a216e4274325c9cc832f; first batch public
         self.write("ideas", idea)
         errors, _, _ = library.validate(self.root)
         self.assertTrue(errors, "incompatible canonical testing shape accepted")
-        idea_path.write_bytes(original)
+    def test_rt013_cross_library_identity_collision_refused(self):
         self.write("ideas", self.example("idea"))
+        feature_path = self.root / "features/schema/v1/feature.schema.json"
         spec = json.loads(feature_path.read_bytes())
         spec["properties"]["id"]["pattern"] = "^IDEA-[0-9]{6}$"
         feature_path.write_text(json.dumps(spec), encoding="utf-8")
@@ -83,7 +83,7 @@ Source inspected at 50b015ce5e49cac3f546a216e4274325c9cc832f; first batch public
 ```
 
 ## Review notes
-- RT-006: schema type interpreter alone permits host schema to relax canonical nested types, after which semantic validation assumes dictionary/list/hashable types. Need controlled diagnostics, not catch-all exceptions masking problems. Separate canonical invariants from host extension types. First combined method currently fails before collision check; split into independent test methods on application so both produce RED. Preserve valid extension contract.
+- RT-006: schema type interpreter alone permits host schema to relax canonical nested types, after which semantic validation assumes dictionary/list/hashable types. Need controlled diagnostics, not catch-all exceptions masking problems. Separate canonical invariants from host extension types. Independent fixtures keep the first failure from hiding the collision check. Preserve valid extension contract.
 - RT-007: Python regex search honors dollar before final newline. Preserve host regex search semantics; add precise canonical-format validation independent of host schema, including ASCII UTC timestamp checks. Further timestamp tests required before RT-007 final disposition.
 - RT-009: reuse existing json_identity for deeply typed JSON equality; preserve number identity and bool separation. Check inherited schema-representation drift tests independently; schema exact compatibility is not identical to JSON instance equality.
 - RT-010: .23 already introduced 64 KiB schema limit; verify retained regression and add Unicode validation before schema traversal or diagnostics. Avoid printing lone surrogates.
