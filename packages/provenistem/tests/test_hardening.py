@@ -1494,5 +1494,67 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(library.validate(self.root)[0], [])
 
 
+    def test_rt030_string_root_api_parity(self):
+        self.assertEqual(library.validate(str(self.root)), library.validate(self.root))
+
+    def test_rt030_string_root_run_api_parity(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(library.run(str(self.root), "check"), 0)
+
+    def test_rt016_all_commands_discoverable(self):
+        import subprocess
+        tool = [sys.executable, "-B", str(ROOT / "tools/library.py")]
+        help_result = subprocess.run(tool + ["--help"], capture_output=True, timeout=30)
+        self.assertEqual(help_result.returncode, 0)
+        for name in ("check", "build", "reconcile", "relationships", "prioritize",
+                     "capture", "search", "compare", "history", "traceability",
+                     "record-page", "project-map"):
+            self.assertIn(name.encode("ascii"), help_result.stdout)
+    def test_rt016_root_first_project_map(self):
+        import subprocess
+        tool = [sys.executable, "-B", str(ROOT / "tools/library.py")]
+        first = subprocess.run(tool + ["--root", str(self.root), "project-map", "--format", "json"],
+                               capture_output=True, timeout=30)
+        last = subprocess.run(tool + ["project-map", "--root", str(self.root), "--format", "json"],
+                              capture_output=True, timeout=30)
+        self.assertEqual((first.returncode, last.returncode), (0, 0), first.stderr)
+        self.assertEqual(json.loads(first.stdout), json.loads(last.stdout))
+
+    def test_rt025_abbreviated_flags_refused(self):
+        import subprocess
+        paths = [self.root / section / "INDEX.md" for section in ("ideas", "features")]
+        before = [p.read_bytes() for p in paths]
+        for args in (
+            [str(ROOT / "tools/library.py"), "search", "--root", str(self.root), "--for", "json"],
+            [str(ROOT / "tools/adopter.py"), str(self.root / "absent"), "--source", str(ROOT),
+             "--prof", "full"],
+        ):
+            with self.subTest(tool=args[0]):
+                result = subprocess.run([sys.executable, "-B", *args], capture_output=True, timeout=30)
+                self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertEqual([p.read_bytes() for p in paths], before)
+        self.assertFalse((self.root / "absent").exists())
+
+    def test_rt011_bare_cr_json_rejected_consistently(self):
+        row = self.example("idea")
+        path = self.root / "ideas/records/IDEA-000001.json"
+        path.write_bytes(json.dumps(row, indent=2).replace("\n", "\r").encode("utf-8"))
+        self.assertTrue(library.validate(self.root)[0])
+        with self.assertRaises(ValueError):
+            library.priority_catalog(self.root)
+        path.write_bytes(json.dumps(row, indent=2).replace("\n", "\r\n").encode("utf-8"))
+        self.assertEqual(library.validate(self.root)[0], [])
+        library.priority_catalog(self.root)
+
+    def test_rt008_index_bare_autolinks_and_controls_inert(self):
+        row = self.example("idea")
+        row["title"] = "https://example.invalid www.example.invalid user@example.invalid \x00\x1b\u202e\u2066"
+        rendered = library.index("ideas", {row["id"]: row})
+        for token in ("https://example.invalid", "www.example.invalid", "user@example.invalid",
+                      "\x00", "\x1b", "\u202e", "\u2066"):
+            self.assertNotIn(token, rendered)
+        self.assertIn("[IDEA-000001](records/IDEA-000001.json)", rendered)
+
+
 if __name__ == "__main__":
     unittest.main()
