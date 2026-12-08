@@ -1563,5 +1563,24 @@ class HardeningTests(unittest.TestCase):
         self.assertIn("[IDEA-000001](records/IDEA-000001.json)", rendered)
 
 
+    def test_026_search_markdown_bidi_controls_are_inert(self):
+        row = self.example("idea")
+        controls = "\u061c\u200e\u200f"
+        row["title"] = "Visible title " + controls
+        row["summary"] = "Visible summary " + controls
+        self.write("ideas", row)
+        args = library.argparse.Namespace(term=None, phrase=None, field=None, filter=None, id=None,
+                                         sort=None, direction=None, categories=False, excerpt=False,
+                                         include_context=False, limit=None, offset=None, expect_basis=None,
+                                         expect_query=None, source_sha=None, match=None, format="markdown")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(library.search(self.root, args, library.argparse.ArgumentParser()), 0)
+        for ch in controls:
+            self.assertNotIn(ch, output.getvalue())
+            self.assertIn("u%04x" % ord(ch), output.getvalue())
+        for ch in controls:
+            self.assertNotIn(ch, library.search_plain(ch))
+
 if __name__ == "__main__":
     unittest.main()

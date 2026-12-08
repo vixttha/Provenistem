@@ -154,8 +154,8 @@
     {
       "group": "full",
       "path": "tests/test_hardening.py",
-      "sha256": "61de1133a3b6352d9382245ca44b179f6f47053bcd4b3e35a8b09c61f3a2434f",
-      "size_bytes": 82111
+      "sha256": "c3048c641a515620b4ff90c9d261344f84f713b0f93a9045fd5145679a3009bc",
+      "size_bytes": 83218
     },
     {
       "group": "full",
