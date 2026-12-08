@@ -19,7 +19,7 @@ When authorized to edit this library:
 1. Inspect existing records first; reuse the same ID for the same item. Choose the next unused ID for a distinct item.
 2. Copy [idea example](templates/idea.example.json) into `ideas/records/IDEA-000001.json` (use your actual unused ID). Replace synthetic details with facts and match the [idea schema](ideas/schema/v1/idea.schema.json).
 3. Copy [feature example](templates/feature.example.json) into `features/records/FEAT-000001.json`; set `idea_ids` to the actual idea ID and follow the [feature schema](features/schema/v1/feature.schema.json). Features may also originate directly without an idea.
-4. Update both derived indexes to match the records, or report them stale. When adding the first record, change "No canonical idea records yet." to "Generated from canonical idea records." (use "feature" in Features). Keep the existing table headings and add a row with ID link, title, lifecycle and implementation status; escape Markdown punctuation in values. For example, the idea template's row is `| [IDEA-000001](records/IDEA-000001.json) | Example: improve a project workflow | captured | not\_planned |`. Use actual record values, keep rows sorted by ID, preserve existing rows and never recycle IDs.
+4. Update both derived indexes to match the records, or report them stale. When adding the first record, change "No canonical idea records yet." to "Generated from canonical idea records." (use "feature" in Features). Keep the existing table headings and add a row with ID link, title, lifecycle and implementation status; escape Markdown punctuation in values. For example, the idea template's ID cell is `[IDEA-000001]` followed immediately by `(records/IDEA-000001.json)` with no space. Its remaining cells are `Example: improve a project workflow`, `captured` and `not\_planned`. Use actual record values, keep rows sorted by ID, preserve existing rows and never recycle IDs.
 5. Read back the committed records, links and changed paths. Only record decisions and test/release claims supported by actual authority and evidence; templates do not establish claims.
 
 ### Optional tools
@@ -31,6 +31,15 @@ From the library root, `python -B tools/library.py check` validates the existing
 ## Technical reference
 
 The following sections are optional reference, not required onboarding. For exact distribution, installation, test-copy and licensing instructions use [adoption](docs/ADOPTION.md). The v0.0.1 design and private v0.0.2 tag are historical; this package does not republish them. Internal development audit machinery is excluded. See [provenance](docs/PROVENANCE.md), [optional integration](docs/PORTABILITY-AND-MODULE-CONTRACT.md) and [scope](docs/PRODUCT-SCOPE-LOCK.md).
+
+
+### Exact Basic copy and development tests
+
+**Authorization boundary: do not install or upgrade from a review-only source.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
+
+Copy `README.md`, `LICENSE`, `MIT-LICENSE.md`, `PROVENISTEM-LICENSE.md`, `PROVENISTEM-NOTICE.md`, `LIBRARY-AGENT-GUIDE.md`, `DISTRIBUTION-MANIFEST.json`, and only the manifest-listed paths under `ideas/`, `features/`, `docs/`, and `templates/` into one isolated, collision-free library root. Select the matching authorized portable package directory (`packages/provenistem/` in the development repository) containing this complete legal bundle as the copy source. The agent guide and example templates are optional to **use**; keep the files so all included links resolve. Preserve the [MIT license](MIT-LICENSE.md) and its copyright and permission notices. Never overwrite existing paths. See [adoption instructions](docs/ADOPTION.md). Do not recursively copy a directory or use a populated host as a source. The manifest lists exact paths and byte identities; independently confirm the authorized source revision and expected manifest digest before copying.
+
+Run `python -B -m unittest discover -s tests -v` only in a clean isolated starter or synthetic test copy with empty canonical record directories. If caches already exist, recreate the disposable clean copy before retrying; `-B` does not remove existing caches. Never delete host records or files to satisfy source regressions. See [adoption](docs/ADOPTION.md) for the complete procedure.
 
 ### Exact numeric identity (forward repair)
 
