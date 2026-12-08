@@ -2857,5 +2857,88 @@ class LibraryTemplateTests(unittest.TestCase):
         self.assertIn("[IDEA-000001](ideas/records/IDEA-000001.json)", visible)
 
 
+
+    def test_rt014_contradictory_evidence_does_not_fulfill(self):
+        row = example("idea")
+        row.update(implementation_status="implemented", evidence=[{
+            "relation": "contradicts", "claim": "Synthetic negative observation",
+            "repository": "synthetic/repo", "commit": "a" * 40, "path": "src/example.py"}])
+        self.assertFalse(library.priority_fulfillment(row["id"], {"source_references": []}, row, {}))
+        row["evidence"][0]["relation"] = "supports"
+        self.assertTrue(library.priority_fulfillment(row["id"], {"source_references": []}, row, {}))
+
+    def test_rt014_pass_requires_support_but_negative_evidence_preserved(self):
+        row = example("idea")
+        row.update(testing={"status": "tested", "outcome": "pass", "refs": ["fixture"]},
+                   evidence=[{"relation": "contradicts", "claim": "Synthetic negative observation",
+                              "repository": "synthetic/repo", "commit": "a" * 40,
+                              "path": "src/example.py"}])
+        self.write("ideas", row)
+        self.assertTrue(library.validate(self.root)[0])
+        row["testing"]["outcome"] = "fail"
+        self.write("ideas", row)
+        self.assertEqual(library.validate(self.root)[0], [])
+        row["testing"]["outcome"] = "pass"
+        row["evidence"][0]["relation"] = "supports"
+        self.write("ideas", row)
+        self.assertEqual(library.validate(self.root)[0], [])
+
+    def test_rt031_empty_context_placeholders_excluded_from_basis(self):
+        self.navigation_fixture()
+        basis = library.priority_catalog(self.root)[0]
+        for section in ("ideas", "features"):
+            path = self.root / "context" / section / ".gitkeep"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"")
+        before = self.navigation_snapshot()
+        self.assertEqual(self.context_query().returncode, 0)
+        self.assertEqual(library.priority_catalog(self.root)[0], basis)
+        self.assertEqual(self.navigation_snapshot(), before)
+        path.write_bytes(b"not an empty placeholder")
+        self.assertNotEqual(self.context_query().returncode, 0)
+        with self.assertRaises(ValueError):
+            library.priority_catalog(self.root)
+
+    def test_rt024_traceability_empty_criteria_not_undisclosed(self):
+        _, root = self.compare_fixture()
+        row = example("feature")
+        row["acceptance_criteria"] = []
+        self.compare_put(root, row)
+        report = self.traceability_cli(root, "--details")
+        self.assertEqual(report["features"][0]["acceptance_criteria"]["items"], [])
+        visible = self.traceability_cli(root, "--details", fmt="markdown").split(
+            "Complete structured report (inert data):", 1)[0]
+        self.assertNotIn("use --details", visible)
+        self.assertIn("None recorded", visible)
+
+    def test_rt024_capture_global_diagnostics_visible(self):
+        report = {"freshness": "current", "items": [], "sources": [],
+                  "diagnostics": [{"section": "ideas", "message": "projected record count exceeds limit"}]}
+        visible = "\n".join(line for line in library.capture_markdown(report).splitlines()
+                            if not line.startswith("    "))
+        self.assertIn("Global findings", visible)
+        self.assertIn("projected record count exceeds limit", visible)
+
+    def test_rt024_priority_dependency_summary_includes_external_blocker(self):
+        doc = self.priority_fixture()
+        doc["assessments"][0]["external_blockers"] = ["synthetic dependency blocker"]
+        md = self.priority_result(doc, fmt="markdown")
+        self.assertTrue(any("synthetic dependency blocker" in line
+                            for line in md.splitlines() if line.startswith("| dependencies |")))
+
+    def test_rt013_ambiguous_catalog_identity_rejected_before_combined_views(self):
+        schema_path = self.root / "features/schema/v1/feature.schema.json"
+        schema = json.loads(schema_path.read_bytes())
+        schema["properties"]["id"]["pattern"] = "^IDEA-[0-9]{6}$"
+        schema_path.write_text(json.dumps(schema), encoding="utf-8")
+        row = example("idea")
+        self.write("ideas", row)
+        self.write("features", {**example("feature"), "id": row["id"]})
+        before = self.navigation_snapshot()
+        with self.assertRaisesRegex(ValueError, "ambiguous record ID"):
+            library.priority_catalog(self.root)
+        self.assertEqual(self.navigation_snapshot(), before)
+
+
 if __name__ == "__main__":
     unittest.main()

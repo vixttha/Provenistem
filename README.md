@@ -4,7 +4,7 @@ Repository-native ideas and features tracking for humans and LLM agents. Preserv
 
 [Documentation](docs/README.md) · [Getting started](docs/GETTING-STARTED.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering assurance](docs/ENGINEERING-ASSURANCE.md)
 
-**Product version described:** v0.0.2.24 — Human & Agent Adoption Readiness | **Accepted development baseline:** v0.0.2.23 | **Status:** review candidate, not a published release
+**Development candidate:** v0.0.2.25 — Core Stabilization & Ecosystem Consolidation | **Accepted production baseline:** v0.0.2.24 | **Status:** candidate; not a published release
 
 ## Overview
 
@@ -48,7 +48,7 @@ Features may reference originating ideas; ideas may reference other ideas. Neith
 
 **[Browse an existing ideas catalog](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md)** — no installation or Python required. Browse the [features catalog](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/INDEX.md) or try a direct record example: Open [FEAT-000023](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/records/FEAT-000023.json) and follow its `idea_ids` value to [IDEA-000018](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/records/IDEA-000018.json), the originating idea. The older indexes display plain-text IDs; the JSON records declare the relationships. The project catalog is a separate, older dogfood workspace, not the current blank starter.
 
-To validate a trusted, isolated checkout of the accepted product source, use Python 3 from the portable package directory:
+To validate a trusted, isolated checkout of the accepted product source, use Python 3.12 (the ordinary CI qualification version) from the portable package directory:
 
 ```sh
 cd packages/provenistem
@@ -72,19 +72,19 @@ Exit 0 indicates a valid blank starter. Do not use the empty flag on populated c
 
 ## Engineering assurance
 
-The accepted development baseline is [v0.0.2.23](https://github.com/vixttha/Provenistem/tree/1b19e2b6f64cd93134a82fb0d599c450e9e62abf), integrated in [PR #67](https://github.com/vixttha/Provenistem/pull/67). The earlier [v0.0.2.16 checkpoint](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b) and [PR #49](https://github.com/vixttha/Provenistem/pull/49) remain historical evidence. The .24 review in [PR #76](https://github.com/vixttha/Provenistem/pull/76) adds branch-first human and agent guidance, exact .24 manifest matching, and ordinary synthetic adoption rehearsals. Consult the exact review head and its checks for qualification; synthetic evidence does not establish genuine adoption. Platform claims are limited to the tested revisions and paths; no enterprise security or compliance certification is asserted.
+The accepted production baseline is [v0.0.2.24](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097), integrated in [PR #76](https://github.com/vixttha/Provenistem/pull/76). [Production qualification](https://github.com/vixttha/Provenistem/actions/runs/48155895292) passed on GitHub-hosted Ubuntu and Windows. Two genuine adoption witnesses were transferred to .25; synthetic qualification is not genuine adoption. [PR #78](https://github.com/vixttha/Provenistem/pull/78) and [Issue #77](https://github.com/vixttha/Provenistem/issues/77) track .25 acceptance. No .25 release, distribution or merge is asserted. Earlier checkpoints remain historical evidence.
 
 [Verification and compatibility details](docs/ENGINEERING-ASSURANCE.md)
 
 ## Project lifecycle
 
-[Portable product source](packages/provenistem/README.md) · [Accepted .23 baseline](https://github.com/vixttha/Provenistem/tree/1b19e2b6f64cd93134a82fb0d599c450e9e62abf) · [.24 review](https://github.com/vixttha/Provenistem/pull/76) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
+[Portable product source](packages/provenistem/README.md) · [Accepted .24 baseline](https://github.com/vixttha/Provenistem/tree/v0.0.2.24) · [.25 review](https://github.com/vixttha/Provenistem/pull/78) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
 
-This documentation describes the .24 review candidate and identifies the .23 accepted baseline separately. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
+This documentation describes the .25 review candidate and identifies the .24 accepted baseline separately. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
 
 ## Licensing
 
-For the .21 rights-holder-approved licensing terms retained by the .24 candidate, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
+For the .21 rights-holder-approved licensing terms retained by the .25 candidate, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
 
 ## Engineering ecosystem
 
@@ -104,4 +104,4 @@ Installation convention: human or agent selects a reviewed exact source SHA, che
 
 ## Adoption readiness review
 
-The .16 documentation and accepted .23 source remain historical reference points for this review. The .24 review candidate adds branch-first human and agent adoption guidance and ordinary synthetic rehearsals; it is not a release or a distribution grant. Start with [getting started](docs/GETTING-STARTED.md) or [adoption](docs/ADOPTION.md).
+The .24 production snapshot remains the accepted source; .25 reconciles hardening, documentation and discovery. Genuine browser-only human and fresh-session agent witnesses are still separate acceptance obligations. The canonical catalog branch is for project records; its historical package subtree is not the current distribution source. Start with [getting started](docs/GETTING-STARTED.md) or [adoption](docs/ADOPTION.md).

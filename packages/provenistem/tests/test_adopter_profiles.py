@@ -1634,5 +1634,16 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(len(upper), 35)
 
 
+    def test_rt040_explicit_profiles_wrong_case_optional_roots_block(self):
+        source = self.manifest_fixture()
+        for name in ("tools", "tests"):
+            temporary = source / (name + "-temporary")
+            (source / name).rename(temporary)
+            temporary.rename(source / name.upper())
+        for profile in ("basic", "tools"):
+            with self.subTest(profile=profile):
+                self.assert_manifest_blocked(source, profile=profile)
+
+
 if __name__ == "__main__":
     unittest.main()

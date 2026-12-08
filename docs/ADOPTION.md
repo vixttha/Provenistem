@@ -1,6 +1,6 @@
 # Adoption and upgrade
 
-Historical orientation for product v0.0.2.16; the copy inventory below describes the .24 manifest-bound review revision. Historical source at [exact source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b). This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
+The copy inventory below describes the .25 manifest-bound review candidate; .24 is the accepted baseline. Historical source at [exact source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b). This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
 
 ## Copy profiles
 
@@ -19,7 +19,7 @@ In an explicitly authorized, collision-free destination copy the matching author
 From the pinned package root with Python 3, replace the quoted placeholder with the actual authorized destination:
 
 ```sh
-python tools/adopter.py "HOST_LIBRARY_ROOT" --profile basic
+python -B tools/adopter.py "HOST_LIBRARY_ROOT" --source "AUTHORIZED_SOURCE" --profile basic --expect-manifest-sha256 "EXPECTED_DIGEST"
 ```
 
 Select tools or full explicitly as required. The planner is read-only; NEW_DESTINATION lists ADD, existing paths can be SAME, KEEP_HOST, REVIEW_LOCAL_DIFFERENCE or CONFLICT_DIRECTORY. Exit 1 requires local reconciliation; exit 2 blocks. No action is authorization to overwrite or merge. Host records, indexes, context, assessments and proposals are not migrated by ordinary adoption. Inspect local differences and retain custom schemas; do not run source regressions on populated hosts. The [disposable consumer replay](../examples/README.md#clean-consumer-replay) tests profiles separately, not a real host installation.
@@ -40,4 +40,4 @@ Require explicit owner authorization for the exact source repository/commit, ind
 
 After rechecking source, destination and permission, use an existing host operation that can enforce the expected-old ref and exact approved tree delta. In a disposable local Git repository, git update-ref with an explicit old object ID illustrates the lease; it does not establish remote guard support. If the actual writer cannot enforce the expected-head guard, do not write. Never force, delete, create an unapproved branch, merge or change unrelated paths. Read back the exact target head, tree and original bytes and compare against the preview. On failure retain recoverable partial work, report exact state and re-preview; do not blindly retry. Use the same existing templates and canonical relationship/index rules as the human route. No provider, plugin, prior session or runtime service is required. Report real observations separately from synthetic test receipts.
 
-For the manual route see [getting started](GETTING-STARTED.md). Use the matching manifest and planner for .24; .23 and .22 remain exact historical inputs. The profiles and no-clobber limits are unchanged.
+For the manual route see [getting started](GETTING-STARTED.md). Use the matching manifest and planner for .25 after exact authorization; .24, .23 and .22 remain exact historical inputs. Before .22, old planners can omit the manifest; never use them to upgrade to a manifest-bound source. The external SHA-256 accepts 64 ASCII hex digits in either case. The profiles and no-clobber limits are unchanged.

@@ -95,7 +95,7 @@ def select(source, source_sha, expected_digest, profile):
     raw = (source / MANIFEST).read_bytes()
     require(digest(raw) == expected_digest, "manifest digest mismatch")
     value = json.loads(raw)
-    require(value["version"] == "v0.0.2.24", "expected .24 manifest identity")
+    require(value["version"] == "v0.0.2.25", "expected .25 manifest identity")
     count, groups = PROFILES[profile]
     selected = {MANIFEST: raw}
     rows = [row for row in value["files"] if row["group"] in groups]
@@ -447,6 +447,8 @@ class Rehearsal(unittest.TestCase):
         guide = (self.source / "LIBRARY-AGENT-GUIDE.md").read_text(encoding="utf-8")
         main_text = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(marker(root_text), marker(guide))
+        self.assertEqual(marker(root_text)["entrypoint_base"], "package-root")
+        self.assertNotIn("entrypoint_base", marker(main_text))
         self.assertEqual(discover(root_text, self.selected()), "LIBRARY-AGENT-GUIDE.md")
         self.assertEqual(discover(root_text + guide, self.selected()), "LIBRARY-AGENT-GUIDE.md")
         nested = {"packages/provenistem/LIBRARY-AGENT-GUIDE.md": guide}
