@@ -179,5 +179,111 @@ class LifecycleTests(unittest.TestCase):
         for item in ("push:", "pull_request:", "workflow_dispatch:", "verify_current_licensing.py", "test_ci_lifecycle"):
             self.assertIn(item, active)
 
+
+    def test_rt036_licensing_rejects_linked_root(self):
+        alias = self.root.parent / (self.root.name + "-alias")
+        try:
+            alias.symlink_to(self.root, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        self.addCleanup(alias.unlink)
+        result = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "audit/verify_current_licensing.py"),
+             "--root", str(alias)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertNotIn("CURRENT_LICENSING_PASS", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_rt036_licensing_rejects_staged_protected_deletion(self):
+        git(self.root, "rm", "--cached", "--", PROTECTED[0])
+        self.run_check(1, PROTECTED[0])
+
+    def test_rt042_licensing_rejects_hardlinked_notice(self):
+        path = self.root / PROTECTED[0]
+        alias = self.root / "synthetic-alias"
+        try:
+            os.link(path, alias)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("hardlinks unavailable: " + str(exc))
+        self.run_check(1, PROTECTED[0])
+
+    def test_rt043_independent_verifier_steps_are_executable(self):
+        active = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        job = re.search(r"(?ms)^  portable-package:[ \t]*\n(.*?)(?=^  \S|\Z)", active)
+        self.assertIsNotNone(job)
+        steps = re.search(r"(?ms)^    steps:[ \t]*\n(.*?)(?=^    \S|\Z)", job.group(1))
+        self.assertIsNotNone(steps)
+        blocks = re.split(r"(?m)^      - ", steps.group(1))[1:]
+        for name, script in (
+            ("Verify current protected licensing before product imports", "verify_current_licensing.py"),
+            ("Verify complete committed distribution before product imports", "verify_distribution_manifest.py"),
+        ):
+            with self.subTest(script=script):
+                required = ("name: " + name + "\n"
+                            "        working-directory: .\n"
+                            "        run: python audit/" + script)
+                self.assertEqual(sum(block.rstrip() == required for block in blocks), 1)
+
+
+class DistributionVerifierTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name) / "repo"
+        self.root.mkdir()
+        shutil.copytree(ROOT / "packages/provenistem", self.root / "packages/provenistem")
+        (self.root / "audit").mkdir()
+        shutil.copyfile(ROOT / "audit/verify_distribution_manifest.py",
+                        self.root / "audit/verify_distribution_manifest.py")
+        git(self.root, "init", "-q")
+        git(self.root, "config", "core.autocrlf", "false")
+        git(self.root, "config", "user.name", "CI fixture")
+        git(self.root, "config", "user.email", "ci@example.invalid")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "synthetic fixture")
+
+    def check(self, expected, *args):
+        result = subprocess.run(
+            [sys.executable, "-B", str(self.root / "audit/verify_distribution_manifest.py"), *args],
+            capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        if expected:
+            self.assertNotIn("DISTRIBUTION_MANIFEST_PASS", result.stdout)
+            self.assertNotIn("Traceback", result.stderr)
+        return result
+
+    def test_clean_distribution_fixture(self):
+        self.check(0)
+
+    def test_rt043_staged_manifest_deletion_rejected(self):
+        git(self.root, "rm", "--cached", "--", "packages/provenistem/DISTRIBUTION-MANIFEST.json")
+        self.check(1)
+
+    def test_rt043_linked_packages_parent_rejected(self):
+        original = self.root / "packages"
+        moved = self.root.parent / "moved"
+        original.rename(moved)
+        try:
+            original.symlink_to(moved, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            moved.rename(original)
+            self.skipTest("directory symlinks unavailable: " + str(exc))
+        try:
+            self.check(1)
+            self.check(1, "--emit")
+        finally:
+            original.unlink()
+            moved.rename(original)
+
+    def test_rt042_hardlinked_distribution_payload_rejected(self):
+        path = self.root / "packages/provenistem/README.md"
+        try:
+            os.link(path, self.root / "synthetic-alias")
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest("hardlinks unavailable: " + str(exc))
+        self.check(1)
+        self.check(1, "--emit")
+
+
 if __name__ == "__main__":
     unittest.main()
