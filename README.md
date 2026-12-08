@@ -1,5 +1,9 @@
 # Veraphify for Provenistem
 
+## Current product integration orientation
+
+[Provenistem v0.0.2.25](https://github.com/vixttha/Provenistem/tree/31a0279866beabec71e85f803a01c914a082d22b) is the integrated product source from [PR #78](https://github.com/vixttha/Provenistem/pull/78). Its exact tree qualified on Ubuntu and Windows before integration; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48177104465) is the authoritative production run status. [v0.0.2.24](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) is preserved historical source. Existing `current-023` graph partitions remain pinned to .23; they are not .24/.25 maps or proof of current source coverage. A fresh graph build/replay is separate optional evidence, not a runtime dependency or an engineering integration gate. No graph, runtime, historical archive or pin has been overwritten by this orientation.
+
 This branch holds Provenistem's Veraphify workspace. Its Graphify manifests
 link selected capabilities to documentation, implementation, and test
 definitions at the exact version commits.
