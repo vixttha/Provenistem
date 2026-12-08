@@ -395,7 +395,7 @@ def verified_plan(source, destination, profile="auto", expected_sha256=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("destination", type=Path, help="chosen host library directory")
     parser.add_argument("--source", type=Path, default=library.ROOT)
     parser.add_argument("--profile", choices=PROFILES, default="auto",
