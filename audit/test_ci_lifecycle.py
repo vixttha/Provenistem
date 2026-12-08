@@ -225,6 +225,18 @@ class LifecycleTests(unittest.TestCase):
                 self.assertEqual(sum(block.rstrip() == required for block in blocks), 1)
 
 
+class ExampleImportTests(unittest.TestCase):
+    def test_rt032_examples_are_import_safe(self):
+        code = "import runpy,sys; path=sys.argv[1]; sys.argv=['fixture']; runpy.run_path(path,run_name='import_fixture')"
+        for script in ("check_walkthrough.py", "check_adoption.py"):
+            with self.subTest(script=script):
+                result = subprocess.run([sys.executable, "-B", "-c", code,
+                                         str(ROOT / "examples" / script)],
+                                        capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(result.stdout, "")
+
+
 class DistributionVerifierTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

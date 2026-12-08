@@ -2885,6 +2885,7 @@ class LibraryTemplateTests(unittest.TestCase):
 
     def test_rt031_empty_context_placeholders_excluded_from_basis(self):
         self.navigation_fixture()
+        self.assertEqual(library.run(self.root, "build"), 0)
         basis = library.priority_catalog(self.root)[0]
         for section in ("ideas", "features"):
             path = self.root / "context" / section / ".gitkeep"

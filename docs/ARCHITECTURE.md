@@ -1,6 +1,6 @@
 # Architecture
 
-Documentation for product v0.0.2.16 at [exact source](https://github.com/vixttha/Provenistem/tree/7f16b16415fcc3620106c18eaac1b3e47211569b). This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
+Orientation for the v0.0.2.25 development candidate; [v0.0.2.24](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) is the accepted production baseline. Historical .16 receipts remain valid only for their original source. This guide is an orientation layer; the linked product contracts remain authoritative. [Return to product overview](../README.md).
 
 ## Canonical responsibilities
 
@@ -28,4 +28,4 @@ Comparison examines two prepared catalogs; history examines 2–32 explicitly or
 
 ## Boundaries
 
-Standalone manual operation; optional helpers; no mandatory model, service, agent harness or peer tool. No second governance system, task scheduler, generalized knowledge manager, automatic synchronization or evidence attestation. No implemented governance adapter; any future host-owned adapter requires its own decision. Read the [scope lock](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/docs/PRODUCT-SCOPE-LOCK.md), [portability contract](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/docs/PORTABILITY-AND-MODULE-CONTRACT.md), [isolation](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/docs/ISOLATION.md) and [one-way boundary](https://github.com/vixttha/Provenistem/blob/7f16b16415fcc3620106c18eaac1b3e47211569b/packages/provenistem/docs/ONE-WAY-BOUNDARY.md).
+Standalone manual operation; optional helpers; no mandatory model, service, agent harness or peer tool. No second governance system, task scheduler, generalized knowledge manager, automatic synchronization or evidence attestation. No implemented governance adapter; any future host-owned adapter requires its own decision. Read the [scope lock](../packages/provenistem/docs/PRODUCT-SCOPE-LOCK.md), [portability contract](../packages/provenistem/docs/PORTABILITY-AND-MODULE-CONTRACT.md), [isolation](../packages/provenistem/docs/ISOLATION.md) and [one-way boundary](../packages/provenistem/docs/ONE-WAY-BOUNDARY.md).
