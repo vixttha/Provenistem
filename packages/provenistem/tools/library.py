@@ -178,9 +178,11 @@ def shape(value, schema, where):
              "integer": lambda x: type(x) is int}
     if kind in types and not types[kind](value):
         return [f"{where}: expected {kind}"]
-    if "const" in schema and (type(value) is not type(schema["const"]) or value != schema["const"]):
+    if "const" in schema and (type(value) is not type(schema["const"]) or
+                              json_identity(value) != json_identity(schema["const"])):
         issues.append(f"{where}: const mismatch")
-    if "enum" in schema and value not in schema["enum"]:
+    if "enum" in schema and not any(json_identity(value) == json_identity(item)
+                                    for item in schema["enum"]):
         issues.append(f"{where}: invalid enum value")
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0):
@@ -210,13 +212,24 @@ def shape(value, schema, where):
 
 
 def safe_repo_path(value):
-    return (isinstance(value, str) and bool(value) and
+    if not (isinstance(value, str) and value and valid_unicode(value) and
             "\\" not in value and not PurePosixPath(value).is_absolute() and
             not PureWindowsPath(value).drive and
             not PureWindowsPath(value).is_absolute() and
             not any(c in value for c in '<>:"|?*') and
-            not any(ord(c) < 32 or ord(c) == 127 for c in value) and
-            all(p not in ("", ".", "..") for p in value.split("/")))
+            not any(ord(c) < 32 or 127 <= ord(c) <= 159 or
+                    ord(c) in (0x061c, 0x200e, 0x200f) or
+                    0x2028 <= ord(c) <= 0x202e or
+                    0x2066 <= ord(c) <= 0x2069 for c in value)):
+        return False
+    for part in value.split("/"):
+        if not part.strip() or part in (".", "..") or part.endswith((".", " ")):
+            return False
+        # Windows devices remain reserved when followed by an extension.
+        stem = part.split(".", 1)[0].rstrip(" ").upper()
+        if re.fullmatch(r"(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9\u00b9\u00b2\u00b3]|LPT[1-9\u00b9\u00b2\u00b3])", stem):
+            return False
+    return True
 
 def inspect_managed_path(path, *, kind="file", allow_missing=False):
     """Inspect a stable local path in lexical ancestor order, without resolving it.
@@ -379,6 +392,34 @@ def read_records(root, section, schema, budget=None):
     return problems, records
 
 
+def core_record_structure(spec):
+    """Retain canonical field types and required fields, not host ID policies.
+
+    Host schemas may extend or constrain records. They may not remove the
+    structural guarantees on which the core semantic checks and views rely.
+    """
+    result = {key: spec[key] for key in ("type", "required") if key in spec}
+    if "properties" in spec:
+        result["properties"] = {key: core_record_structure(child)
+                                for key, child in spec["properties"].items()}
+    if "items" in spec:
+        result["items"] = core_record_structure(spec["items"])
+    return result
+
+
+def valid_decision_timestamp(value):
+    if not isinstance(value, str) or re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value) is None:
+        return False
+    year, month, day, hour, minute, second = (int(part) for part in re.findall(r"[0-9]+", value))
+    if not (1 <= year <= 9999 and 1 <= month <= 12 and
+            0 <= hour < 24 and 0 <= minute < 60 and 0 <= second < 60):
+        return False
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    return 1 <= day <= days[month - 1]
+
+
 def validate(root=ROOT):
     problems = []
     budget = [MAX_CORE_INPUT_BYTES]
@@ -409,6 +450,8 @@ def validate(root=ROOT):
     for name, spec in (("ideas", idea_schema), ("features", feat_schema)):
         if not within_depth(spec):
             problems.append(f"{name}: schema nesting exceeds {MAX_JSON_DEPTH}")
+        if not valid_unicode(spec):
+            problems.append(f"{name}: schema contains invalid Unicode (unpaired surrogate)")
     if problems:
         return problems, {}, {}
     for path, schema in (("ideas", idea_schema), ("features", feat_schema)):
@@ -421,7 +464,20 @@ def validate(root=ROOT):
     problems.extend(p)
     p, feats = read_records(root, "features", feat_schema, budget)
     problems.extend(p)
+    # Validate semantic prerequisites independently of custom schema policy.
+    # Keep custom safe IDs and extensions supported; never execute semantic
+    # checks against structurally incompatible canonical fields.
+    structure_errors = []
+    for kind, rows in (("idea", ideas), ("feature", feats)):
+        structure = core_record_structure(COMPARE_STANDARD[kind])
+        for ident, row in rows.items():
+            structure_errors.extend(shape(row, structure, ident))
+    if structure_errors:
+        return problems + structure_errors, ideas, feats
     for ident, row in ideas.items():
+        decision = row.get("decision")
+        if decision is not None and not valid_decision_timestamp(decision["decided_at"]):
+            problems.append(f"{ident}: invalid decision timestamp")
         if row.get("lifecycle_status") in DECISION_STATES and "decision" not in row:
             problems.append(f"{ident}: decision-bearing state without recorded decision")
         if row.get("lifecycle_status") not in DECISION_STATES and "decision" in row:
@@ -439,6 +495,8 @@ def validate(root=ROOT):
             if target == ident or target not in ideas:
                 problems.append(f"{ident}: missing or self-linked idea {target}")
         for ev in row.get("evidence", []):
+            if re.fullmatch(r"[a-f0-9]{40}", ev["commit"]) is None:
+                problems.append(f"{ident}: invalid evidence commit format")
             if not safe_repo_path(ev.get("path")):
                 problems.append(f"{ident}: unsafe evidence path")
     compatible_states = {
@@ -478,6 +536,8 @@ def validate(root=ROOT):
                 not any(e.get("kind") in ("test", "audit") for e in row.get("evidence", []))):
                 problems.append(f"{ident}: unsupported verified claim")
         for ev in row.get("evidence", []):
+            if re.fullmatch(r"[a-f0-9]{40}", ev["source_sha"]) is None:
+                problems.append(f"{ident}: invalid evidence source SHA format")
             if not safe_repo_path(ev.get("source_path")):
                 problems.append(f"{ident}: unsafe evidence path")
     return problems, ideas, feats
@@ -810,6 +870,9 @@ def reconcile(root, title):
     if problems:
         for issue in problems:
             print("FAIL:", issue)
+        return 1
+    if ideas.keys() & feats.keys():
+        print("FAIL: ambiguous record ID across Ideas and Features")
         return 1
     rows = {**ideas, **feats}
     def normalized(value):
@@ -4686,6 +4749,8 @@ if __name__ == "__main__":
     parser.add_argument("--expect-after-basis")
     parser.add_argument("--expect-comparison")
     args = parser.parse_args()
+    if args.expect_empty and args.action != "check":
+        parser.error("--expect-empty requires check")
     if args.navigation and args.action != "search":
         parser.error("--navigation requires search --categories")
     if args.action == "compare":
