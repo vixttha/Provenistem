@@ -1609,5 +1609,37 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(library.excerpt_text(excerpt), library.search_plain(value))
 
 
+    def test_027_schema_regex_overflow_controlled_cli(self):
+        import subprocess
+        schema = self.root / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(schema.read_text(encoding="utf-8"))
+        spec["properties"]["title"]["pattern"] = "a{4294967296}"
+        schema.write_text(json.dumps(spec), encoding="utf-8")
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                 "check", "--root", str(self.root)],
+                                capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("invalid pattern", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_027_untrusted_diagnostic_controls_are_visible_cli(self):
+        import subprocess
+        row = self.example("idea")
+        controls = "\u001b\u061c\u200e\u200f\u202e"
+        row["unknown_" + controls] = "value"
+        self.write("ideas", row)
+        for flags in (["check"], ["check", "--context"], ["check", "--expect-empty"],
+                      ["reconcile", "--title", "example"]):
+            with self.subTest(flags=flags):
+                result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                         *flags, "--root", str(self.root)],
+                                        capture_output=True, encoding="utf-8", timeout=30)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("unknown field unknown_", result.stdout)
+                for ch in controls:
+                    self.assertNotIn(ch, result.stdout)
+                    self.assertIn("u%04x" % ord(ch), result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
