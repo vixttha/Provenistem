@@ -2949,7 +2949,6 @@ class LibraryTemplateTests(unittest.TestCase):
         for section, kind, field, value in (
             ("ideas", "idea", "title", "   "),
             ("ideas", "idea", "summary", "          "),
-            ("ideas", "idea", "categories", [" \t"]),
             ("features", "feature", "acceptance_criteria", [" "]),
         ):
             with self.subTest(field=field):
@@ -2961,6 +2960,14 @@ class LibraryTemplateTests(unittest.TestCase):
                 self.assertEqual(library.run(self.root, "build"), 1)
                 self.assertEqual(self.navigation_snapshot(), before)
                 (self.root / section / "records" / (record["id"] + ".json")).unlink()
+
+    def test_rt027_exact_category_whitespace_remains_valid(self):
+        record = example("idea")
+        record["categories"] = [" ", " navigation ", "\t"]
+        self.write("ideas", record)
+        self.assertEqual(library.validate(self.root)[0], [])
+        schema = json.loads((self.root / "ideas/schema/v1/idea.schema.json").read_bytes())
+        self.assertEqual(library.capture_record_check(record, schema, "ideas"), [])
 
     def test_rt027_capture_rejects_blank_canonical_projection(self):
         record = example("idea")

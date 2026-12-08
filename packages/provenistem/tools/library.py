@@ -418,7 +418,7 @@ def canonical_text_issues(value, spec, where):
             return [f"{where}: canonical text must not be blank"]
     elif isinstance(value, dict):
         return [issue for key, child in spec.get("properties", {}).items()
-                if key in value
+                if key in value and key != "categories"
                 for issue in canonical_text_issues(value[key], child, f"{where}.{key}")]
     elif isinstance(value, list) and "items" in spec:
         return [issue for i, item in enumerate(value)
