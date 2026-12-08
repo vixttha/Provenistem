@@ -4,7 +4,7 @@ Repository-native ideas and features tracking for humans and LLM agents. Preserv
 
 [Documentation](docs/README.md) · [Getting started](docs/GETTING-STARTED.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering assurance](docs/ENGINEERING-ASSURANCE.md)
 
-**Development checkpoint:** v0.0.2.26 — Core Simplification & Maintenance. **Accepted baseline entering this checkpoint:** [v0.0.2.25](https://github.com/vixttha/Provenistem/tree/v0.0.2.25). See [Issue #80](https://github.com/vixttha/Provenistem/issues/80) for exact integration and production status; a checkpoint is not a published release.
+**Development checkpoint:** v0.0.2.27 — Deep Core Simplification. **Accepted baseline entering this checkpoint:** [v0.0.2.26](https://github.com/vixttha/Provenistem/tree/v0.0.2.26). See [Issue #83](https://github.com/vixttha/Provenistem/issues/83) for exact integration and production status; a checkpoint is not a published release.
 
 ## Overview
 
@@ -72,19 +72,19 @@ Exit 0 indicates a valid blank starter. Do not use the empty flag on populated c
 
 ## Engineering assurance
 
-The accepted .25 baseline was integrated in [PR #78](https://github.com/vixttha/Provenistem/pull/78) and passed [production qualification](https://github.com/vixttha/Provenistem/actions/runs/48177104465) on Ubuntu and Windows. [Completion receipt](https://github.com/vixttha/Provenistem/issues/77#issuecomment-7533481681). Genuine external adoption demonstrations remain optional follow-up evidence, distinct from synthetic qualification. Earlier checkpoints remain historical evidence. See [Issue #80](https://github.com/vixttha/Provenistem/issues/80) for .26 status.
+The accepted .26 baseline was integrated in [PR #81](https://github.com/vixttha/Provenistem/pull/81) and passed [production qualification](https://github.com/vixttha/Provenistem/actions/runs/48182315839) on Ubuntu and Windows. [Completion receipt](https://github.com/vixttha/Provenistem/issues/80#issuecomment-7534128179). Genuine external adoption demonstrations remain optional follow-up evidence. Earlier checkpoints remain historical evidence. See [Issue #83](https://github.com/vixttha/Provenistem/issues/83) for .27 status.
 
 [Verification and compatibility details](docs/ENGINEERING-ASSURANCE.md)
 
 ## Project lifecycle
 
-[Portable product source](packages/provenistem/README.md) · [Accepted .25 baseline](https://github.com/vixttha/Provenistem/tree/v0.0.2.25) · [.26 review](https://github.com/vixttha/Provenistem/pull/81) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
+[Portable product source](packages/provenistem/README.md) · [Accepted .26 baseline](https://github.com/vixttha/Provenistem/tree/v0.0.2.26) · [.27 review](https://github.com/vixttha/Provenistem/pull/84) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
 
-This documentation describes the .26 checkpoint and its accepted .25 starting baseline separately; consult the linked exact completion receipt for current production. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
+This documentation describes the .27 checkpoint and its accepted .26 starting baseline separately; consult the linked exact completion receipt for current production. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
 
 ## Licensing
 
-For the .21 rights-holder-approved licensing terms retained by the .26 checkpoint, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
+For the .21 rights-holder-approved licensing terms retained by the .27 checkpoint, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
 
 ## Engineering ecosystem
 
@@ -104,4 +104,4 @@ Installation convention: human or agent selects a reviewed exact source SHA, che
 
 ## Adoption readiness review
 
-The .25 production snapshot is the accepted starting source; .26 consolidates equivalent maintenance logic. Genuine browser-only human and fresh-session agent witnesses remain optional follow-up evidence. The canonical catalog branch is for project records; its historical package subtree is not the current distribution source. Start with [getting started](docs/GETTING-STARTED.md) or [adoption](docs/ADOPTION.md).
+The .26 production snapshot is the accepted starting source; .27 targets repeated validation and core maintenance complexity. Genuine browser-only human and fresh-session agent witnesses remain optional follow-up evidence. The canonical catalog branch is for project records; its historical package subtree is not the current distribution source. Start with [getting started](docs/GETTING-STARTED.md) or [adoption](docs/ADOPTION.md).

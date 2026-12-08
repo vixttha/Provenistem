@@ -1609,5 +1609,63 @@ class HardeningTests(unittest.TestCase):
         self.assertEqual(library.excerpt_text(excerpt), library.search_plain(value))
 
 
+    def test_027_schema_regex_overflow_controlled_cli(self):
+        import subprocess
+        schema = self.root / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(schema.read_text(encoding="utf-8"))
+        spec["properties"]["title"]["pattern"] = "a{4294967296}"
+        schema.write_text(json.dumps(spec), encoding="utf-8")
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                 "check", "--root", str(self.root)],
+                                capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("invalid pattern", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_027_untrusted_diagnostic_controls_are_visible_cli(self):
+        import subprocess
+        row = self.example("idea")
+        controls = "\u001b\u061c\u200e\u200f\u202e"
+        row["unknown_" + controls] = "value"
+        self.write("ideas", row)
+        for flags in (["check"], ["check", "--context"], ["check", "--expect-empty"],
+                      ["reconcile", "--title", "example"]):
+            with self.subTest(flags=flags):
+                result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                         *flags, "--root", str(self.root)],
+                                        capture_output=True, encoding="utf-8", timeout=30)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("unknown field unknown_", result.stdout)
+                for ch in controls:
+                    self.assertNotIn(ch, result.stdout)
+                    self.assertIn("u%04x" % ord(ch), result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+    def test_027_shared_testing_rules_preserve_diagnostic_order(self):
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            row = self.example(kind)
+            row["testing"] = {"status": "tested"}
+            self.write(section, row)
+            problems, _, _ = library.validate(self.root)
+            self.assertTrue(any("tested without outcome and references" in e for e in problems), problems)
+            row["testing"] = {"status": "planned", "outcome": "pass", "refs": ["claim"]}
+            self.write(section, row)
+            problems, _, _ = library.validate(self.root)
+            self.assertTrue(any("premature testing outcome" in e for e in problems), problems)
+            (self.root / section / "records" / (row["id"] + ".json")).unlink()
+
+    def test_027_valid_custom_regex_and_plain_diagnostics(self):
+        schema = self.root / "ideas/schema/v1/idea.schema.json"
+        spec = json.loads(schema.read_text(encoding="utf-8"))
+        spec["properties"]["title"]["pattern"] = "Example:"
+        schema.write_text(json.dumps(spec), encoding="utf-8")
+        row = self.example("idea")
+        self.write("ideas", row)
+        self.assertEqual(library.validate(self.root)[0], [])
+        self.assertEqual(library._diagnostic_text("ordinary café 漢字"), "ordinary café 漢字")
+        for code in (0, 9, 10, 13, 31, 127, 159, 0x061c, 0x200e, 0x200f,
+                     0x2028, 0x202e, 0x2066, 0x2069):
+            self.assertEqual(library._diagnostic_text(chr(code)), "\\u%04x" % code)
+
+
 if __name__ == "__main__":
     unittest.main()

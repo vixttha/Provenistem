@@ -4,8 +4,8 @@
     {
       "group": "basic",
       "path": "LIBRARY-AGENT-GUIDE.md",
-      "sha256": "f107a5fb2a099013ecc47466203d54f13bad5a2007b0454d2ab21da9a4257557",
-      "size_bytes": 80661
+      "sha256": "2a1472e9659c9b819cf4b40b10203327035dcda30acf73483b963905d4a9c608",
+      "size_bytes": 80657
     },
     {
       "group": "basic",
@@ -40,8 +40,8 @@
     {
       "group": "basic",
       "path": "docs/ADOPTION.md",
-      "sha256": "ca1b1759a3faaa9f0c796a6c469c3b7338acbc4d05a5d165fd4fb2f7f27f2256",
-      "size_bytes": 22333
+      "sha256": "2394a10e4991b2a828c4bc4a065a4f3173a7fc814fffcc7eb55df2a03baf8800",
+      "size_bytes": 22424
     },
     {
       "group": "basic",
@@ -154,14 +154,14 @@
     {
       "group": "full",
       "path": "tests/test_hardening.py",
-      "sha256": "4ae095c0553d3d1780e52505db55ae6f3de2e2f4ffc9a3497593f654d4425f98",
-      "size_bytes": 84681
+      "sha256": "81cb0c166d593464590e4f70997fa36cc0faea385608ff757970074ad3bba465",
+      "size_bytes": 88025
     },
     {
       "group": "full",
       "path": "tests/test_library.py",
-      "sha256": "0e22a0f0948c4d68ef4cc8a89324bc965883aaf8189f0819792b1c3e6dac6a01",
-      "size_bytes": 172832
+      "sha256": "9d93473d9f16c8ecc2c37f7e2aa23379da86700a087c37e425f18f28a6c9bb6e",
+      "size_bytes": 174683
     },
     {
       "group": "full",
@@ -190,14 +190,14 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "9c933c077f3f088a249fc55619b9286c7fc4d006096e1d6427418bb960b81fcd",
+      "sha256": "e36ed599918c09d5e2739ccd7e8c7d21af38e8ea24bf8ef86271fc800f4b7788",
       "size_bytes": 19708
     },
     {
       "group": "tools",
       "path": "tools/library.py",
-      "sha256": "cbafc4bbe018dccd83e99145535b92f5f1a846dd7a4fd2a7758a5fc43c61677e",
-      "size_bytes": 258136
+      "sha256": "73553ef7e04f82d618c2392402c3724225e2b741772ec551f0795579e936b7c4",
+      "size_bytes": 258841
     },
     {
       "group": "tools",
@@ -214,5 +214,5 @@
     "tools": 28
   },
   "schema": "provenistem/distribution-manifest/v1",
-  "version": "v0.0.2.26"
+  "version": "v0.0.2.27"
 }

@@ -254,6 +254,9 @@ def verify():
     verify_previous_manifest_base(source_before, "31a0279866beabec71e85f803a01c914a082d22b",
                                   "d69c5e2150358708ea98f782ca41e7d29d5b5213",
                                   "25", "d8eca8d90f48fde9ab433f6377582ed5b4df1d8315870cc5451bb4f2a4466291")
+    verify_previous_manifest_base(source_before, "2aa12630ec6220907118c111bdea0bf16fad2258",
+                                  "2c37d5632b6d3643d82e40520558f321a53ce750",
+                                  "26", "49c36815709a519c3ac96e23c76b3f50706ebd7a21b08b7285169c21988a5b80")
     verify_historical_rights_anchors()
     consumer = run_python(ROOT / "examples/check_adoption.py", SOURCE)
     require(consumer.returncode == 0 and "Clean consumer adoption passed" in consumer.stdout,
@@ -508,6 +511,89 @@ def verify_023_manifest_base(source_files):
                                   "23", "9c431054fee11a63dd57c0b98339604fcd30609cfea156e0696dc0ba2fee985d")
 
 
+def verify_simplification_counts(baseline, scratch):
+    """Compare actual CLI content opens and bytes on bounded .26/current fixtures."""
+    probe = """
+import contextlib, io, json, runpy, sys
+from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
+tool, root = map(Path, sys.argv[1:])
+cases = (("check",), ("check", "--context"), ("check", "--expect-empty"),
+         ("check", "--expect-empty", "--context"), ("prioritize", "--basis"))
+original = Path.open
+results = []
+for flags in cases:
+    counts = Counter()
+    def tracked(path, *args, **kwargs):
+        if args and args[0] == "rb":
+            try:
+                rel = path.relative_to(root).as_posix()
+            except ValueError:
+                pass
+            else:
+                if "/schema/" in rel or "/records/" in rel or rel.startswith("context/"):
+                    counts[rel] += 1
+        return original(path, *args, **kwargs)
+    stdout, stderr = io.StringIO(), io.StringIO()
+    sys.argv = [str(tool), *flags, "--root", str(root)]
+    with patch.object(Path, "open", tracked), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        try:
+            runpy.run_path(str(tool), run_name="__main__")
+            code = 0
+        except SystemExit as exc:
+            code = exc.code
+    results.append({"flags": flags, "code": code, "stdout": stdout.getvalue(),
+                    "stderr": stderr.getvalue(), "counts": dict(counts)})
+print(json.dumps(results, ensure_ascii=True))
+"""
+    for count in (0, 1, 100):
+        fixture = scratch / ("simplification-" + str(count))
+        for section, kind, prefix in (("ideas", "idea", "IDEA"), ("features", "feature", "FEAT")):
+            shutil.copytree(baseline / section, fixture / section)
+            for number in range(1, count + 1):
+                row = json.loads((baseline / "templates" / (kind + ".example.json")).read_text(encoding="utf-8"))
+                ident = f"{prefix}-{number:06d}"
+                row["id"] = ident
+                if kind == "feature":
+                    row["idea_ids"] = [f"IDEA-{number:06d}"]
+                (fixture / section / "records" / (ident + ".json")).write_bytes(
+                    (json.dumps(row, indent=2) + "\n").encode("utf-8"))
+                folder = fixture / "context" / section
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / (ident + ".md")).write_bytes(
+                    (f"# {ident} — Context\n\n[Canonical record](../../{section}/records/{ident}.json)\n\nFixture body.\n").encode("utf-8"))
+        built = run_python(baseline / "tools/library.py", "build", "--root", fixture)
+        require(built.returncode == 0, "simplification fixture build failed")
+        state = filesystem_state(fixture)
+        samples = []
+        for package in (baseline, SOURCE):
+            result = subprocess.run([sys.executable, "-B", "-c", probe,
+                                     str(package / "tools/library.py"), str(fixture)],
+                                    cwd=ROOT, env=ENV, capture_output=True, encoding="utf-8", timeout=90)
+            require(result.returncode == 0, "simplification probe failed: " + result.stderr)
+            samples.append(json.loads(result.stdout))
+        for index, (before, after) in enumerate(zip(*samples)):
+            require({k: v for k, v in before.items() if k != "counts"} ==
+                    {k: v for k, v in after.items() if k != "counts"},
+                    "simplification changed CLI result: " + str(before["flags"]))
+            expected_old = (1, 2, 1 if count else 2, 1 if count else 3, 3)[index]
+            expected_new = 3 if index == 4 else 1
+            for path, opens in before["counts"].items():
+                expected = (3 if index == 4 else 1) if path.startswith("context/") else expected_old
+                require(opens == expected, "unexpected baseline read count " + path)
+            for path, opens in after["counts"].items():
+                expected = (3 if index == 4 else 1) if path.startswith("context/") else expected_new
+                require(opens == expected, "unexpected successor read count " + path)
+            require(before["counts"].keys() == after["counts"].keys() and
+                    len(after["counts"]) >= 2 + count * 2,
+                    "simplification probe inventory differs")
+            print("SIMPLIFICATION_READ_COUNTS", count, " ".join(before["flags"]),
+                  sum(before["counts"].values()), "->", sum(after["counts"].values()))
+        require(filesystem_state(fixture) == state, "simplification read-only probe wrote")
+    print("SIMPLIFICATION_PARITY_PASS", "exact .26 vs current; empty, small, populated")
+
+
 def verify_previous_manifest_base(source_files, revision, tree, suffix, manifest_digest):
     """Replay a pinned prior source and migrate a disposable populated host."""
     label = "." + suffix
@@ -524,6 +610,8 @@ def verify_previous_manifest_base(source_files, revision, tree, suffix, manifest
         require(__import__("hashlib").sha256(baseline[manifest]).hexdigest() ==
                 manifest_digest,
                 f"wrong {label} manifest digest")
+        if suffix == "26":
+            verify_simplification_counts(dest, Path(scratch))
         state = filesystem_state(host)
         for profile, count in (("basic", 25), ("tools", 28), ("full", 35)):
             matching = run_python(dest / "tools/adopter.py", host / "absent",

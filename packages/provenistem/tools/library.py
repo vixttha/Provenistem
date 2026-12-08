@@ -62,7 +62,7 @@ def schema_issues(spec, where):
         else:
             try:
                 re.compile(spec["pattern"])
-            except re.error:
+            except (re.error, OverflowError):
                 issues.append(f"{where}: invalid pattern")
     props = spec.get("properties", {})
     if not isinstance(props, dict):
@@ -443,6 +443,18 @@ def valid_decision_timestamp(value):
     return 1 <= day <= days[month - 1]
 
 
+def _testing_issues(ident, test):
+    """Shared outcome prerequisites; record-specific evidence rules stay separate."""
+    problems = []
+    if test.get("status") == "tested" and (
+        test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
+        not test.get("refs")):
+        problems.append(f"{ident}: tested without outcome and references")
+    if test.get("status") != "tested" and "outcome" in test:
+        problems.append(f"{ident}: premature testing outcome")
+    return problems
+
+
 def validate(root=ROOT):
     root = Path(root)
     problems = []
@@ -500,6 +512,13 @@ def validate(root=ROOT):
     if structure_errors:
         return problems + ["unsupported custom catalog structure: " + issue
                            for issue in structure_errors], ideas, feats
+    problems.extend(_idea_semantic_issues(ideas))
+    problems.extend(_feature_semantic_issues(ideas, feats))
+    return problems, ideas, feats
+
+
+def _idea_semantic_issues(ideas):
+    problems = []
     for ident, row in ideas.items():
         decision = row.get("decision")
         if decision is not None and not valid_decision_timestamp(decision["decided_at"]):
@@ -509,12 +528,7 @@ def validate(root=ROOT):
         if row.get("lifecycle_status") not in DECISION_STATES and "decision" in row:
             problems.append(f"{ident}: premature decision on non-decision state")
         test = row.get("testing") or {}
-        if test.get("status") == "tested" and (
-            test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
-            not test.get("refs")):
-            problems.append(f"{ident}: tested without outcome and references")
-        if test.get("status") != "tested" and "outcome" in test:
-            problems.append(f"{ident}: premature testing outcome")
+        problems.extend(_testing_issues(ident, test))
         if test.get("status") == "tested" and not row.get("evidence"):
             problems.append(f"{ident}: tested idea without evidence")
         if (test.get("status") == "tested" and test.get("outcome") == "pass" and
@@ -528,6 +542,11 @@ def validate(root=ROOT):
                 problems.append(f"{ident}: invalid evidence commit format")
             if not safe_repo_path(ev.get("path")):
                 problems.append(f"{ident}: unsafe evidence path")
+    return problems
+
+
+def _feature_semantic_issues(ideas, feats):
+    problems = []
     compatible_states = {
         "proposed": {"not_planned"},
         "planned": {"not_planned", "planned"},
@@ -548,12 +567,7 @@ def validate(root=ROOT):
             if target not in ideas:
                 problems.append(f"{ident}: unresolved idea {target}")
         test = row.get("testing") or {}
-        if test.get("status") == "tested" and (
-            test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
-            not test.get("refs")):
-            problems.append(f"{ident}: tested without outcome and references")
-        if test.get("status") != "tested" and "outcome" in test:
-            problems.append(f"{ident}: premature testing outcome")
+        problems.extend(_testing_issues(ident, test))
         if test.get("status") == "tested" and not any(
                 e.get("kind") in ("test", "audit") and e.get("source_sha") and
                 e.get("source_path") and e.get("receipt")
@@ -569,7 +583,7 @@ def validate(root=ROOT):
                 problems.append(f"{ident}: invalid evidence source SHA format")
             if not safe_repo_path(ev.get("source_path")):
                 problems.append(f"{ident}: unsafe evidence path")
-    return problems, ideas, feats
+    return problems
 
 
 def legacy_cell(text):
@@ -586,6 +600,12 @@ def _markdown_control(ch):
     return (code < 32 or 127 <= code <= 159 or
             code in (0x061c, 0x200e, 0x200f) or
             0x2028 <= code <= 0x202e or 0x2066 <= code <= 0x2069)
+
+
+def _diagnostic_text(value):
+    """Render unsafe terminal controls visibly without changing ordinary text."""
+    return "".join("\\u%04x" % ord(ch) if _markdown_control(ch) else ch
+                   for ch in str(value))
 
 
 def cell(text):
@@ -769,9 +789,7 @@ def validate_context(root, ideas, features):
             problem(path, f"context inspection failed: {ascii(str(exc))}")
             return False
         # Reject junctions and other Windows reparse points as well as symlinks.
-        linked = stat.S_ISLNK(info.st_mode) or (
-            getattr(info, "st_file_attributes", 0) &
-            getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+        linked = _linked_metadata(info)
         expected = stat.S_ISDIR if directory else stat.S_ISREG
         if linked or not expected(info.st_mode) or (not directory and info.st_nlink > 1):
             problem(path, "linked or wrong-type context entry")
@@ -866,10 +884,14 @@ def validate_context(root, ideas, features):
 
 def run(root, action):
     root = Path(root)
-    problems, ideas, feats = validate(root)
+    return _run_validated(root, action, *validate(root))
+
+
+def _run_validated(root, action, problems, ideas, feats):
+    """Render/check indexes using the validation result from this operation."""
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
         return 1
     records = {"ideas": ideas, "features": feats}
     if action == "build":
@@ -884,7 +906,7 @@ def run(root, action):
                 print(f"FAIL: {kind}/INDEX.md: invalid Unicode (unpaired surrogate)")
                 return 1
             except ValueError as exc:
-                print(f"FAIL: {kind}/INDEX.md: {exc}")
+                print(f"FAIL: {kind}/INDEX.md: {_diagnostic_text(exc)}")
                 return 1
         problems.extend(replace_indexes(root, encoded))
     else:
@@ -903,26 +925,33 @@ def run(root, action):
                 problems.append(f"{kind}/INDEX.md: index read failed: {exc}")
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
         return 1
     print(f"PASS: {len(ideas)} ideas, {len(feats)} features, index {action}; "
           "STRUCTURE ONLY — no external evidence or authority verified")
     return 0
 
 
-def check_context(root):
-    """Opt-in dossier checks before the unchanged ordinary check."""
+def _check_options(root, *, expect_empty=False, context=False):
+    """Validate once; retain empty, context and index check ordering."""
+    root = Path(root)
     problems, ideas, feats = validate(root)
-    if not problems:
-        problems = validate_context(root, ideas, feats)
     if problems:
-        for issue in problems:
-            print("FAIL:", issue)
+        return _run_validated(root, "check", problems, ideas, feats)
+    if expect_empty and (ideas or feats):
+        print("FAIL: starter must contain zero canonical records")
         return 1
-    result = run(root, "check")
-    if result == 0:
+    if context:
+        problems = validate_context(root, ideas, feats)
+    result = _run_validated(root, "check", problems, ideas, feats)
+    if result == 0 and context:
         print("context checked; STRUCTURE ONLY — no dossier claims verified")
     return result
+
+
+def check_context(root):
+    """Opt-in dossier checks before the ordinary index check."""
+    return _check_options(root, context=True)
 
 
 def reconcile(root, title):
@@ -934,7 +963,7 @@ def reconcile(root, title):
     problems, ideas, feats = validate(root)
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
         return 1
     if ideas.keys() & feats.keys():
         print("FAIL: ambiguous record ID across Ideas and Features")
@@ -1185,7 +1214,8 @@ def priority_catalog(root):
                             raise ValueError("context placeholder must be empty")
                         continue
                     files[path] = MAX_DOSSIER_BYTES
-    # Check bounded regular inputs before the legacy validator reads them.
+    # Preserve strict text preflight across all selected inputs before semantic
+    # validation. This pass has distinct failure ordering and is not a cache.
     for path, limit in files.items():
         priority_bytes(root, path, limit)
     problems, ideas, features = validate(root)
@@ -4919,15 +4949,7 @@ if __name__ == "__main__":
     if args.title is not None:
         parser.error("--title requires reconcile")
     root = args.root.absolute()
-    if args.expect_empty:
-        problems, ideas, feats = validate(root)
-        if problems:
-            for issue in problems:
-                print("FAIL:", issue)
-            raise SystemExit(1)
-        if ideas or feats:
-            print("FAIL: starter must contain zero canonical records")
-            raise SystemExit(1)
-    if args.context:
-        raise SystemExit(check_context(root))
+    if args.expect_empty or args.context:
+        raise SystemExit(_check_options(root, expect_empty=args.expect_empty,
+                                        context=args.context))
     raise SystemExit(run(root, args.action))
