@@ -133,7 +133,7 @@ def build_manifest(payload):
 
 def verify():
     check_directory_chain(PACKAGE)
-    require(Path(os.fsdecode(git("rev-parse", "--show-toplevel").strip())) == ROOT,
+    require(Path(os.fsdecode(git("rev-parse", "--show-toplevel").strip())).resolve() == ROOT.resolve(),
             "not the Git checkout root")
     require(not git("diff", "--cached", "--name-only", "-z", "--", "packages/provenistem"),
             "staged distribution changes differ from HEAD")
