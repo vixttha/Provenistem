@@ -58,6 +58,23 @@ class LibraryTemplateTests(unittest.TestCase):
             self.assertEqual(library.reconcile(self.root, "example"), 0)
         return json.loads(output.getvalue())
 
+    def test_028_action_help_discovery_is_read_only(self):
+        commands = ("check", "build", "reconcile", "relationships", "prioritize",
+                    "capture", "search", "compare", "history", "traceability",
+                    "record-page", "project-map")
+        before = self.navigation_snapshot()
+        for action in commands:
+            with self.subTest(action=action):
+                result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/library.py"),
+                                         action, "--help"], capture_output=True,
+                                        encoding="utf-8", timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("usage:", result.stdout)
+                if action not in ("history", "traceability", "record-page", "project-map"):
+                    self.assertIn("All other actions are read-only", result.stdout)
+                self.assertEqual(result.stderr, "")
+        self.assertEqual(self.navigation_snapshot(), before)
+
     def test_027_one_validation_per_check_operation(self):
         from unittest.mock import patch
         for count in (0, 1):

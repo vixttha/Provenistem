@@ -4851,10 +4851,18 @@ if __name__ == "__main__":
         1 if argv and argv[0].startswith("--root=") else 0)
     if root_prefix and len(argv) > root_prefix and argv[root_prefix] in special:
         raise SystemExit(special[argv[root_prefix]](argv[:root_prefix] + argv[root_prefix+1:]))
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(
+        description=__doc__, allow_abbrev=False,
+        epilog="From the library root: check validates records and indexes; build "
+               "regenerates derived indexes only (authorized writes). "
+               "Find records: reconcile --title EXAMPLE or search --term EXAMPLE. "
+               "Browse: relationships, traceability, record-page, project-map. "
+               "Review: prioritize, capture (proposal only), compare, history. "
+               "All other actions are read-only. See LIBRARY-AGENT-GUIDE.md for "
+               "action examples and docs/ADOPTION.md for recovery.")
     parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare", *special])
     parser.add_argument("--root", type=Path, default=None,
-                        help="Existing host-local library root (no writes for check)")
+                        help="Existing host-local library root (default: installed library)")
     parser.add_argument("--expect-empty", action="store_true",
                         help="Check that a starter has zero canonical records")
     parser.add_argument("--title", help="Literal candidate query for reconcile only")
@@ -4864,7 +4872,7 @@ if __name__ == "__main__":
     parser.add_argument("--context", action="store_true",
                         help="Opt in to read-only dossier validation with check")
     parser.add_argument("--basis", action="store_true", help="Current prioritization catalog fingerprint")
-    parser.add_argument("--term", action="append")
+    parser.add_argument("--term", action="append", help="Literal search term (repeatable)")
     parser.add_argument("--phrase", action="append")
     parser.add_argument("--match", choices=["all", "any"])
     parser.add_argument("--field", action="append", choices=SEARCH_FIELDS)
@@ -4875,7 +4883,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int)
     parser.add_argument("--offset", type=int)
     parser.add_argument("--categories", action="store_true")
-    parser.add_argument("--navigation", action="store_true")
+    parser.add_argument("--navigation", action="store_true", help="Category navigation with search --categories")
     parser.add_argument("--excerpt", action="store_true")
     parser.add_argument("--source-sha")
     parser.add_argument("--expect-basis")
