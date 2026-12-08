@@ -58,6 +58,37 @@ class LibraryTemplateTests(unittest.TestCase):
             self.assertEqual(library.reconcile(self.root, "example"), 0)
         return json.loads(output.getvalue())
 
+    def test_027_one_validation_per_check_operation(self):
+        from unittest.mock import patch
+        for count in (0, 1):
+            if count:
+                self.navigation_fixture()
+                self.assertEqual(library.run(self.root, "build"), 0)
+            before = self.navigation_snapshot()
+            for empty, context in ((False, False), (False, True), (True, False), (True, True)):
+                with self.subTest(count=count, empty=empty, context=context):
+                    output = io.StringIO()
+                    with patch.object(library, "validate", wraps=library.validate) as validated:
+                        with contextlib.redirect_stdout(output):
+                            result = library._check_options(self.root, expect_empty=empty, context=context)
+                    self.assertEqual(validated.call_count, 1)
+                    self.assertEqual(result, int(bool(count and empty)))
+                    if count and empty:
+                        self.assertEqual(output.getvalue(), "FAIL: starter must contain zero canonical records\n")
+                    else:
+                        self.assertIn("index check; STRUCTURE ONLY", output.getvalue())
+                        self.assertEqual("context checked;" in output.getvalue(), context)
+                    self.assertEqual(self.navigation_snapshot(), before)
+
+    def test_027_priority_preflight_retains_strict_text_order(self):
+        self.navigation_fixture()
+        schema = self.root / "ideas/schema/v1/idea.schema.json"
+        schema.write_text("not JSON", encoding="utf-8")
+        record = self.root / "features/records/FEAT-000001.json"
+        record.write_bytes(b"\xef\xbb\xbf" + record.read_bytes())
+        with self.assertRaisesRegex(ValueError, "invalid text in priority input"):
+            library.priority_catalog(self.root)
+
     def test_navigation_build_resolves_records_and_preserves_bytes(self):
         rows = self.navigation_fixture()
         before = self.navigation_snapshot()
