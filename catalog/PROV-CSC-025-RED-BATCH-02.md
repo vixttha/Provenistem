@@ -46,16 +46,16 @@ Source inspected at 50b015ce5e49cac3f546a216e4274325c9cc832f; first batch public
                     schema = {keyword: [good] if keyword == "enum" else good}
                     self.assertEqual(library.shape(good, schema, "value"), [])
                     self.assertTrue(library.shape(bad, schema, "value"))
-        # Existing json_identity contract equates JSON numeric representations.
+        # Retain the existing concrete-type const contract; enum follows
+        # JSON number equality. Do not weaken the standard schema drift gate.
         from decimal import Decimal
-        for keyword in ("enum", "const"):
-            schema = {keyword: [1] if keyword == "enum" else 1}
-            self.assertEqual(library.shape(Decimal("1.0"), schema, "value"), [])
+        self.assertEqual(library.shape(Decimal("1.0"), {"enum": [1]}, "value"), [])
+        self.assertTrue(library.shape(Decimal("1.0"), {"const": 1}, "value"))
 
     def test_rt010_core_schema_rejects_lone_surrogate(self):
         path = self.root / "ideas/schema/v1/idea.schema.json"
         spec = json.loads(path.read_bytes())
-        spec["description"] = "\ud800"
+        spec["title"] = "\ud800"
         path.write_text(json.dumps(spec), encoding="utf-8")
         self.assertIn("Unicode", " ".join(library.validate(self.root)[0]))
 
@@ -85,7 +85,7 @@ Source inspected at 50b015ce5e49cac3f546a216e4274325c9cc832f; first batch public
 ## Review notes
 - RT-006: schema type interpreter alone permits host schema to relax canonical nested types, after which semantic validation assumes dictionary/list/hashable types. Need controlled diagnostics, not catch-all exceptions masking problems. Separate canonical invariants from host extension types. Independent fixtures keep the first failure from hiding the collision check. Preserve valid extension contract.
 - RT-007: Python regex search honors dollar before final newline. Preserve host regex search semantics; add precise canonical-format validation independent of host schema, including ASCII UTC timestamp checks. Further timestamp tests required before RT-007 final disposition.
-- RT-009: reuse existing json_identity for deeply typed JSON equality; preserve number identity and bool separation. Check inherited schema-representation drift tests independently; schema exact compatibility is not identical to JSON instance equality.
+- RT-009: reuse existing json_identity for deeply typed JSON equality; preserve enum number identity, bool separation, and existing concrete-type const semantics. Check inherited schema-representation drift tests independently; schema exact compatibility is not identical to JSON instance equality. Existing const drift regression explicitly protects concrete type; no broad semantic weakening.
 - RT-010: .23 already introduced 64 KiB schema limit; verify retained regression and add Unicode validation before schema traversal or diagnostics. Avoid printing lone surrogates.
 - RT-013: cross-library identity collision must not silently overwrite in any combined view. Preserve explicit valid host extensions; reject ambiguous canonical identities rather than clobber.
 - RT-015: require --expect-empty only with check before any mutation; preserve normal build behavior.
