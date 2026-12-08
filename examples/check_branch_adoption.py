@@ -306,9 +306,12 @@ class Rehearsal(unittest.TestCase):
             implementation = row["implementation_status"].replace("_", r"\_")
             line = f"| [{ident}](records/{ident}.json) | {title} | {row['lifecycle_status']} | {implementation} |\n"
             prior = path.read_text(encoding="utf-8")
+            prior = prior.replace(f"No canonical {singular} records yet.",
+                                  f"Generated from canonical {singular} records.")
             path.write_bytes((prior + line).encode("utf-8"))
             records["library/" + section + "/INDEX.md"] = path.read_bytes()
         validate(self.source, dest, "check")
+        self.assertNotIn("tools/library.py", self.selected())
         print("USABILITY_MANUAL_RECORDS_PASS", "synthetic Basic copy; manual record/index construction")
         # The fixture explicitly authorizes derived-index edits after copy.
         new = self.host.commit(installed, records)
@@ -321,6 +324,7 @@ class Rehearsal(unittest.TestCase):
         self.assertEqual(feature["idea_ids"], ["IDEA-000001"])
         self.assertIn(b"records/IDEA-000001.json", records["library/ideas/INDEX.md"])
         self.assertIn(b"records/FEAT-000001.json", records["library/features/INDEX.md"])
+        print("USABILITY_AGENT_PREVIEW_READBACK_PASS", "same-agent synthetic guarded ref and canonical record readback")
 
     def test_preserve_existing_host(self):
         dest = self.root / "existing"

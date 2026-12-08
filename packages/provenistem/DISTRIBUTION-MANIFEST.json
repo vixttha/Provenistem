@@ -4,8 +4,8 @@
     {
       "group": "basic",
       "path": "LIBRARY-AGENT-GUIDE.md",
-      "sha256": "ba4c9cad12047d886bfa2cbd3d1ba422ccefbf7b2a9cdd54e64ebd2e318fedd6",
-      "size_bytes": 84041
+      "sha256": "09e7c82b8530f1cba1097b4ee7dda723bfc84694d663cffedf582903d03b8d37",
+      "size_bytes": 84196
     },
     {
       "group": "basic",
@@ -40,8 +40,8 @@
     {
       "group": "basic",
       "path": "docs/ADOPTION.md",
-      "sha256": "e85543e4e0a2abec758465ada7e1aef5a8143b8fc4efd5bea4259007059d0886",
-      "size_bytes": 24988
+      "sha256": "b9221b8fa44ef34c88d9edb8210f24abfdcfaf64e9353719b11c14d6a3ea32e5",
+      "size_bytes": 22910
     },
     {
       "group": "basic",
