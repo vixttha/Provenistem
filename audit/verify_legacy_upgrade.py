@@ -359,8 +359,6 @@ def verify_licensed_base(source_files):
         host = Path(scratch)
         dest = host / "licensed"
         baseline = materialize(LICENSED_BASE, LICENSED_TREE, dest, 34)
-        if suffix == "26":
-            verify_simplification_counts(dest, Path(scratch))
         state = filesystem_state(host)
         for profile, count in (("basic", 24), ("tools", 27), ("full", 34)):
             old = run_python(dest / "tools/adopter.py", host / "absent",
@@ -612,6 +610,8 @@ def verify_previous_manifest_base(source_files, revision, tree, suffix, manifest
         require(__import__("hashlib").sha256(baseline[manifest]).hexdigest() ==
                 manifest_digest,
                 f"wrong {label} manifest digest")
+        if suffix == "26":
+            verify_simplification_counts(dest, Path(scratch))
         state = filesystem_state(host)
         for profile, count in (("basic", 25), ("tools", 28), ("full", 35)):
             matching = run_python(dest / "tools/adopter.py", host / "absent",
