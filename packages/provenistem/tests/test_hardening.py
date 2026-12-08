@@ -165,7 +165,14 @@ class HardeningTests(unittest.TestCase):
                             "implementation_status": "not_planned"}
         })
         self.assertNotIn(raw, rendered)
-        self.assertIn(r"\[Click\]\(https://example.invalid\)", rendered)
+        self.assertIn(r"\[Click\]\(https&#58;//example.invalid\)", rendered)
+        self.assertNotIn("https://example.invalid", rendered)
+        rows = {"IDEA-000001": {"title": raw, "lifecycle_status": "captured",
+                                "implementation_status": "not_planned"}}
+        legacy = library.index("ideas", rows, legacy=True)
+        self.assertIn(r"\[Click\]\(https://example.invalid\)", legacy)
+        self.assertTrue(library.index_matches("ideas", rows, legacy))
+        self.assertTrue(library.index_matches("ideas", rows, rendered))
         self.assertIn(r"\*bold\*", rendered)
         self.assertIn("\\" + tick + "code" + "\\" + tick, rendered)
 
