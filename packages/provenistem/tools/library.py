@@ -329,8 +329,10 @@ def bounded_managed_bytes(path, limit, *, budget=None, label="input"):
 
 def bounded_managed_text(path, limit, *, budget=None, label="input"):
     # Preserve Path.read_text's previous universal-newline behavior.
-    return (bounded_managed_bytes(path, limit, budget=budget, label=label)
-            .decode("utf-8").replace("\r\n", "\n").replace("\r", "\n"))
+    text = bounded_managed_bytes(path, limit, budget=budget, label=label).decode("utf-8").replace("\r\n", "\n")
+    if label in ("schema", "record") and "\r" in text:
+        raise ValueError("bare CR in JSON input")
+    return text.replace("\r", "\n")
 
 
 def read_records(root, section, schema, budget=None):
@@ -421,6 +423,7 @@ def valid_decision_timestamp(value):
 
 
 def validate(root=ROOT):
+    root = Path(root)
     problems = []
     budget = [MAX_CORE_INPUT_BYTES]
     # Inspect both sections before opening schemas or generated views.
@@ -544,7 +547,7 @@ def validate(root=ROOT):
     return problems, ideas, feats
 
 
-def cell(text):
+def legacy_cell(text):
     """Escape record text as plain data inside a GitHub Markdown table."""
     value = (str(text).replace("&", "&amp;").replace("<", "&lt;")
              .replace(">", "&gt;").replace("|", "&#124;")
@@ -553,16 +556,30 @@ def cell(text):
         value = value.replace(ch, "\\" + ch)
     return value
 
-def record_link(ident):
+def cell(text):
+    """Escape record text and prevent GFM bare autolinks in new views."""
+    value = "".join(ch if ord(ch) >= 32 and not 127 <= ord(ch) <= 159 and
+                    ord(ch) not in (0x061c, 0x200e, 0x200f) and
+                    not 0x2028 <= ord(ch) <= 0x202e and not 0x2066 <= ord(ch) <= 0x2069
+                    else " " if ch in "\r\n" else "\\u%04x" % ord(ch)
+                    for ch in str(text))
+    value = legacy_cell(value)
+    # Encode delimiters only where needed, preserving ordinary punctuation.
+    value = re.sub(r"(?i)(https?):(?=//)", r"\1&#58;", value)
+    value = re.sub(r"(?i)www\.", lambda match: match[0][:-1] + "&#46;", value)
+    return value.replace("@", "&#64;")
+
+
+def record_link(ident, *, legacy=False):
     """Only portable, unambiguous filename segments may become Markdown links."""
     if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", ident)
             or PureWindowsPath(ident + ".json").is_reserved()):
         raise ValueError(f"unsafe record ID for clickable navigation: {ident!r}; "
                          "retain the legacy index until the host reviews its identifier policy")
-    return f"[{cell(ident)}](records/{ident}.json)"
+    return f"[{(legacy_cell if legacy else cell)(ident)}](records/{ident}.json)"
 
 
-def index(kind, rows, *, linked=True):
+def index(kind, rows, *, linked=True, legacy=False):
     name = "Ideas" if kind == "ideas" else "Features"
     prefix = "IDEA" if kind == "ideas" else "FEAT"
     singular = "idea" if kind == "ideas" else "feature"
@@ -578,10 +595,11 @@ def index(kind, rows, *, linked=True):
     if size > MAX_INDEX_BYTES:
         raise ValueError("derived index exceeds byte limit")
     for ident, data in sorted(rows.items()):
-        identifier = record_link(ident) if linked else cell(ident)
-        line = (f"| {identifier} | {cell(data.get('title', ''))} | "
-                f"{cell(data.get('lifecycle_status', ''))} | "
-                f"{cell(data.get('implementation_status', ''))} |")
+        render = legacy_cell if legacy else cell
+        identifier = record_link(ident, legacy=legacy) if linked else render(ident)
+        line = (f"| {identifier} | {render(data.get('title', ''))} | "
+                f"{render(data.get('lifecycle_status', ''))} | "
+                f"{render(data.get('implementation_status', ''))} |")
         size += len(line.encode("utf-8", errors="strict")) + 1
         if size > MAX_INDEX_BYTES:
             raise ValueError("derived index exceeds byte limit")
@@ -591,10 +609,12 @@ def index(kind, rows, *, linked=True):
 
 def index_matches(kind, rows, actual):
     """Accept only complete, accurate legacy or clickable renderings."""
-    if actual == index(kind, rows, linked=False):
+    if any(actual == index(kind, rows, linked=False, legacy=legacy)
+           for legacy in (False, True)):
         return True
     try:
-        return actual == index(kind, rows)
+        return any(actual == index(kind, rows, legacy=legacy)
+                   for legacy in (False, True))
     except ValueError:
         # Customized legacy IDs can remain readable without manufacturing unsafe links.
         return False
@@ -802,6 +822,7 @@ def validate_context(root, ideas, features):
 
 
 def run(root, action):
+    root = Path(root)
     problems, ideas, feats = validate(root)
     if problems:
         for issue in problems:
@@ -1743,12 +1764,31 @@ def capture_load(root):
     return doc, hashlib.sha256(raw).hexdigest()
 
 
+def capture_preview_json(value, level=0):
+    """Exact indented JSON preview, including already bounded Decimal tokens."""
+    if isinstance(value, Decimal):
+        token = str(value)
+        parse_decimal(token)
+        return token
+    if isinstance(value, dict) and value:
+        items = [json.dumps(key, ensure_ascii=False) + ": " +
+                 capture_preview_json(child, level + 1) for key, child in value.items()]
+        opening, closing = "{", "}"
+    elif isinstance(value, list) and value:
+        items = [capture_preview_json(child, level + 1) for child in value]
+        opening, closing = "[", "]"
+    else:
+        return json.dumps(value, ensure_ascii=False, allow_nan=False)
+    return (opening + "\n" + ",\n".join("  " * (level + 1) + item for item in items) +
+            "\n" + "  " * level + closing)
+
+
 def capture_record_check(record, schema, section):
     errors = shape(record, schema, record["id"])
     if errors:
         raise ValueError("; ".join(errors))
     # Exact preview serialization, not a claim about arbitrary future formatting.
-    raw = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    raw = (capture_preview_json(record) + "\n").encode("utf-8")
     if len(raw) > MAX_RECORD_BYTES:
         raise ValueError("oversized projected capture record")
     links = record["related_ideas" if section == "ideas" else "idea_ids"]
@@ -1790,6 +1830,7 @@ def capture_context_change(root, row, target):
 
 def capture_selection(root, doc, ideas, features):
     existing = {**ideas, **features}
+    existing_folded = {ident.casefold() for ident in existing}
     schemas = {}
     for section, singular in (("ideas", "idea"), ("features", "feature")):
         _, text = capture_read(root, root / section / "schema/v1" / (singular + ".schema.json"), MAX_RECORD_BYTES)
@@ -1807,8 +1848,8 @@ def capture_selection(root, doc, ideas, features):
                 raise ValueError("unknown canonical capture candidate")
             if target is not None and op == "no_change" and target not in existing and target not in all_new:
                 raise ValueError("unknown no-change target")
-            if op in {"create_idea", "create_feature"} and target in existing:
-                raise ValueError("capture creation collision")
+            if op in {"create_idea", "create_feature"} and target.casefold() in existing_folded:
+                raise ValueError("capture creation collision (case-insensitive)")
             if op not in {"create_idea", "create_feature", "no_change"}:
                 if row["match_disposition"] == "new" and target not in all_new:
                     raise ValueError("new dossier requires a proposed creation")
@@ -2402,7 +2443,19 @@ def search_plain(value):
     value = "".join(ch if ord(ch) >= 32 and not 127 <= ord(ch) <= 159 and
                     not 0x2028 <= ord(ch) <= 0x202e and not 0x2066 <= ord(ch) <= 0x2069
                     else "\\u%04x" % ord(ch) for ch in str(value))
-    return cell(value).replace(":", "&#58;").replace("@", "&#64;").replace(".", "&#46;").replace("/", "&#47;")
+    return legacy_cell(value).replace(":", "&#58;").replace("@", "&#64;").replace(".", "&#46;").replace("/", "&#47;")
+
+
+def excerpt_text(excerpt):
+    return (("… " if excerpt["truncated_before"] else "") +
+            search_plain(excerpt["text"]) +
+            (" …" if excerpt["truncated_after"] else ""))
+
+
+def dossier_excerpt_lines(row):
+    dossier = row.get("dossier") or {}
+    return ["- " + side + " dossier excerpt: " + excerpt_text(item)
+            for side, item in dossier.get("excerpts", {}).items() if item is not None]
 
 
 def search_markdown(report):
@@ -2434,6 +2487,8 @@ def search_markdown(report):
                 out.append(f"- {search_plain(match['expression'])}: {search_plain(', '.join(match['fields']))}; tier {match['tier']}")
             for field, values in row["filter_matches"].items():
                 out.append(f"- {search_plain(field)}: {search_plain(', '.join(values))}")
+            if row["excerpt"] is not None:
+                out.append("- Excerpt: " + excerpt_text(row["excerpt"]))
     out += ["", "No matching results." if not report["results"] else "Complete structured report (inert data):", ""]
     out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
     return "\n".join(out) + "\n"
@@ -3124,6 +3179,7 @@ def compare_markdown(report):
                 out.append(f"- {group} ({'derived' if relation['derived'] else 'stored'}): "
                            f"{relation['added_count']} added, {relation['removed_count']} removed.")
         out.append("- Dossier: " + row["dossier"]["classification"])
+        out.extend(dossier_excerpt_lines(row))
     out += ["", "Complete structured report (inert data):", ""]
     out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
     return "\n".join(out) + "\n"
@@ -3595,6 +3651,7 @@ def history_markdown(report):
                 if "preview" in val:
                     out.append("  - " + side + ": " + search_plain(val["preview"]) +
                                (" (truncated)" if val["truncated"] else ""))
+        out.extend(dossier_excerpt_lines(row))
         for rec in row.get("recurrence", []):
             out.append(f"- Recurring {rec['projection']}: previously observed at {rec['last_matching_observation']}; not inferred restoration.")
     out += ["", "Complete structured report (inert data):", ""]
@@ -4697,16 +4754,19 @@ def project_map(argv):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "project-map":
-        raise SystemExit(project_map(sys.argv[2:]))
-    if len(sys.argv) > 1 and sys.argv[1] == "record-page":
-        raise SystemExit(record_page(sys.argv[2:]))
-    if len(sys.argv) > 1 and sys.argv[1] == "traceability":
-        raise SystemExit(traceability(sys.argv[2:]))
-    if len(sys.argv) > 1 and sys.argv[1] == "history":
-        raise SystemExit(history(sys.argv[2:]))
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare"])
+    special = {"project-map": project_map, "record-page": record_page,
+               "traceability": traceability, "history": history}
+    argv = sys.argv[1:]
+    if argv and argv[0] in special:
+        raise SystemExit(special[argv[0]](argv[1:]))
+    # Accept the same explicit root-before-action spelling as core commands.
+    # Do not scan arbitrary option values for command names.
+    root_prefix = 2 if len(argv) >= 2 and argv[0] == "--root" else (
+        1 if argv and argv[0].startswith("--root=") else 0)
+    if root_prefix and len(argv) > root_prefix and argv[root_prefix] in special:
+        raise SystemExit(special[argv[root_prefix]](argv[:root_prefix] + argv[root_prefix+1:]))
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare", *special])
     parser.add_argument("--root", type=Path, default=None,
                         help="Existing host-local library root (no writes for check)")
     parser.add_argument("--expect-empty", action="store_true",
