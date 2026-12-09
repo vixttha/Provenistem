@@ -6,7 +6,7 @@ Provenistem is a standalone, repository-native Ideas & Features tracker for huma
 
 **Stable product source: [v0.0.2.29](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498)** · Repository & Ecosystem Hygiene · [Acceptance](https://github.com/vixttha/Provenistem/issues/87) · [Published releases](https://github.com/vixttha/Provenistem/releases)
 
-[Browse a real example](#try-it-without-installing) · [Adopt in your project](#adopt-provenistem) · [For agents](#for-coding-agents) · [Verification](#engineering-assurance)
+[Browse a real example](#try-it-without-installing) · [Adopt in your project](#adopt-provenistem) · [For agents](#for-coding-agents) · [Verification](#engineering-assurance) · [BNAI branch tools](#bnai-branch-tools)
 
 ## Choose your starting point
 
@@ -115,6 +115,20 @@ The .29 product is in maintenance mode: reproduced defects, security, compatibil
 ### Licensing and ecosystem
 
 See [PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md) and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Preserve historical grants and use only separately authorized exact distributions. No mandatory companion tools or provider; the [six architectural laws](ENGINEERING-LAWS.md) preserve independence and owner authority.
+
+## BNAI branch tools
+
+Provenistem is developed using [Branch-Native Agent Infrastructure](https://github.com/vixttha/BNAI-Branch-native-agent-infrastructure): persistent project-local workspaces with independent responsibilities. One agent uses relevant branches within the same Head → Worker → Validate → Internal Auditor → Head workflow. These workspaces are not dependencies of the portable product.
+
+| Tool / permanent branch | Responsibility | Lifecycle |
+| --- | --- | --- |
+| [Provenistem](https://github.com/vixttha/Provenistem/tree/Provenistem) | Canonical ideas, features and decision context; older embedded starter is historical. | Active |
+| [README HQ](https://github.com/vixttha/Provenistem/tree/readme-hq) | Permanent authoring workspace, README versions and technique combinations; current upstream guidance, standalone package not installed. | Active |
+| [Veraphify](https://github.com/vixttha/Provenistem/tree/Veraphify) | Revision-bound implementation, documentation and test maps; .29 replay verified. | Active |
+| [Schedule HQ](https://github.com/vixttha/Provenistem/tree/Schedule-HQ) | Preserved v0.0.0.3 scheduled-work template; disabled, no live task execution asserted. | Legacy |
+| [Version Issues Hub](https://github.com/vixttha/Provenistem/tree/Version-Issues-Hub) | Historical issue-version checkpoints and handoffs; enforcement disabled, not a current development requirement. | Legacy |
+
+For documentation work, consult the canonical catalog for actual capabilities, README HQ for design and archives, Veraphify for pinned evidence, and the legacy Schedule HQ/VIB records only when relevant to historical context. Do not activate legacy tools or treat their presence as proof of execution. Resolve each actual branch to an exact revision before relying on it; preserve independent versions, authority and history. Use [branch and version history](docs/VERSION-HISTORY.md) for lifecycle evidence. [Master README design](https://github.com/vixttha/Provenistem/blob/readme-hq/versions/v0.0.6/TECHNIQUES.md).
 
 ## Agent capability discovery — v1
 
