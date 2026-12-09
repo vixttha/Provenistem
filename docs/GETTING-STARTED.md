@@ -8,7 +8,7 @@ Open the [project ideas](https://github.com/vixttha/Provenistem/blob/Provenistem
 
 ## Optional local route
 
-Select the current accepted production source using the [status receipt](../README.md) and [version history](VERSION-HISTORY.md), then obtain the explicitly authorized exact checkout; the .29 accepted snapshot is the predecessor of the documentation-only .30 checkpoint; use the exact qualified .30 source from PR #90 when integrated, or keep a compatible .29 pin. Earlier source pins remain historical. Python 3.12 is the development qualification version. Start at its repository root, then run:
+Select the current accepted production source using the [status receipt](../README.md) and [version history](VERSION-HISTORY.md), then obtain the explicitly authorized exact checkout; the .30 accepted snapshot is the stable predecessor of the .31 maintenance candidate; consult Issue #91 for exact current acceptance or retain a compatible .30 pin. Earlier source pins remain historical. Python 3.12 is the development qualification version. Start at its repository root, then run:
 
 ```sh
 cd packages/provenistem
