@@ -91,7 +91,7 @@ Read the [agent quickstart](packages/provenistem/LIBRARY-AGENT-GUIDE.md#agent-qu
 
 ## Engineering assurance
 
-The accepted .29 predecessor passed ordinary free GitHub-hosted Ubuntu and Windows qualification. These historical receipts remain exact .29 evidence; see [PR #90](https://github.com/vixttha/Provenistem/pull/90) and its actual checks for .30 qualification.
+The accepted .29 predecessor passed ordinary free GitHub-hosted Ubuntu and Windows qualification. These historical receipts remain exact .29 evidence; see [PR #90](https://github.com/vixttha/Provenistem/pull/90) for .30 qualification and [Issue #91](https://github.com/vixttha/Provenistem/issues/91) for .31 qualification.
 
 | Check | Observed evidence |
 | --- | --- |

@@ -1683,13 +1683,13 @@ class AdopterProfiles(unittest.TestCase):
         for section, kind in (("ideas", "idea"), ("features", "feature")):
             (self.host / section / "schema/v1" / (kind + ".schema.json")).unlink()
             (self.host / section / "INDEX.md").write_bytes(
-                ("# Custom " + section + " navigation\\n").encode("utf-8"))
+                ("# Custom " + section + " navigation\n").encode("utf-8"))
         self.put("ideas", self.example("idea"))
         feature = self.example("feature")
         feature["idea_ids"] = ["IDEA-000001"]
         self.put("features", feature)
-        (self.host / "README.md").write_bytes(b"# Host-owned catalog\\n")
-        (self.host / "owner.txt").write_bytes(b"preserve local material\\n")
+        (self.host / "README.md").write_bytes(b"# Host-owned catalog\n")
+        (self.host / "owner.txt").write_bytes(b"preserve local material\n")
         def snapshot():
             return {p.relative_to(self.host).as_posix(): p.read_bytes()
                     for p in self.host.rglob("*") if p.is_file()}

@@ -56,11 +56,11 @@ def prepare(output):
                "package_tree": tree, "manifest_sha256": digest(raw),
                "archives": sums, "distribution_authority": "NOT_ASSERTED"}
     (output / "SHA256SUMS").write_text(
-        "".join(f"{value}  {name}\\n" for name, value in sorted(sums.items())),
-        encoding="ascii", newline="\\n")
+        "".join(f"{value}  {name}\n" for name, value in sorted(sums.items())),
+        encoding="ascii", newline="\n")
     (output / "PREPARATION-RECEIPT.json").write_text(
-        json.dumps(receipt, indent=2, sort_keys=True) + "\\n",
-        encoding="utf-8", newline="\\n")
+        json.dumps(receipt, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8", newline="\n")
     verifier.verify()
     return receipt
 
