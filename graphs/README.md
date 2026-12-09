@@ -42,3 +42,7 @@ The production map includes 111 nodes, 181 relationships, 17 selected feature no
 ## Forward checkpoints — v0.0.2.17 through v0.0.2.23
 
 [Seven forward graphs, receipts and archive pins](../forward/README.md). Together with the eighteen original entries, this covers all 25 historical checkpoints. Current .23 production is the exact .23 snapshot. The old .16 production/comprehensive sections above are historical, not current-production selectors.
+
+## Final .29 production reconciliation
+
+[Current .29 partitions](../current-029/README.md) map the preserved 39 product evidence identities against exact source `52791f795f006661749ca348c0aa27d2808d6498`; the separate .23 union and all historical pins remain unchanged. Collection [48215760167](https://github.com/vixttha/Provenistem/actions/runs/48215760167); strict replay status in [#87](https://github.com/vixttha/Provenistem/issues/87).

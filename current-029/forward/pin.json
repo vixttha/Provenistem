@@ -1,0 +1,62 @@
+{
+  "source": "52791f795f006661749ca348c0aa27d2808d6498",
+  "archive_sha256": "025e154246251e2950b5562e1317d05b9982a01941bf87f54b51f4eab71782ec",
+  "graph_sha256": "8305b2067325513bf949d5f5ec893480d1eeebb733dd5f4283b9c2a166318261",
+  "receipt_sha256": "6ef224a988e33670527ede3f6f91b47f1e7ca1810ca7c3adf9e8cb689295e0cb",
+  "lookup_citations": {
+    "feature:bounded-adoption-comparison": [
+      {
+        "path": "packages/provenistem/tools/adopter.py",
+        "line": 331
+      }
+    ],
+    "feature:category-navigation": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 4329
+      }
+    ],
+    "feature:distribution-manifest": [
+      {
+        "path": "packages/provenistem/tools/adopter.py",
+        "line": 99
+      }
+    ],
+    "feature:feature-traceability": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 3958
+      }
+    ],
+    "feature:interrupted-index-recovery": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 679
+      }
+    ],
+    "feature:licensing-preservation": [
+      {
+        "path": "audit/verify_current_licensing.py",
+        "line": 68
+      }
+    ],
+    "feature:managed-path-hardening": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 240
+      }
+    ],
+    "feature:offline-project-map": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 4497
+      }
+    ],
+    "feature:record-pages": [
+      {
+        "path": "packages/provenistem/tools/library.py",
+        "line": 4161
+      }
+    ]
+  }
+}

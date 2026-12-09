@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/Provenistem",
+  "source_commit": "52791f795f006661749ca348c0aa27d2808d6498",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "f93b75e72d340742a2528a0125e9a3e7594add3da11d15141a4f2a3e0f76bda9",
+  "nodes": 300,
+  "edges": 562,
+  "feature_links": {
+    "feature:adoption-copy-integrity": {
+      "documented_in": 3,
+      "changed_in": 1,
+      "tested_by": 4,
+      "implemented_in": 1
+    },
+    "feature:adoption-destination-ancestor": {
+      "documented_in": 1,
+      "changed_in": 2,
+      "tested_by": 3,
+      "implemented_in": 3
+    },
+    "feature:adoption-intermediate-paths": {
+      "documented_in": 1,
+      "changed_in": 2,
+      "tested_by": 3,
+      "implemented_in": 3
+    },
+    "feature:adoption-preflight": {
+      "documented_in": 2,
+      "changed_in": 1,
+      "tested_by": 2,
+      "implemented_in": 1
+    },
+    "feature:adoption-source-completeness": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 4,
+      "implemented_in": 1
+    },
+    "feature:advanced-search": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 12,
+      "implemented_in": 1
+    },
+    "feature:bounded-validation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 2,
+      "implemented_in": 1
+    },
+    "feature:catalog-comparison": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 12,
+      "implemented_in": 1
+    },
+    "feature:catalog-reconciliation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:ci-lifecycle": {
+      "documented_in": 4,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:clickable-navigation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 6,
+      "implemented_in": 1
+    },
+    "feature:contextual-dossiers": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 12,
+      "implemented_in": 1
+    },
+    "feature:conversation-capture": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 12,
+      "implemented_in": 1
+    },
+    "feature:decimal-identity": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 6,
+      "implemented_in": 3
+    },
+    "feature:duplicate-json-members": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 4,
+      "implemented_in": 4
+    },
+    "feature:engineering-laws": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1
+    },
+    "feature:evidence-status": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:generated-indexes": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 2,
+      "implemented_in": 1
+    },
+    "feature:historical-intelligence": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 12,
+      "implemented_in": 1
+    },
+    "feature:idea-prioritization": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 12,
+      "implemented_in": 1
+    },
+    "feature:index-output-integrity": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 5,
+      "implemented_in": 1
+    },
+    "feature:index-read-integrity": {
+      "documented_in": 1,
+      "changed_in": 2,
+      "tested_by": 3,
+      "implemented_in": 1
+    },
+    "feature:linked-records": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:populated-adopter": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:production-documentation": {
+      "documented_in": 6,
+      "changed_in": 3,
+      "tested_by": 3
+    },
+    "feature:production-examples": {
+      "documented_in": 3,
+      "changed_in": 2,
+      "tested_by": 2
+    },
+    "feature:prospective-license-guard": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:record-validation": {
+      "documented_in": 1,
+      "changed_in": 2,
+      "tested_by": 2,
+      "implemented_in": 1
+    },
+    "feature:reverse-relationships": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 8,
+      "implemented_in": 1
+    },
+    "feature:unicode-index-integrity": {
+      "documented_in": 1,
+      "changed_in": 2,
+      "tested_by": 6,
+      "implemented_in": 3
+    }
+  },
+  "source_files": [
+    "ENGINEERING-LAWS.md",
+    "README.md",
+    "audit/CI-LIFECYCLE.md",
+    "audit/test_ci_lifecycle.py",
+    "audit/verify_adoption_copy.py",
+    "audit/verify_current_licensing.py",
+    "docs/ADOPTION.md",
+    "docs/AGENT-INTEGRATION.md",
+    "docs/ENGINEERING-ASSURANCE.md",
+    "docs/README.md",
+    "docs/VERSION-HISTORY.md",
+    "examples/README.md",
+    "examples/check_adoption.py",
+    "examples/check_walkthrough.py",
+    "packages/provenistem/LIBRARY-AGENT-GUIDE.md",
+    "packages/provenistem/README.md",
+    "packages/provenistem/docs/ADOPTION.md",
+    "packages/provenistem/docs/LIFECYCLE.md",
+    "packages/provenistem/tests/test_adopter_profiles.py",
+    "packages/provenistem/tests/test_hardening.py",
+    "packages/provenistem/tests/test_library.py",
+    "packages/provenistem/tests/test_modularity_contract.py",
+    "packages/provenistem/tests/test_unicode_index_integrity.py",
+    "packages/provenistem/tests/test_v002_six_team_repairs.py",
+    "packages/provenistem/tools/adopter.py",
+    "packages/provenistem/tools/library.py",
+    "packages/provenistem/tools/license_guard.py"
+  ],
+  "source_sha256": {
+    "ENGINEERING-LAWS.md": "2d3e1136df995865ba20351b54eab498de49f383a1fda45b94c1b1b8db333e94",
+    "README.md": "106bd855e91fe911c1811f655e74c654b621c96d52d35fb2d281889067234f55",
+    "audit/CI-LIFECYCLE.md": "c88594386c23452c0c28df1e03eee28a8dcc7ed84fa6052dfee97fa95357915d",
+    "audit/test_ci_lifecycle.py": "5a5ac74985201ca936d535563dc5fab65ac333f29d615809ce0aabc722881e86",
+    "audit/verify_adoption_copy.py": "b2725c865522838ae4443955048d1ba2ccfae186fd9e067027649907a87b5304",
+    "audit/verify_current_licensing.py": "c66e6319dba5c18671f6100e8f7d71f3d3ecf5d66e58b779fb9b619d998bedf8",
+    "docs/ADOPTION.md": "f86aeebe2999af9c718444d7932f2b24cf9966f345b17e8fdc07230e0a7ba540",
+    "docs/AGENT-INTEGRATION.md": "6f1ba0f01f70fc752661b4cf561135e3bfad3ce2a58b4ddb86e63acf3dabbd13",
+    "docs/ENGINEERING-ASSURANCE.md": "e9d98701b13fd79985e6da5c4bdbd5d19ac1fc7acfab1e5d23afb711bcf5a81b",
+    "docs/README.md": "8fe8ab6ce26d08a21869d13bae970f027a0633ab635fbefd508929fbbe9404b8",
+    "docs/VERSION-HISTORY.md": "1965c3e409c04eee262744ef8337782b8abc71fa30e83e386e1a5b1ab60a162e",
+    "examples/README.md": "c27408ff2db9109424029899bc251b4bb7df9d3b2645f6c665b1adda75b979c0",
+    "examples/check_adoption.py": "e4fbe6cbfa3f441c92b9334c7d5aa7cb3a4c9ceeb486b67cb51c0c3c0dd97250",
+    "examples/check_walkthrough.py": "d557ee6c050f2b27bc6eddb3b94229820e01d13d866064b2aa0ac4356f551b78",
+    "packages/provenistem/LIBRARY-AGENT-GUIDE.md": "ef670d3dbfe05e115f45c3182e939e41cd7b65aeebf00230b3dd1bb13738f77e",
+    "packages/provenistem/README.md": "209131a81dd93f14c7d7fbb06012320689fd7e4bfbbbdaecef7777dc1f634311",
+    "packages/provenistem/docs/ADOPTION.md": "e41b8d57539de3060e5234a11738895898bea01c73bd9a88f9da53379ad134a8",
+    "packages/provenistem/docs/LIFECYCLE.md": "f4aaf437a2c9a1cd5f6fa7411652dbe325ec8743274d026f3ce9dc053a10cd13",
+    "packages/provenistem/tests/test_adopter_profiles.py": "a1b8cb6495c31bb6c5630c96c2a02ac557f03e599a4f118397cb0614b7c93dcc",
+    "packages/provenistem/tests/test_hardening.py": "81cb0c166d593464590e4f70997fa36cc0faea385608ff757970074ad3bba465",
+    "packages/provenistem/tests/test_library.py": "5c1675fd35ed5fe01a9c289ac441feb913c29a39b39eb527d36db442094446f7",
+    "packages/provenistem/tests/test_modularity_contract.py": "2af16447ad5111f26fb8aaf5dd7d9403085c598a2d15f83b4c3a9afa3c390707",
+    "packages/provenistem/tests/test_unicode_index_integrity.py": "5ea64227eb96e5ceff212c3003621433f7905274ba16e176a96ced5231cd5667",
+    "packages/provenistem/tests/test_v002_six_team_repairs.py": "0c4b666b143f4ad804e642f42f35df447fff6cc15d37c0b21bc0ccdd54c814c9",
+    "packages/provenistem/tools/adopter.py": "9cd1908d5a97a2ce15598e8f467725c0e1ffc74f49616a81d6fc189a5f6c7c9f",
+    "packages/provenistem/tools/library.py": "2924f91676eac074ab3d45d7bf3aa03835dc84426213878969516c92bfc24d61",
+    "packages/provenistem/tools/license_guard.py": "50b0d06b0ec8e6e92e85e6d9ed256d9ffdd599b3fdf8ab2962585ad7fa4b80bf"
+  },
+  "mcp_verified": true
+}

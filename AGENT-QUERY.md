@@ -55,3 +55,15 @@ The seven additional version maps use the separate `provenistem-veraphify-forwar
 ## Exact .23 production reconciliation
 
 Use `--current-023 legacy` and `--current-023 forward` for the two partitions of the [full current reconciliation](current-023/README.md). Extract the `provenistem-veraphify-current-023` artifact root for exact lookups. Earlier selectors remain unchanged.
+
+## Final .29 production scope
+
+Use [current-029](current-029/README.md) and select one partition explicitly:
+
+```sh
+python scripts/agent-query.py --current-029 legacy
+python scripts/agent-query.py --current-029 forward
+python scripts/agent-query.py --current-029 legacy --feature feature:record-validation --artifact-root EVIDENCE
+```
+
+Use the extracted `provenistem-veraphify-current-029` artifact from a successful exact-workspace run, not a .23 or historical archive. The exact source is `52791f795f006661749ca348c0aa27d2808d6498`. Both partitions cover the preserved union; graph references do not establish test execution, new product features or write authority.
