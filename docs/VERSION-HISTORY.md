@@ -4,11 +4,12 @@
 
 ## Product snapshot ledger
 
-All existing product snapshot refs as observed entering .29. A preserved snapshot does not itself establish independent qualification or publication. The missing .5 product ref is not invented; .5 survives as workspace evidence. Only .16 is a published historical prerelease.
+The historical ledger below preserves the refs entering .29 and records the subsequent .29 and .30 checkpoints. A preserved snapshot does not itself establish independent qualification or publication. The missing .5 product ref is not invented; .5 survives as workspace evidence. Only .16 is a published historical prerelease.
 
 | Product checkpoint | Change | Exact source |
 | --- | --- | --- |
-| v0.0.2.29 | Repository and ecosystem hygiene; [exact acceptance status](https://github.com/vixttha/Provenistem/issues/87) | [Final snapshot when accepted](https://github.com/vixttha/Provenistem/tree/v0.0.2.29) |
+| v0.0.2.30 | Owner-designated README and BNAI documentation refresh; no new capabilities; matching package version identity and compatibility replay | [PR #90 qualification and integration](https://github.com/vixttha/Provenistem/pull/90) |
+| v0.0.2.29 | Repository and ecosystem hygiene; [exact acceptance status](https://github.com/vixttha/Provenistem/issues/87) | [`52791f795f006661749ca348c0aa27d2808d6498`](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) |
 | v0.0.2.28 | Practical human and agent usability | [`e3586df8c15bf9788cb171911ece3232ffddf393`](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) |
 | v0.0.2.27 | Deep core simplification | [`bd92f75837ae3321531886ca5b568102d349606e`](https://github.com/vixttha/Provenistem/tree/bd92f75837ae3321531886ca5b568102d349606e) |
 | v0.0.2.26 | Core simplification | [`2aa12630ec6220907118c111bdea0bf16fad2258`](https://github.com/vixttha/Provenistem/tree/2aa12630ec6220907118c111bdea0bf16fad2258) |
@@ -39,7 +40,7 @@ All existing product snapshot refs as observed entering .29. A preserved snapsho
 | v0.0.2 | Portable starter | [`e36fcd6d12633395e9b573228c0797ade9e775b0`](https://github.com/vixttha/Provenistem/tree/e36fcd6d12633395e9b573228c0797ade9e775b0) |
 | v0.0.1 | Initial library foundation | [`5a689fbe3d6a6b26d77709889e28e1e02de363fc`](https://github.com/vixttha/Provenistem/tree/5a689fbe3d6a6b26d77709889e28e1e02de363fc) |
 
-Development checkpoints are not published releases. The independent [README v0.0.4 archive](https://github.com/vixttha/Provenistem/blob/a073e8beeef90cc141d8fff77e46cf2b73e96103/versions/v0.0.4/README.md) and [accepted README v0.0.5 archive](https://github.com/vixttha/Provenistem/blob/958c101e914486764ae33659c55ff4d7ba46c12e/versions/v0.0.5/README.md) document the separate README version line. The [acceptance and errata receipt](https://github.com/vixttha/Provenistem/blob/86eefcf9dc0637af7e6c290823e800f933ef0de3/evidence/v0.0.5/README.md) retains the conditional AC-24 visual-review limitation. The v0.0.4 candidate targets .15 and is historical. See the [canonical feature record](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/records/FEAT-000023.json) for .16 evidence.
+The .30 checkpoint uses independent README v0.0.6 in the permanent readme-hq workspace. Its package manifest and planner use .30; upstream README HQ v0.0.7 / homepage v0.0.7.1 are separate identities. Existing .29 and earlier receipts retain their original source scope. Development checkpoints are not published releases. The independent [README v0.0.4 archive](https://github.com/vixttha/Provenistem/blob/a073e8beeef90cc141d8fff77e46cf2b73e96103/versions/v0.0.4/README.md) and [accepted README v0.0.5 archive](https://github.com/vixttha/Provenistem/blob/958c101e914486764ae33659c55ff4d7ba46c12e/versions/v0.0.5/README.md) document the separate README version line. The [acceptance and errata receipt](https://github.com/vixttha/Provenistem/blob/86eefcf9dc0637af7e6c290823e800f933ef0de3/evidence/v0.0.5/README.md) retains the conditional AC-24 visual-review limitation. The v0.0.4 candidate targets .15 and is historical. See the [canonical feature record](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/records/FEAT-000023.json) for .16 evidence.
 
 
 ## Branch library — entering .29
