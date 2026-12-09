@@ -1,0 +1,75 @@
+name: Authorized v0.0.2.32 publication
+on:
+  push:
+    branches: [release/v0.0.2.32-publication]
+    paths: ['.github/workflows/publish-qualified-032.yml']
+permissions:
+  contents: read
+concurrency:
+  group: authorized-publication-032
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'vixttha/Provenistem' && github.ref == 'refs/heads/release/v0.0.2.32-publication'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '9e0308b01b1276869eeb3021b748da3677ff4ce5'
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify exact authorized distribution and prepare retained archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '9e0308b01b1276869eeb3021b748da3677ff4ce5'
+          test "$(git rev-parse HEAD:packages/provenistem)" = 'd3d6f83e07169a5ef2df963958c0a30556b71523'
+          python -B audit/verify_current_licensing.py
+          python -B audit/prepare_distribution.py --output-dir "$RUNNER_TEMP/provenistem-032"
+          cd "$RUNNER_TEMP/provenistem-032"
+          sha256sum -c SHA256SUMS
+          printf '%s\n' '8574daf94f41ac54430533848ef5f3c87087001b3ee5cd06a11ebae529d4bfd1  provenistem-v0.0.2.32-basic.zip' '3ed4322ddad333b97b20925719a93f5b5518f14018bd24e9eb310702b4070f75  provenistem-v0.0.2.32-tools.zip' '41ecebb911c94e024a997eef5dc385641888781dab3704ee42f197fe79fcb3b8  provenistem-v0.0.2.32-full.zip' | sha256sum -c -
+      - name: Create draft, verify uploaded bytes, publish exact authorized version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: vixttha/Provenistem
+        run: |
+          set -euo pipefail
+          tag=v0.0.2.32
+          source='9e0308b01b1276869eeb3021b748da3677ff4ce5'
+          cd "$RUNNER_TEMP/provenistem-032"
+          if gh release view "$tag" --json isDraft >/dev/null 2>&1; then
+            echo 'Release already exists; stop rather than overwrite.'
+            exit 1
+          fi
+          remote_tag="$(git ls-remote --tags https://github.com/vixttha/Provenistem.git "refs/tags/$tag")"
+          if [ -n "$remote_tag" ]; then
+            test "$(printf '%s\n' "$remote_tag" | cut -f1)" = "$source"
+          fi
+          cat > "$RUNNER_TEMP/notes-032.md" <<'NOTES'
+          # Provenistem v0.0.2.32 — Adoption & Maintenance
+
+          Owner-authorized official stable distribution of the exact .32 production checkpoint. Supersedes .31 as latest, preserves .31 history. The included pre-publication documentation describes the earlier .31 state at qualification; this release receipt establishes current .32 authority. Active feature development remains retired. Choose Basic (25 files), Tools (28) or Full (35). Use the ZIP assets, not the automatic development-repository source archives. Verify SHA256SUMS and PREPARATION-RECEIPT.json. Install into a dedicated permanent Provenistem branch only with repository-owner authorization; review legacy differences and preserve records, views, Git ancestry and notices. Manual use needs no Python; optional tooling is qualified on Python 3.12.
+
+          Source: 9e0308b01b1276869eeb3021b748da3677ff4ce5
+          Manifest SHA-256: c1a5ce5626d35bac75690944dcd61399c28aa490747bf36bd52334f75d556c84
+          Production qualification: https://github.com/vixttha/Provenistem/actions/runs/48261438048
+          Authorization record: https://github.com/vixttha/Provenistem/issues/97
+
+          Scoped PolyForm Strict terms and preserved MIT rights apply as specified in the four package notices; no blanket commercial-use or redistribution grant. This release does not authorize migration of another repository or claim live adoption certification. Existing compatible pins may remain. Preparation receipt asserts technical integrity only.
+          NOTES
+          gh release create "$tag" --target "$source" --draft --title 'Provenistem v0.0.2.32' --notes-file "$RUNNER_TEMP/notes-032.md" provenistem-v0.0.2.32-basic.zip provenistem-v0.0.2.32-tools.zip provenistem-v0.0.2.32-full.zip SHA256SUMS PREPARATION-RECEIPT.json
+          mkdir "$RUNNER_TEMP/release-readback"
+          gh release download "$tag" --dir "$RUNNER_TEMP/release-readback" --pattern '*'
+          for f in provenistem-v0.0.2.32-basic.zip provenistem-v0.0.2.32-tools.zip provenistem-v0.0.2.32-full.zip SHA256SUMS PREPARATION-RECEIPT.json; do
+            cmp "$f" "$RUNNER_TEMP/release-readback/$f"
+          done
+          gh release edit "$tag" --draft=false --latest
+          gh release view "$tag" --json tagName,isDraft,isPrerelease,url,assets
+          test "$(gh api repos/vixttha/Provenistem/git/ref/tags/$tag --jq .object.sha)" = "$source"
+          echo 'AUTHORIZED_032_PUBLICATION_PASS'
