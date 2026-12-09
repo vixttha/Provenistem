@@ -4,9 +4,9 @@
 
 Provenistem is a standalone, repository-native Ideas & Features tracker for humans and coding agents. It preserves the reasoning behind a project, connects ideas to implemented features, and makes recorded progress easy to recover. Records belong to your project, not an AI service.
 
-**Product checkpoint: v0.0.2.30 — README & BNAI Documentation Refresh** · [Integration and exact qualification](https://github.com/vixttha/Provenistem/pull/90) · [Qualified .29 predecessor](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) · [Published releases](https://github.com/vixttha/Provenistem/releases)
+**Product checkpoint: v0.0.2.31 — Legacy Adoption & Publication Readiness** · [Qualification and acceptance](https://github.com/vixttha/Provenistem/issues/91) · [Stable .30 predecessor](https://github.com/vixttha/Provenistem/tree/5648ecf1581e5257f5dd862cd54b582239cea64e) · [Qualified .29 predecessor](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) · [Published releases](https://github.com/vixttha/Provenistem/releases)
 
-The owner designated this homepage refresh as product v0.0.2.30; README archive v0.0.6 and upstream README HQ versions are independent. Only documentation, matching version/manifest identity and compatibility evidence change. No new features, schema changes, automatic upgrade or official release. The .29 snapshot stays immutable.
+The .30 homepage refresh remains archived as README v0.0.6. The .31 maintenance candidate addresses demonstrated legacy adoption gaps and reproducible publication preparation; no record-model changes, automatic updater or official release. Both .29 and .30 snapshots stay immutable.
 
 [Browse a real example](#try-it-without-installing) · [Adopt in your project](#adopt-provenistem) · [For agents](#for-coding-agents) · [Verification](#engineering-assurance) · [BNAI branch tools](#bnai-branch-tools)
 
@@ -56,7 +56,7 @@ Ideas and Features are canonical JSON records. Features may link to originating 
 
 **Your first result:** identify why a feature exists and where its recorded implementation evidence lives. No installation required. [Browse ideas](https://github.com/vixttha/Provenistem/blob/7575fca1ffd5767a420e4a8679fbd2e0e93d3f2c/catalog/ideas/INDEX.md) · [Browse features](https://github.com/vixttha/Provenistem/blob/7575fca1ffd5767a420e4a8679fbd2e0e93d3f2c/catalog/features/INDEX.md)
 
-The canonical project catalog contains historical data and an older workspace package, not the current blank distribution. To validate the accepted blank starter in an authorized isolated checkout of the exact authorized .30 source identified by [PR #90](https://github.com/vixttha/Provenistem/pull/90), use Python 3.12 (the ordinary CI version), starting from the repository root:
+The canonical project catalog contains historical data and an older workspace package, not the current blank distribution. To validate the accepted blank starter in an authorized isolated checkout of the exact authorized source identified by [Issue #91](https://github.com/vixttha/Provenistem/issues/91), use Python 3.12 (the ordinary CI version), starting from the repository root:
 
 ```sh
 cd packages/provenistem
@@ -67,7 +67,7 @@ Expected exit code: 0. For a populated library use plain `check`, never remove r
 
 ## Adopt Provenistem
 
-Select the [matching authorized portable source](packages/provenistem/README.md) and its [distribution manifest](packages/provenistem/DISTRIBUTION-MANIFEST.json). The package and project catalog are distinct. A qualified checkpoint is not an official release or blanket permission to redistribute. Use the matching .30 manifest and planner together; compatible .29 installations need not upgrade for this documentation refresh.
+Select the [matching authorized portable source](packages/provenistem/README.md) and its [distribution manifest](packages/provenistem/DISTRIBUTION-MANIFEST.json). The package and project catalog are distinct. A qualified checkpoint is not an official release or blanket permission to redistribute. Use the matching .31 manifest and planner together; compatible existing installations need not upgrade solely for documentation.
 
 | Profile | Files | Use |
 | --- | ---: | --- |
@@ -81,7 +81,7 @@ Use one dedicated permanent installation branch (for example, `Provenistem`) in 
 python -B tools/adopter.py "HOST_LIBRARY_ROOT" --source "AUTHORIZED_SOURCE" --profile basic --expect-manifest-sha256 "EXPECTED_DIGEST"
 ```
 
-Run from the selected package root, replace placeholders with actual authorized values, and select the installed profile. Review local differences before applying changes. Keep the four legal files and prior rights intact. No new permanent branch is needed for ordinary compatible upgrades. [Exact adoption procedure](docs/ADOPTION.md) · [Upgrade and recovery](packages/provenistem/docs/ADOPTION.md#when-to-keep-a-pin-or-upgrade)
+Run from the selected package root, replace placeholders with actual authorized values, and select the installed profile. Review local differences before applying changes. Keep the four legal files and prior rights intact. No new permanent branch is needed for ordinary compatible upgrades. [Exact adoption procedure](docs/ADOPTION.md) · [Legacy catalog conversion](packages/provenistem/docs/ADOPTION.md#existing-permanent-branches-legacy-catalog-conversion) · [Upgrade and recovery](packages/provenistem/docs/ADOPTION.md#when-to-keep-a-pin-or-upgrade)
 
 ## For coding agents
 
@@ -102,6 +102,10 @@ The accepted .29 predecessor passed ordinary free GitHub-hosted Ubuntu and Windo
 
 These are exact source and synthetic fixture results, not independent external human/agent adoption, universal compatibility or live branch protection. Upgrade execution and local conflict resolution remain host-controlled. [Assurance and limits](docs/ENGINEERING-ASSURANCE.md) · [Final completion record](https://github.com/vixttha/Provenistem/issues/87#issuecomment-7538658277)
 
+## Publication preparation
+
+The development-only [archive preparer](audit/prepare_distribution.py) builds exact Basic, Tools and Full ZIPs from a verified checkout and reads back every member. Run `python -B audit/prepare_distribution.py --check` for a disposable rehearsal; the [publication guide](docs/ADOPTION.md#publication-preparation) explains local output and separate authorization. A successful rehearsal is not a release.
+
 ## Documentation and maintenance
 
 | Guide | Purpose |
@@ -112,7 +116,7 @@ These are exact source and synthetic fixture results, not independent external h
 | [Agent integration](docs/AGENT-INTEGRATION.md) · [Technical reference](docs/TECHNICAL-REFERENCE.md) | Agent routes, commands and formats |
 | [Engineering assurance](docs/ENGINEERING-ASSURANCE.md) · [Development](docs/DEVELOPMENT.md) | Qualification and maintenance |
 
-The .30 documentation checkpoint continues maintenance mode: reproduced defects, security, compatibility, necessary documentation and genuine adopter needs. [Version history](docs/VERSION-HISTORY.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues). Include the exact revision, platform, command and redacted diagnostics; keep sensitive records private. Future ideas are not shipped capabilities.
+The .31 maintenance checkpoint continues maintenance mode: reproduced defects, security, compatibility, necessary documentation and genuine adopter needs. [Version history](docs/VERSION-HISTORY.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues). Include the exact revision, platform, command and redacted diagnostics; keep sensitive records private. Future ideas are not shipped capabilities.
 
 ### Licensing and ecosystem
 

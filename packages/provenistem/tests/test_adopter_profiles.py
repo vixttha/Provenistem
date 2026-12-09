@@ -1677,5 +1677,69 @@ class AdopterProfiles(unittest.TestCase):
         self.assertEqual(result.stderr, "")
 
 
+    def test_031_schema_less_legacy_catalog_preserves_custom_views_and_records(self):
+        # Synthetic catalog-only shape observed in adopter census; no actual host
+        # record text, private data, license grant or live migration.
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            (self.host / section / "schema/v1" / (kind + ".schema.json")).unlink()
+            (self.host / section / "INDEX.md").write_bytes(
+                ("# Custom " + section + " navigation\\n").encode("utf-8"))
+        self.put("ideas", self.example("idea"))
+        feature = self.example("feature")
+        feature["idea_ids"] = ["IDEA-000001"]
+        self.put("features", feature)
+        (self.host / "README.md").write_bytes(b"# Host-owned catalog\\n")
+        (self.host / "owner.txt").write_bytes(b"preserve local material\\n")
+        def snapshot():
+            return {p.relative_to(self.host).as_posix(): p.read_bytes()
+                    for p in self.host.rglob("*") if p.is_file()}
+        before = snapshot()
+        plan = adopter.plan(ROOT, self.host, "basic")
+        self.assertFalse(plan["writes"])
+        self.assertEqual(snapshot(), before)
+        actions = {row["path"]: row["action"] for row in plan["entries"]}
+        for section, kind in (("ideas", "idea"), ("features", "feature")):
+            self.assertEqual(actions[f"{section}/INDEX.md"], "KEEP_HOST")
+            self.assertEqual(actions[f"{section}/schema/v1/{kind}.schema.json"], "ADD")
+        self.assertEqual(actions["README.md"], "REVIEW_LOCAL_DIFFERENCE")
+        self.assertEqual(actions[adopter.MANIFEST], "ADD")
+        # Explicit fixture-only copy of absent paths; never a general upgrader.
+        for path, action in actions.items():
+            if action == "ADD":
+                dest = self.host / path
+                self.assertFalse(dest.exists())
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes((ROOT / path).read_bytes())
+        for path, raw in before.items():
+            self.assertEqual((self.host / path).read_bytes(), raw)
+        self.assertEqual(library.validate(self.host)[0], [])
+        preserved = snapshot()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(library.run(self.host, "check"), 1)
+        self.assertIn("stale or missing", output.getvalue())
+        self.assertEqual(snapshot(), preserved)
+        for section in ("ideas", "features"):
+            (self.host / section / "LEGACY-INDEX.md").write_bytes(
+                before[f"{section}/INDEX.md"])
+        # Authorized derived-index regeneration only after preserving custom views.
+        self.assertEqual(library.run(self.host, "build"), 0)
+        self.assertEqual(library.run(self.host, "check"), 0)
+        for path, raw in before.items():
+            if path.endswith("/INDEX.md"):
+                self.assertEqual((self.host / path.replace("INDEX.md", "LEGACY-INDEX.md")).read_bytes(), raw)
+            else:
+                self.assertEqual((self.host / path).read_bytes(), raw)
+        stable = snapshot()
+        repeat = adopter.plan(ROOT, self.host, "basic")
+        self.assertEqual(repeat["writes"], False)
+        self.assertEqual(snapshot(), stable)
+        repeated = {row["path"]: row["action"] for row in repeat["entries"]}
+        self.assertEqual(repeated[adopter.MANIFEST], "SAME")
+        self.assertEqual(repeated["README.md"], "REVIEW_LOCAL_DIFFERENCE")
+        self.assertNotIn("ADD", repeated.values())
+        self.assertEqual(library.run(self.host, "build"), 0)
+        self.assertEqual(snapshot(), stable)
+
+
 if __name__ == "__main__":
     unittest.main()

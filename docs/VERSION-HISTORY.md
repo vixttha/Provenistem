@@ -8,7 +8,8 @@ The historical ledger below preserves the refs entering .29 and records the subs
 
 | Product checkpoint | Change | Exact source |
 | --- | --- | --- |
-| v0.0.2.30 | Owner-designated README and BNAI documentation refresh; no new capabilities; matching package version identity and compatibility replay | [PR #90 qualification and integration](https://github.com/vixttha/Provenistem/pull/90) |
+| v0.0.2.31 | Legacy adoption and publication readiness; [exact qualification/acceptance](https://github.com/vixttha/Provenistem/issues/91) | Pending integration |
+| v0.0.2.30 | Owner-designated README and BNAI documentation refresh; no new capabilities; matching package version identity and compatibility replay | [`5648ecf1581e5257f5dd862cd54b582239cea64e`](https://github.com/vixttha/Provenistem/tree/5648ecf1581e5257f5dd862cd54b582239cea64e) · [PR #90](https://github.com/vixttha/Provenistem/pull/90) |
 | v0.0.2.29 | Repository and ecosystem hygiene; [exact acceptance status](https://github.com/vixttha/Provenistem/issues/87) | [`52791f795f006661749ca348c0aa27d2808d6498`](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) |
 | v0.0.2.28 | Practical human and agent usability | [`e3586df8c15bf9788cb171911ece3232ffddf393`](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) |
 | v0.0.2.27 | Deep core simplification | [`bd92f75837ae3321531886ca5b568102d349606e`](https://github.com/vixttha/Provenistem/tree/bd92f75837ae3321531886ca5b568102d349606e) |

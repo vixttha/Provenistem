@@ -57,6 +57,9 @@ jobs:
         run: |
           python -B examples/check_walkthrough.py packages/provenistem
           python -B examples/check_adoption.py packages/provenistem
+      - name: Prepare and verify disposable publication ZIP profiles
+        working-directory: .
+        run: python -B audit/prepare_distribution.py --check
       - name: Verify the checkout stayed clean
         shell: bash
         run: test -z "$(git status --porcelain)"

@@ -37,3 +37,11 @@ Use the authoritative portable [browser procedure](../packages/provenistem/docs/
 ## Fresh-session agent adoption (.24)
 
 Start with the [agent quickstart](../packages/provenistem/LIBRARY-AGENT-GUIDE.md#agent-quickstart). Read the task-specific adoption procedure only when installing or upgrading. For problems see [recovery](../packages/provenistem/docs/ADOPTION.md#recovery). Synthetic qualification does not establish a genuine external witness.
+
+## Legacy catalog branches
+
+Use the [portable legacy conversion route](../packages/provenistem/docs/ADOPTION.md#existing-permanent-branches-legacy-catalog-conversion). Preserve the actual permanent branch and records. Missing manifest or schema is not a version identity; customized indexes are host material, not disposable data.
+
+## Publication preparation
+
+From a clean, exact qualified source checkout, run `python -B audit/prepare_distribution.py --check`. The ordinary validation workflow runs this temporary, local-only rehearsal on Ubuntu and Windows. To retain a locally prepared set, use `python -B audit/prepare_distribution.py --output-dir NEW_DIRECTORY_OUTSIDE_CHECKOUT` with an absent directory under an existing parent. The output contains three ZIP profiles, SHA256SUMS and PREPARATION-RECEIPT.json. Verify each checksum and source commit/tree against the selected source; the receipt is technical evidence, not a signature or distribution authorization. Do not upload artifacts or publish a release without separate exact-revision authorization under the existing license scope. Preserve the four notices in every profile. The basic profile needs no Python to use; the development archive preparer needs Python and Git. Do not publish development audit files, private catalogs or full repository snapshots as the portable package.
