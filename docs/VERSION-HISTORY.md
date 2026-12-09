@@ -4,7 +4,8 @@
 
 | Product checkpoint | Change | Exact source |
 | --- | --- | --- |
-| v0.0.2.27 | Deep core simplification — see exact status receipt | [Issue #83](https://github.com/vixttha/Provenistem/issues/83) |
+| v0.0.2.28 | Practical human and agent usability — see exact status receipt | [Issue #85](https://github.com/vixttha/Provenistem/issues/85) |
+| v0.0.2.27 | Deep core simplification — accepted | [Snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.27), [receipt](https://github.com/vixttha/Provenistem/issues/83#issuecomment-7534773947) |
 | v0.0.2.26 | Core simplification and maintenance — accepted | [Snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.26), [receipt](https://github.com/vixttha/Provenistem/issues/80#issuecomment-7534128179) |
 | v0.0.2.25 | Core stabilization and ecosystem consolidation — accepted | [Integrated snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.25), [PR #78](https://github.com/vixttha/Provenistem/pull/78) |
 | v0.0.2.24 | Human and agent adoption readiness — revised accepted scope | [Integrated and qualified snapshot](https://github.com/vixttha/Provenistem/tree/a053962a62779a4aefe7252228043078596a0097) |

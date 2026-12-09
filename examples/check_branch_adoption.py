@@ -95,7 +95,7 @@ def select(source, source_sha, expected_digest, profile):
     raw = (source / MANIFEST).read_bytes()
     require(digest(raw) == expected_digest, "manifest digest mismatch")
     value = json.loads(raw)
-    require(value["version"] == "v0.0.2.27", "expected .27 manifest identity")
+    require(value["version"] == "v0.0.2.28", "expected .28 manifest identity")
     count, groups = PROFILES[profile]
     selected = {MANIFEST: raw}
     rows = [row for row in value["files"] if row["group"] in groups]
@@ -295,10 +295,24 @@ class Rehearsal(unittest.TestCase):
             data = (json.dumps(value, indent=2) + "\n").encode("utf-8")
             (dest / path).write_bytes(data)
             records["library/" + path] = data
-        validate(self.source, dest, "build")
-        validate(self.source, dest, "check")
+        # Browser-style manual index construction: use starter table and records,
+        # not the product generator. Optional check below verifies the result.
         for section in ("ideas", "features"):
-            records["library/" + section + "/INDEX.md"] = (dest / section / "INDEX.md").read_bytes()
+            singular = "idea" if section == "ideas" else "feature"
+            ident = "IDEA-000001" if section == "ideas" else "FEAT-000001"
+            row = json.loads(records["library/" + section + "/records/" + ident + ".json"])
+            path = dest / section / "INDEX.md"
+            title = row["title"]
+            implementation = row["implementation_status"].replace("_", r"\_")
+            line = f"| [{ident}](records/{ident}.json) | {title} | {row['lifecycle_status']} | {implementation} |\n"
+            prior = path.read_text(encoding="utf-8")
+            prior = prior.replace(f"No canonical {singular} records yet.",
+                                  f"Generated from canonical {singular} records.")
+            path.write_bytes((prior + line).encode("utf-8"))
+            records["library/" + section + "/INDEX.md"] = path.read_bytes()
+        validate(self.source, dest, "check")
+        self.assertNotIn("tools/library.py", self.selected())
+        print("USABILITY_MANUAL_RECORDS_PASS", "synthetic Basic copy; manual record/index construction")
         # The fixture explicitly authorizes derived-index edits after copy.
         new = self.host.commit(installed, records)
         run_git(self.host.repo, "update-ref", TARGET, new, installed)
@@ -310,6 +324,7 @@ class Rehearsal(unittest.TestCase):
         self.assertEqual(feature["idea_ids"], ["IDEA-000001"])
         self.assertIn(b"records/IDEA-000001.json", records["library/ideas/INDEX.md"])
         self.assertIn(b"records/FEAT-000001.json", records["library/features/INDEX.md"])
+        print("USABILITY_AGENT_PREVIEW_READBACK_PASS", "same-agent synthetic guarded ref and canonical record readback")
 
     def test_preserve_existing_host(self):
         dest = self.root / "existing"

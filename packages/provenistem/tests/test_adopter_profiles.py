@@ -1666,6 +1666,16 @@ class AdopterProfiles(unittest.TestCase):
             with self.subTest(profile=profile):
                 self.assert_manifest_blocked(source, profile=profile)
 
+    def test_028_planner_help_explains_profiles_without_writes(self):
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/adopter.py"),
+                                 "--help"], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for text in ("Read-only plan", "Basic 25", "Tools 28", "Full 35"):
+            self.assertIn(text, " ".join(result.stdout.split()))
+        self.assertEqual(result.stderr, "")
+
 
 if __name__ == "__main__":
     unittest.main()

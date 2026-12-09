@@ -114,7 +114,7 @@ def load_manifest(source, expected_sha256=None):
         raise ValueError("invalid distribution manifest fields")
     if (value["schema"], value["product"], value["version"], value["manifest_path"],
             value["digest_algorithm"]) != (
-            MANIFEST_SCHEMA, "Provenistem", "v0.0.2.27", MANIFEST, "sha256"):
+            MANIFEST_SCHEMA, "Provenistem", "v0.0.2.28", MANIFEST, "sha256"):
         raise ValueError("unsupported distribution manifest identity")
     profiles = value["profiles"]
     if (not isinstance(profiles, dict) or
@@ -395,11 +395,15 @@ def verified_plan(source, destination, profile="auto", expected_sha256=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     epilog="Read-only plan; never installs or overwrites. "
+                                            "Basic 25 (manual), Tools 28, Full 35 files. "
+                                            "Use the matching pinned source and manifest. "
+                                            "See docs/ADOPTION.md for recovery.")
     parser.add_argument("destination", type=Path, help="chosen host library directory")
     parser.add_argument("--source", type=Path, default=library.ROOT)
     parser.add_argument("--profile", choices=PROFILES, default="auto",
-                        help="source copy profile (default: detect optional groups)")
+                        help="basic: manual; tools: optional helpers; full: tests; auto: detect groups")
     parser.add_argument("--expect-manifest-sha256", help="trusted exact manifest digest (optional)")
     args = parser.parse_args(argv)
     try:

@@ -257,6 +257,9 @@ def verify():
     verify_previous_manifest_base(source_before, "2aa12630ec6220907118c111bdea0bf16fad2258",
                                   "2c37d5632b6d3643d82e40520558f321a53ce750",
                                   "26", "49c36815709a519c3ac96e23c76b3f50706ebd7a21b08b7285169c21988a5b80")
+    verify_previous_manifest_base(source_before, "bd92f75837ae3321531886ca5b568102d349606e",
+                                  "0596b2434b6e11502660fbc75a811bb3fa802fe1",
+                                  "27", "f5a64230a8fc3c3e4ab38fcf824e891b15aaa6174db24c3664cb45305474d356")
     verify_historical_rights_anchors()
     consumer = run_python(ROOT / "examples/check_adoption.py", SOURCE)
     require(consumer.returncode == 0 and "Clean consumer adoption passed" in consumer.stdout,
