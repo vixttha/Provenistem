@@ -1,8 +1,8 @@
 {
   "readme_version": "v0.0.6",
-  "status": "owner_approved_pending_qualification",
+  "status": "integrated_candidate_qualified",
   "product_version": "v0.0.2.30",
-  "product_source": "48f470b906eee21e18828707bd8e30eefee80893",
+  "product_source": "5648ecf1581e5257f5dd862cd54b582239cea64e",
   "homepage_candidate": "48f470b906eee21e18828707bd8e30eefee80893",
   "readme_hq_product_source": "87f61d20778dd6acd7e5d3b135225d25872f8441",
   "readme_hq_homepage_source": "1f2bd364b698f9f144500a6be3dc937714105e41",
@@ -61,7 +61,7 @@
     "map-each-claim-to-the-check-that-can-reproduce-it"
   ],
   "archive_link_context": "Root-relative links converted to exact candidate blob links for the archive.",
-  "verification": "Owner approved README design and designated v0.0.2.30; exact revised product candidate qualification pending. Earlier .29 evidence retained; no official release.",
+  "verification": "All four exact candidate workflows passed; integrated tree equals qualified tree. Production push workflows started; consult live results. Snapshot v0.0.2.30 retained. No official release.",
   "workspace_sources": [
     {
       "name": "Provenistem",
@@ -99,5 +99,16 @@
       "path": "README.md"
     }
   ],
-  "predecessor_source": "52791f795f006661749ca348c0aa27d2808d6498"
+  "predecessor_source": "52791f795f006661749ca348c0aa27d2808d6498",
+  "integration_commit": "5648ecf1581e5257f5dd862cd54b582239cea64e",
+  "qualification_runs": [
+    48225257171,
+    48225257180,
+    48225257176,
+    48225257322
+  ],
+  "production_runs": [
+    48226233707,
+    48226233718
+  ]
 }

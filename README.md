@@ -1,8 +1,8 @@
 # Provenistem — README HQ
 
-## Current product documentation synchronization
+## Historical .29 product documentation synchronization
 
-**Integrated product:** [v0.0.2.29](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498). [Production validation](https://github.com/vixttha/Provenistem/actions/runs/48215661241) is the authoritative run status. The exact merged tree passed pre-integration qualification on both operating systems. The blank portable package is its `packages/provenistem/` subtree. Basic / Tools / Full inventories remain 25 / 28 / 35. Canonical project records remain separate.
+**Historical integrated product:** [v0.0.2.29](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498). [Production validation](https://github.com/vixttha/Provenistem/actions/runs/48215661241) is the authoritative run status. The exact merged tree passed pre-integration qualification on both operating systems. The blank portable package is its `packages/provenistem/` subtree. Basic / Tools / Full inventories remain 25 / 28 / 35. Canonical project records remain separate.
 
 **Integration receipt:** [PR #88](https://github.com/vixttha/Provenistem/pull/88) merged the initial qualified .29 tree; [PR #89](https://github.com/vixttha/Provenistem/pull/89) finalized the same version's documentation. [Issue #87](https://github.com/vixttha/Provenistem/issues/87) records the repository and ecosystem hygiene, exact qualification and post-integration work. [v0.0.2.28](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) remains the prior historical source. No published release or genuine external adoption is asserted.
 
@@ -13,13 +13,13 @@
 
 ## Owner-approved v0.0.2.30 documentation checkpoint
 
-The owner approved README v0.0.6 and designated the documentation refresh product v0.0.2.30. [PR #90](https://github.com/vixttha/Provenistem/pull/90) records the exact candidate, qualification and integration state. The .29 source remains the historical integrated predecessor; the .30 portable identity aligns with the new checkpoint. No features, schemas or licenses change. No official release is asserted.
+The owner approved README v0.0.6 and designated the documentation refresh product v0.0.2.30. [PR #90](https://github.com/vixttha/Provenistem/pull/90) records the exact candidate, qualification and integration state. [Integrated .30 snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.30) is pinned at `5648ecf1581e5257f5dd862cd54b582239cea64e`. All four candidate workflows passed and the merged tree matches the qualified tree. [Production portable validation](https://github.com/vixttha/Provenistem/actions/runs/48226233707) and [engineering laws](https://github.com/vixttha/Provenistem/actions/runs/48226233718) report actual post-merge status. The .29 source remains the historical integrated predecessor; the .30 portable identity aligns with the new checkpoint. No features, schemas or licenses change. No official release is asserted.
 
 ## Current README HQ authoring guidance
 
 - Upstream product source: [v0.0.7](https://github.com/vixttha/README-HQ/tree/87f61d20778dd6acd7e5d3b135225d25872f8441); homepage and agent guidance: [v0.0.7.1](https://github.com/vixttha/README-HQ/tree/1f2bd364b698f9f144500a6be3dc937714105e41). No published upstream package was observed; source references updated, full installation deferred.
 - [Agent entry point](AGENTS.md) · [Pinned technique index](https://github.com/vixttha/README-HQ/blob/f88087c64562fef0e9bd4064d64af2a8958df3c6/catalog/index.json).
-- [Provenistem README v0.0.6 working draft](versions/v0.0.6/README.md) targets the owner-designated .30 checkpoint; owner-approved design, exact qualification and homepage integration pending.
+- [Provenistem README v0.0.6 integrated archive](versions/v0.0.6/README.md) targets the owner-designated .30 checkpoint; owner-approved design, candidate qualification passed and homepage integrated; production CI tracked separately.
 
 ## Project-local BNAI workspaces
 
