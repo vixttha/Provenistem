@@ -4,7 +4,9 @@
 
 Provenistem is a standalone, repository-native Ideas & Features tracker for humans and coding agents. It preserves the reasoning behind a project, connects ideas to implemented features, and makes recorded progress easy to recover. Records belong to your project, not an AI service.
 
-**Stable product source: [v0.0.2.29](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498)** · Repository & Ecosystem Hygiene · [Acceptance](https://github.com/vixttha/Provenistem/issues/87) · [Published releases](https://github.com/vixttha/Provenistem/releases)
+**Product checkpoint: v0.0.2.30 — README & BNAI Documentation Refresh** · [Integration and exact qualification](https://github.com/vixttha/Provenistem/pull/90) · [Qualified .29 predecessor](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) · [Published releases](https://github.com/vixttha/Provenistem/releases)
+
+The owner designated this homepage refresh as product v0.0.2.30; README archive v0.0.6 and upstream README HQ versions are independent. Only documentation, matching version/manifest identity and compatibility evidence change. No new features, schema changes, automatic upgrade or official release. The .29 snapshot stays immutable.
 
 [Browse a real example](#try-it-without-installing) · [Adopt in your project](#adopt-provenistem) · [For agents](#for-coding-agents) · [Verification](#engineering-assurance) · [BNAI branch tools](#bnai-branch-tools)
 
@@ -54,7 +56,7 @@ Ideas and Features are canonical JSON records. Features may link to originating 
 
 **Your first result:** identify why a feature exists and where its recorded implementation evidence lives. No installation required. [Browse ideas](https://github.com/vixttha/Provenistem/blob/7575fca1ffd5767a420e4a8679fbd2e0e93d3f2c/catalog/ideas/INDEX.md) · [Browse features](https://github.com/vixttha/Provenistem/blob/7575fca1ffd5767a420e4a8679fbd2e0e93d3f2c/catalog/features/INDEX.md)
 
-The canonical project catalog contains historical data and an older workspace package, not the current blank distribution. To validate the accepted blank starter in an authorized isolated checkout of [the exact .29 source](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498), use Python 3.12 (the ordinary CI version), starting from the repository root:
+The canonical project catalog contains historical data and an older workspace package, not the current blank distribution. To validate the accepted blank starter in an authorized isolated checkout of the exact authorized .30 source identified by [PR #90](https://github.com/vixttha/Provenistem/pull/90), use Python 3.12 (the ordinary CI version), starting from the repository root:
 
 ```sh
 cd packages/provenistem
@@ -65,7 +67,7 @@ Expected exit code: 0. For a populated library use plain `check`, never remove r
 
 ## Adopt Provenistem
 
-Select the [matching authorized portable source](packages/provenistem/README.md) and its [distribution manifest](packages/provenistem/DISTRIBUTION-MANIFEST.json). The package and project catalog are distinct. The .29 checkpoint is qualified source, not an official .29 release or blanket permission to redistribute.
+Select the [matching authorized portable source](packages/provenistem/README.md) and its [distribution manifest](packages/provenistem/DISTRIBUTION-MANIFEST.json). The package and project catalog are distinct. A qualified checkpoint is not an official release or blanket permission to redistribute. Use the matching .30 manifest and planner together; compatible .29 installations need not upgrade for this documentation refresh.
 
 | Profile | Files | Use |
 | --- | ---: | --- |
@@ -89,7 +91,7 @@ Read the [agent quickstart](packages/provenistem/LIBRARY-AGENT-GUIDE.md#agent-qu
 
 ## Engineering assurance
 
-The accepted .29 source passed ordinary free GitHub-hosted Ubuntu and Windows qualification.
+The accepted .29 predecessor passed ordinary free GitHub-hosted Ubuntu and Windows qualification. These historical receipts remain exact .29 evidence; see [PR #90](https://github.com/vixttha/Provenistem/pull/90) and its actual checks for .30 qualification.
 
 | Check | Observed evidence |
 | --- | --- |
@@ -110,7 +112,7 @@ These are exact source and synthetic fixture results, not independent external h
 | [Agent integration](docs/AGENT-INTEGRATION.md) · [Technical reference](docs/TECHNICAL-REFERENCE.md) | Agent routes, commands and formats |
 | [Engineering assurance](docs/ENGINEERING-ASSURANCE.md) · [Development](docs/DEVELOPMENT.md) | Qualification and maintenance |
 
-The .29 product is in maintenance mode: reproduced defects, security, compatibility, necessary documentation and genuine adopter needs. [Version history](docs/VERSION-HISTORY.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues). Include the exact revision, platform, command and redacted diagnostics; keep sensitive records private. Future ideas are not shipped capabilities.
+The .30 documentation checkpoint continues maintenance mode: reproduced defects, security, compatibility, necessary documentation and genuine adopter needs. [Version history](docs/VERSION-HISTORY.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues). Include the exact revision, platform, command and redacted diagnostics; keep sensitive records private. Future ideas are not shipped capabilities.
 
 ### Licensing and ecosystem
 

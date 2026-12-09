@@ -4,7 +4,7 @@
     {
       "group": "basic",
       "path": "LIBRARY-AGENT-GUIDE.md",
-      "sha256": "ef670d3dbfe05e115f45c3182e939e41cd7b65aeebf00230b3dd1bb13738f77e",
+      "sha256": "fe94a25434ae96437957890055b31a5e8d496fef189595bc13f76d58936cd04f",
       "size_bytes": 84196
     },
     {
@@ -34,14 +34,14 @@
     {
       "group": "basic",
       "path": "README.md",
-      "sha256": "209131a81dd93f14c7d7fbb06012320689fd7e4bfbbbdaecef7777dc1f634311",
+      "sha256": "eec2e1fdf36f7ec70a0cc9e7a67d11e6c60b95122d28728cf758f19ead2cd7b9",
       "size_bytes": 34634
     },
     {
       "group": "basic",
       "path": "docs/ADOPTION.md",
-      "sha256": "e41b8d57539de3060e5234a11738895898bea01c73bd9a88f9da53379ad134a8",
-      "size_bytes": 22931
+      "sha256": "3e96e56099dd1c8adfecd546f5a257d075628a063e6fab0fbccacbe6da4bbf92",
+      "size_bytes": 23003
     },
     {
       "group": "basic",
@@ -190,7 +190,7 @@
     {
       "group": "tools",
       "path": "tools/adopter.py",
-      "sha256": "9cd1908d5a97a2ce15598e8f467725c0e1ffc74f49616a81d6fc189a5f6c7c9f",
+      "sha256": "75c0a4de40d4b955d5dc5d4d5ba99d71c3fb5e9e0aff02080edd42de1395ba8d",
       "size_bytes": 20085
     },
     {
@@ -214,5 +214,5 @@
     "tools": 28
   },
   "schema": "provenistem/distribution-manifest/v1",
-  "version": "v0.0.2.29"
+  "version": "v0.0.2.30"
 }
