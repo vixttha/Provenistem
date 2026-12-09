@@ -2,6 +2,10 @@
 
 Provenistem is a standalone, repository-native Ideas & Features tracker for humans and agents. This branch contains the project's own canonical records and historical workspace evidence. It is not the current portable distribution.
 
+## Current checkpoint routing
+
+The owner designated v0.0.2.30 as a documentation and BNAI homepage refresh. [PR #90](https://github.com/vixttha/Provenistem/pull/90) records exact qualification and integration; use its actual merged source only after acceptance, otherwise retain the qualified .29 pin. The .30 package has matching version identity and no new features or schema changes. The .29 links below are immutable predecessor evidence, not a claim that .29 remains the latest after #90 integrates. Catalog records and embedded historical package are unchanged.
+
 ## Authoritative locations
 
 - [Project catalog](catalog/README.md): owner-controlled Ideas and Features records.
