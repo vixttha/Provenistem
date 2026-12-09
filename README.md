@@ -2,7 +2,7 @@
 
 Official product: [v0.0.2.32](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32). This is the populated registry instance, separate from the product release. Template: [exact v0.0.1 revision](https://github.com/vixttha/Provenistem/tree/7bb88cc378a530a9c779c05cb956373cf195fc64).
 
-19 public installations, 527 canonical record paths observed on 2026-12-09; prior migration ledger additionally records four private installations and 17 records (23 / 544 total at migration). Private identities and contents stay private. All 19 public packages match the .32 source apart from project-owned README or index differences. The individual public migration checks are historical, not freshly rerun.
+19 public installations, 527 canonical record paths observed on 2026-12-09; four known private installations were also rechecked by exact package blob comparison and record counts: 17 record paths (23 / 544 total observed and at migration). Private identities and contents stay private. All 19 public packages match the .32 source apart from project-owned README or index differences. The individual public migration checks are historical, not freshly rerun.
 
 [Registry JSON](state/registry.json) · [Record path and blob inventory](state/records.json) · [Agent contract](AGENTS.md) · [Verification](docs/verification.md) · [Permanent handoff](https://github.com/vixttha/Provenistem/issues/97)
 

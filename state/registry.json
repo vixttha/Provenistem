@@ -449,7 +449,11 @@
     "installations": 4,
     "canonical_record_instances_at_migration": 17,
     "version_at_migration": "v0.0.2.32",
-    "evidence_status": "previous migration ledger only; private host details remain in their repositories; not freshly rechecked"
+    "evidence_status": "fresh read-only exact package blob comparison of all four known private canonical installations; 17 current record paths counted; private refs and contents remain in their repositories; no new runtime qualification",
+    "installations_rechecked": 4,
+    "canonical_record_instances_observed": 17,
+    "version_observed": "v0.0.2.32",
+    "observed_on": "2026-12-09"
   },
   "migration_summary": {
     "installations": 23,
@@ -463,7 +467,7 @@
     "Public inventory covers the 19 named public installations in the handoff, not a fresh census of all 87 repositories.",
     "Package comparison found only project README and/or generated index differences; this does not re-run historical host qualifications.",
     "No independent pre/post migration byte audit in this session; preservation is reported by the historical ledger.",
-    "Private identifiers, refs and record contents excluded. No current private-host verification.",
+    "Private identifiers, refs and record contents excluded. Fresh aggregate package and count checks only; no private runtime qualification.",
     "Historical Governance fixture excluded; unknown embedded installations and undocumented ideas cannot be ruled out."
   ]
 }
