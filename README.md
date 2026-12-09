@@ -5,9 +5,9 @@ Provenistem is a standalone, repository-native Ideas & Features tracker for huma
 ## Authoritative locations
 
 - [Project catalog](catalog/README.md): owner-controlled Ideas and Features records.
-- [Integrated v0.0.2.28 source](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393/packages/provenistem): exact merged product tree; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48192714189) is the authoritative run status.
-- [Integration PR #86](https://github.com/vixttha/Provenistem/pull/86) and [completion issue #85](https://github.com/vixttha/Provenistem/issues/85): practical human and agent usability, actual post-integration checks, and residual evidence. [Prior v0.0.2.27 source](https://github.com/vixttha/Provenistem/tree/bd92f75837ae3321531886ca5b568102d349606e) remains historical.
-- [Integrated guide](https://github.com/vixttha/Provenistem/blob/e3586df8c15bf9788cb171911ece3232ffddf393/packages/provenistem/LIBRARY-AGENT-GUIDE.md): matching operational orientation.
+- [Integrated v0.0.2.29 source](https://github.com/vixttha/Provenistem/tree/97544e918a6d4912560bd89d6198c0b6ca174b98/packages/provenistem): exact merged product tree; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48214161146) is the authoritative run status.
+- [Integration PR #88](https://github.com/vixttha/Provenistem/pull/88) and [completion issue #87](https://github.com/vixttha/Provenistem/issues/87): repository and ecosystem hygiene, actual post-integration checks, and residual evidence. [Prior v0.0.2.28 source](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) remains historical.
+- [Integrated guide](https://github.com/vixttha/Provenistem/blob/97544e918a6d4912560bd89d6198c0b6ca174b98/packages/provenistem/LIBRARY-AGENT-GUIDE.md): matching operational orientation.
 
 The package subtree retained on this catalog branch is the earlier v0.0.2 workspace copy, not a current distribution. Its files and licenses remain preserved as historical material. Do not install from that stale subtree, infer release membership from catalog records, or synchronize package files over host-owned records.
 
@@ -23,4 +23,4 @@ Resolve the actual canonical branch and this entrypoint at the exact commit befo
 
 [v0.0.2](https://github.com/vixttha/Provenistem/tree/v0.0.2) and [v0.0.1](https://github.com/vixttha/Provenistem/tree/v0.0.1) remain historical sources. Retain canonical evidence and previous version receipts. This orientation update does not change catalog records or assert a new release.
 
-The exact .28 tree passed pre-integration qualification on Ubuntu and Windows. Genuine external adoption witnesses remain separate, unperformed evidence; no canonical Feature status is promoted by this orientation. No publication or adopter upgrade is inferred.
+The exact .29 tree passed pre-integration qualification on Ubuntu and Windows. Genuine external adoption witnesses remain separate, unperformed evidence; no canonical Feature status is promoted by this orientation. No publication or adopter upgrade is inferred.

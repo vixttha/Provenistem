@@ -77,7 +77,7 @@ This is the project's canonical catalog, not the current portable distribution. 
 
 ## Update the catalog
 
-Canonical JSON and existing schemas are authoritative. The 22 Idea and 26 Feature identities and both existing plain-ID indexes remain unchanged during .29 orientation reconciliation. Use the embedded matching v0.0.2 validator for this historical workspace; the independent compatibility check exercises the current helper against a disposable copy without upgrading the embedded starter. Do not replace records, schemas or licenses to make a newer tool pass.
+Canonical JSON and existing schemas are authoritative. The 22 Idea and 26 Feature identities and both existing plain-ID indexes remain unchanged during .29 orientation reconciliation. Use the embedded matching v0.0.2 validator for this historical workspace; the [independent .29 compatibility check](https://github.com/vixttha/Provenistem/actions/runs/48213596431) passed on both public operating systems (exact candidate b4ffd5fca95940553cc236b108aa1686e001e839, identical accepted product tree), exit 0 with 22 Ideas and 26 Features in a disposable copy. The one-time check did not upgrade the embedded starter and is not a new recurring requirement. Do not replace records, schemas or licenses to make a newer tool pass.
 
 ```sh
 python -B packages/provenistem/tools/library.py check --root catalog

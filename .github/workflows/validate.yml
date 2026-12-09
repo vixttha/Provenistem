@@ -37,37 +37,6 @@ jobs:
       - name: Validate project catalog and generated indexes
         working-directory: .
         run: python packages/provenistem/tools/library.py check --root catalog
-      - name: Compare exact .29 helper on disposable catalog
-        working-directory: .
-        continue-on-error: true
-        shell: bash
-        run: |
-          python -B - <<'PY'
-          import pathlib, shutil, subprocess, sys, tempfile
-          revision = "b4ffd5fca95940553cc236b108aa1686e001e839"
-          with tempfile.TemporaryDirectory() as temp:
-              root = pathlib.Path(temp)
-              source = root / "source"
-              source.mkdir()
-              subprocess.run(["git", "init", "-q", str(source)], check=True)
-              subprocess.run(["git", "-C", str(source), "fetch", "-q", "--no-tags", "--depth=1",
-                              "https://github.com/vixttha/Provenistem.git", revision], check=True)
-              got = subprocess.check_output(["git", "-C", str(source), "rev-parse", "FETCH_HEAD"], text=True).strip()
-              assert got == revision
-              helper = root / "library.py"
-              helper.write_bytes(subprocess.check_output(["git", "-C", str(source), "show",
-                                                           revision + ":packages/provenistem/tools/library.py"]))
-              dest = root / "catalog"
-              shutil.copytree("catalog", dest)
-              before = {p.relative_to(dest).as_posix(): p.read_bytes() for p in dest.rglob("*") if p.is_file()}
-              result = subprocess.run([sys.executable, "-B", str(helper), "check", "--root", str(dest)])
-              after = {p.relative_to(dest).as_posix(): p.read_bytes() for p in dest.rglob("*") if p.is_file()}
-              assert before == after, "read-only check mutated catalog"
-              print("CURRENT_CATALOG_COMPATIBILITY", revision, "exit", result.returncode,
-                    "records", len(list((dest/"ideas/records").glob("*.json"))),
-                    len(list((dest/"features/records").glob("*.json"))), flush=True)
-              raise SystemExit(result.returncode)
-          PY
       - name: Verify the checkout stayed clean
         shell: bash
         run: test -z "$(git status --porcelain)"
