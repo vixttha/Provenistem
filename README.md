@@ -1,5 +1,9 @@
 # Veraphify for Provenistem
 
+## Latest integrated product checkpoint
+
+[Provenistem v0.0.2.31](https://github.com/vixttha/Provenistem/tree/v0.0.2.31) is integrated at `e7b82f8bed195b177ee0f447acdda0aee3e2ac37` via [PR #92](https://github.com/vixttha/Provenistem/pull/92). All four candidate qualification workflows passed; consult [production portable validation](https://github.com/vixttha/Provenistem/actions/runs/48229136004) and [engineering laws](https://github.com/vixttha/Provenistem/actions/runs/48229136694) for actual post-merge results. The legacy adoption route and deterministic publication preparation are maintained in the product source. Earlier exact pins below remain historical evidence or independently versioned archives; do not relabel .29 maps or the .30 README v0.0.6 archive as .31 qualification. No external migration or distribution authorization follows.
+
 ## Current checkpoint routing
 
 The owner-designated v0.0.2.30 documentation refresh is tracked in [PR #90](https://github.com/vixttha/Provenistem/pull/90). The .29 evidence map below remains pinned to the exact .29 source and is not a .30 map or .30 test witness. Consult #90 for actual .30 qualification and integration. No graph is relabeled, no new Veraphify run or coverage is asserted, and no product dependency is introduced.
