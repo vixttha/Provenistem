@@ -19,8 +19,15 @@ def load(p):
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
-def select(version, production, comprehensive=False, current=None):
-    if current is not None:
+def select(version, production, comprehensive=False, current=None, current_029=None):
+    if current_029 is not None:
+        require(current is None and version is None and not production and not comprehensive and current_029 in ('legacy','forward'), 'select one scope')
+        version = 'v0.0.2.29'
+        folder = ROOT/'current-029'/current_029
+        pin = load(folder/'pin.json')
+        manifest = load(folder/'manifest.json')
+        scope = 'current-029-'+current_029
+    elif current is not None:
         require(version is None and not production and not comprehensive and current in ('legacy','forward'), 'select one scope')
         version = 'v0.0.2.23'
         folder = ROOT/'current-023'/current
@@ -66,7 +73,7 @@ def select(version, production, comprehensive=False, current=None):
     return version,scope,pin,features,receipt,manifest
 
 def lookup(version, scope, pin, feature, artifact_root):
-    archive = artifact_root/(scope.removeprefix("current-023-")+"/archive") if scope.startswith("current-023-") else artifact_root/((version+"/archive") if scope == "forward" else (scope+"/archive") if scope in ("production","comprehensive") else "archive")
+    archive = artifact_root/(scope.removeprefix("current-029-")+"/archive") if scope.startswith("current-029-") else artifact_root/(scope.removeprefix("current-023-")+"/archive") if scope.startswith("current-023-") else artifact_root/((version+"/archive") if scope == "forward" else (scope+"/archive") if scope in ("production","comprehensive") else "archive")
     base=["--archive",str(archive),"--project",PROJECT,"--version",version,
           "--source",pin["source"],"--archive-sha256",pin["archive_sha256"]]
     def invoke(action, extra):
@@ -87,13 +94,14 @@ def main(argv=None):
     scope.add_argument("--production",action="store_true",help="separate pinned production revision")
     scope.add_argument("--comprehensive",action="store_true",help="reconciled current production feature union")
     scope.add_argument("--current-023",choices=("legacy","forward"),help="exact .23 production reconciliation partition")
+    scope.add_argument("--current-029",choices=("legacy","forward"),help="exact .29 production reconciliation partition")
     action=parser.add_mutually_exclusive_group()
     action.add_argument("--query",help="literal case-insensitive feature ID or label substring")
     action.add_argument("--feature",help="exact feature:ID; requires --artifact-root")
     parser.add_argument("--artifact-root",type=Path,help="extracted or rebuilt workflow output root")
     args=parser.parse_args(argv)
     try:
-        version,scope,pin,features,receipt,manifest=select(args.version,args.production,args.comprehensive,args.current_023)
+        version,scope,pin,features,receipt,manifest=select(args.version,args.production,args.comprehensive,args.current_023,args.current_029)
         output={"project":PROJECT,"scope":scope,"version":version,"source":pin["source"],
                 "graph_sha256":pin["graph_sha256"],"receipt_sha256":pin["receipt_sha256"],
                 "archive_sha256":pin["archive_sha256"],"archive_verified":False}
