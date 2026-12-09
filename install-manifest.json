@@ -1,0 +1,26 @@
+{
+  "schema": "ecosystem-registry/install/v1",
+  "version": "v0.0.1",
+  "kind": "template",
+  "host_repository": null,
+  "branch": null,
+  "tracked_product": null,
+  "template_commit": null,
+  "bnai_reference": {
+    "repository": "vixttha/BNAI-Branch-native-agent-infrastructure",
+    "commit": "447a12c06da584ccc850804480d506d021cd8f9c",
+    "layers": [
+      1,
+      2,
+      3
+    ]
+  },
+  "state": [
+    "state/registry.json",
+    "state/records.json"
+  ],
+  "entry": "AGENTS.md",
+  "skill": "skills/ecosystem-registry/SKILL.md",
+  "cli": false,
+  "mcp": false
+}

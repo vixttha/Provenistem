@@ -1,0 +1,5 @@
+# State format
+
+registry.json: schema, product, official_release (version, source_commit, url), observed_on (ISO date), installations (array), private_aggregate (null or previously public summary), limitations. Each installation: repository, branch, root ('.' for root), observed_commit, version, profile, ideas, features, migration_commit, migration_records, qualification_url, package_differences, evidence_status. Use null for unknown fields. Unique key is repository + branch + root, not a display name. Keep observed and migration counts distinct.
+
+records.json: schema, installations; each item has repository, branch, root, observed_commit and records (array of {path, blob_sha}). Paths are repository-relative and link to exact observed commit; do not copy record content into this registry. This inventory enables exact recovery and cross-project lookup without competing with canonical catalogs. Preserve old inventory snapshots in Git history. The public branch must not include private project identities or records.
