@@ -1,0 +1,22 @@
+{
+  "readme_version": "v0.0.6",
+  "status": "working_draft",
+  "product_version": "v0.0.2.29",
+  "product_source": "52791f795f006661749ca348c0aa27d2808d6498",
+  "readme_hq_product_source": "87f61d20778dd6acd7e5d3b135225d25872f8441",
+  "readme_hq_homepage_revision": "v0.0.7.1",
+  "readme_hq_homepage_source": "1f2bd364b698f9f144500a6be3dc937714105e41",
+  "technique_catalog_source": "f88087c64562fef0e9bd4064d64af2a8958df3c6",
+  "selected_techniques": [
+    "project-purpose-statement",
+    "audience-and-use-cases",
+    "project-status-and-maturity",
+    "distinguish-source-from-the-shipped-product",
+    "capabilities-at-a-glance",
+    "scope-boundaries",
+    "architecture-or-flow-diagram",
+    "minimal-working-example",
+    "license-and-reuse-link"
+  ],
+  "verification": "Existing exact product evidence linked; fresh draft mechanical qualification pending; no publication or external adoption asserted."
+}

@@ -11,6 +11,12 @@
 - [Integrated documentation](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498/docs)
 - [Standing owner execution law](https://github.com/vixttha/Provenistem/blob/f2b2fda671c1d21a9003db2f4b6ce53e44fccfff/ENGINEERING-LAWS.md)
 
+## Current README HQ authoring guidance
+
+- Upstream product source: [v0.0.7](https://github.com/vixttha/README-HQ/tree/87f61d20778dd6acd7e5d3b135225d25872f8441); homepage and agent guidance: [v0.0.7.1](https://github.com/vixttha/README-HQ/tree/1f2bd364b698f9f144500a6be3dc937714105e41). No published upstream package was observed; source references updated, full installation deferred.
+- [Agent entry point](AGENTS.md) · [Pinned technique index](https://github.com/vixttha/README-HQ/blob/f88087c64562fef0e9bd4064d64af2a8958df3c6/catalog/index.json).
+- [Provenistem README v0.0.6 working draft](versions/v0.0.6/README.md) targets the accepted .29 source; not an accepted archive or published homepage. Product version unchanged.
+
 ## Preserved README archive
 
 README v0.0.5 remains the historical independent documentation archive targeting product .16. Its conditional AC-24 acceptance and prior receipts remain intact. This orientation update does not assign a new README release number or change that archive.
