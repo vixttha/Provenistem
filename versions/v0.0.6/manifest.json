@@ -3,7 +3,7 @@
   "status": "candidate",
   "product_version": "v0.0.2.29",
   "product_source": "52791f795f006661749ca348c0aa27d2808d6498",
-  "homepage_candidate": "5814cdeec9b95981860d0db1da6aac266940d907",
+  "homepage_candidate": "3bd58f7dcbaf1d37ef0a12ca350eb111b78a383a",
   "readme_hq_product_source": "87f61d20778dd6acd7e5d3b135225d25872f8441",
   "readme_hq_homepage_source": "1f2bd364b698f9f144500a6be3dc937714105e41",
   "technique_catalog_source": "f88087c64562fef0e9bd4064d64af2a8958df3c6",
@@ -61,5 +61,42 @@
     "map-each-claim-to-the-check-that-can-reproduce-it"
   ],
   "archive_link_context": "Root-relative links converted to exact candidate blob links for the archive.",
-  "verification": "Candidate qualification pending."
+  "verification": "Previous candidate passed both public workflows; revised branch directory candidate requires exact-head rerun.",
+  "workspace_sources": [
+    {
+      "name": "Provenistem",
+      "branch": "Provenistem",
+      "lifecycle": "Active",
+      "sha": "7575fca1ffd5767a420e4a8679fbd2e0e93d3f2c",
+      "path": "catalog/README.md"
+    },
+    {
+      "name": "README HQ",
+      "branch": "readme-hq",
+      "lifecycle": "Active",
+      "sha": "5fa494021950291eead60587d011a13db4723767",
+      "path": "AGENTS.md"
+    },
+    {
+      "name": "Veraphify",
+      "branch": "Veraphify",
+      "lifecycle": "Active",
+      "sha": "fed62dd0cc5912376b74222aae3c6471a51bb433",
+      "path": "current-029/README.md"
+    },
+    {
+      "name": "Schedule HQ",
+      "branch": "Schedule-HQ",
+      "lifecycle": "Legacy",
+      "sha": "35119f814ccabdcf86e51ed1d3478c7a28e943dd",
+      "path": "README.md"
+    },
+    {
+      "name": "Version Issues Hub",
+      "branch": "Version-Issues-Hub",
+      "lifecycle": "Legacy",
+      "sha": "962aa2260c97adebfe9d8a5921390ff89779c29a",
+      "path": "README.md"
+    }
+  ]
 }

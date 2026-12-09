@@ -130,3 +130,7 @@ Target product: 52791f795f006661749ca348c0aa27d2808d6498. Technique catalog: [f8
 - `map-each-claim-to-the-check-that-can-reproduce-it`
 
 Source identity, live example, profiles and evidence come from the accepted product and canonical catalog, not technique-library claims. No screenshots, fake benchmarks, extra branding, invented outcomes, mandatory new services or artificial badges. Rendering at multiple widths is not witnessed. Mechanical review checks links, section anchors, exact metadata, existing regression suite, and the actual source record relationship.
+
+## BNAI workspace directory refinement
+
+Owner requested all dedicated local BNAI branches be represented. Reviewed each exact source above in the branch instructions and the accepted product branch classification. Inspiration: [README HQ homepage](https://github.com/vixttha/README-HQ/blob/1f2bd364b698f9f144500a6be3dc937714105e41/README.md) and [RepoTracelith homepage](https://github.com/vixttha/RepoTracelith/blob/43a38a5aa6061e10247004834782622491fc96eb/README.md), with the [BNAI reference](https://github.com/vixttha/BNAI-Branch-native-agent-infrastructure/blob/b30ee924590c869f91757993024efe16e99fce0a/README.md) for independence and single-agent workflow. Adapted role/status navigation, not foreign project content. Existing selected techniques cover concise-comparison-table, descriptive-link-labels, scope-boundaries, independent-version-lines, and claim-scope-labels; no new mandatory technique or tool. Current active and legacy roles are described separately.

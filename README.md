@@ -17,6 +17,18 @@
 - [Agent entry point](AGENTS.md) · [Pinned technique index](https://github.com/vixttha/README-HQ/blob/f88087c64562fef0e9bd4064d64af2a8958df3c6/catalog/index.json).
 - [Provenistem README v0.0.6 working draft](versions/v0.0.6/README.md) targets the accepted .29 source; not an accepted archive or published homepage. Product version unchanged.
 
+## Project-local BNAI workspaces
+
+| Tool / permanent branch | Responsibility | Lifecycle |
+| --- | --- | --- |
+| [Provenistem](https://github.com/vixttha/Provenistem/tree/Provenistem) | Canonical ideas, features and decision context; older embedded starter is historical. | Active |
+| [README HQ](https://github.com/vixttha/Provenistem/tree/readme-hq) | Permanent authoring workspace, README versions and technique combinations; current upstream guidance, standalone package not installed. | Active |
+| [Veraphify](https://github.com/vixttha/Provenistem/tree/Veraphify) | Revision-bound implementation, documentation and test maps; .29 replay verified. | Active |
+| [Schedule HQ](https://github.com/vixttha/Provenistem/tree/Schedule-HQ) | Preserved v0.0.0.3 scheduled-work template; disabled, no live task execution asserted. | Legacy |
+| [Version Issues Hub](https://github.com/vixttha/Provenistem/tree/Version-Issues-Hub) | Historical issue-version checkpoints and handoffs; enforcement disabled, not a current development requirement. | Legacy |
+
+See [agent instructions](AGENTS.md#use-the-dedicated-bnai-branches) for exact inspected references and task roles. All five were reviewed; legacy sources were consulted read-only, not activated.
+
 ## Preserved README archive
 
 README v0.0.5 remains the historical independent documentation archive targeting product .16. Its conditional AC-24 acceptance and prior receipts remain intact. This orientation update does not assign a new README release number or change that archive.
