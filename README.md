@@ -1,6 +1,10 @@
 # Veraphify for Provenistem
 
-## Current product integration orientation
+## Current checkpoint routing
+
+The owner-designated v0.0.2.30 documentation refresh is tracked in [PR #90](https://github.com/vixttha/Provenistem/pull/90). The .29 evidence map below remains pinned to the exact .29 source and is not a .30 map or .30 test witness. Consult #90 for actual .30 qualification and integration. No graph is relabeled, no new Veraphify run or coverage is asserted, and no product dependency is introduced.
+
+## Historical .29 product integration orientation
 
 [Provenistem v0.0.2.29](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) is the integrated product source from [PR #88](https://github.com/vixttha/Provenistem/pull/88) and [PR #89](https://github.com/vixttha/Provenistem/pull/89). Its exact tree qualified on Ubuntu and Windows before integration; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48215661241) is the authoritative production run status. [v0.0.2.28](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) is preserved historical source. Existing `current-023` graph partitions remain pinned to .23; they are not .24/.25/.26/.27/.28/.29 maps or proof of current source coverage. The separate [current-029 map](current-029/README.md) uses the exact final merged .29 source; its strict replay status is recorded in [Issue #87](https://github.com/vixttha/Provenistem/issues/87). It remains optional evidence, not a runtime dependency or product integration gate. No graph, runtime, historical archive or pin has been overwritten by this orientation.
 
