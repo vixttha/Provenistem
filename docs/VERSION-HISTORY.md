@@ -31,11 +31,11 @@ All existing product snapshot refs as observed entering .29. A preserved snapsho
 | v0.0.2.9 | Clickable navigation | [`1bd7d947e3aa0ebdf5860ead9b986b49914bb7d4`](https://github.com/vixttha/Provenistem/tree/1bd7d947e3aa0ebdf5860ead9b986b49914bb7d4) |
 | v0.0.2.8 | CI lifecycle | [`299b0035083246a6d6bd9f3bad866383b0f8285f`](https://github.com/vixttha/Provenistem/tree/299b0035083246a6d6bd9f3bad866383b0f8285f) |
 | v0.0.2.7 | Licensing preservation | [`ce5f2d77c3f553d702718e27de82cd9e3ea3a178`](https://github.com/vixttha/Provenistem/tree/ce5f2d77c3f553d702718e27de82cd9e3ea3a178) |
-| v0.0.2.6 | Historical checkpoint | [`4b57d194e8f79351dd41a548e7c0a574c97ecb94`](https://github.com/vixttha/Provenistem/tree/4b57d194e8f79351dd41a548e7c0a574c97ecb94) |
-| v0.0.2.4 | JSON field integrity | [`9f321b6142d77112f3f32b9d0d31e748a47a1915`](https://github.com/vixttha/Provenistem/tree/9f321b6142d77112f3f32b9d0d31e748a47a1915) |
-| v0.0.2.3 | Index write integrity | [`5e1a60b99dc64b8618dff1de3acb25a89490fc7d`](https://github.com/vixttha/Provenistem/tree/5e1a60b99dc64b8618dff1de3acb25a89490fc7d) |
-| v0.0.2.2 | Adoption path correction | [`bc7c0287ea62a72e6c5cc654fca61d1ac0c0de34`](https://github.com/vixttha/Provenistem/tree/bc7c0287ea62a72e6c5cc654fca61d1ac0c0de34) |
-| v0.0.2.1 | Mixed discussion qualification | [`0bacde8bcc8311fd3c08be371b4e76e524f35cd7`](https://github.com/vixttha/Provenistem/tree/0bacde8bcc8311fd3c08be371b4e76e524f35cd7) |
+| v0.0.2.6 | Decision reconciliation (#30) | [`4b57d194e8f79351dd41a548e7c0a574c97ecb94`](https://github.com/vixttha/Provenistem/tree/4b57d194e8f79351dd41a548e7c0a574c97ecb94) |
+| v0.0.2.4 | Index read errors (#28) | [`9f321b6142d77112f3f32b9d0d31e748a47a1915`](https://github.com/vixttha/Provenistem/tree/9f321b6142d77112f3f32b9d0d31e748a47a1915) |
+| v0.0.2.3 | Source inventory checks (#27) | [`5e1a60b99dc64b8618dff1de3acb25a89490fc7d`](https://github.com/vixttha/Provenistem/tree/5e1a60b99dc64b8618dff1de3acb25a89490fc7d) |
+| v0.0.2.2 | Intermediate path checks (#26) | [`bc7c0287ea62a72e6c5cc654fca61d1ac0c0de34`](https://github.com/vixttha/Provenistem/tree/bc7c0287ea62a72e6c5cc654fca61d1ac0c0de34) |
+| v0.0.2.1 | Catalog reconciliation (#21) | [`0bacde8bcc8311fd3c08be371b4e76e524f35cd7`](https://github.com/vixttha/Provenistem/tree/0bacde8bcc8311fd3c08be371b4e76e524f35cd7) |
 | v0.0.2 | Portable starter | [`e36fcd6d12633395e9b573228c0797ade9e775b0`](https://github.com/vixttha/Provenistem/tree/e36fcd6d12633395e9b573228c0797ade9e775b0) |
 | v0.0.1 | Initial library foundation | [`5a689fbe3d6a6b26d77709889e28e1e02de363fc`](https://github.com/vixttha/Provenistem/tree/5a689fbe3d6a6b26d77709889e28e1e02de363fc) |
 
