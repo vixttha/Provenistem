@@ -1,6 +1,10 @@
 # Adoption and maintenance — v0.0.2.32
 
-## Stable authorized distribution
+## Current status after publication
+
+The owner has separately authorized and published the exact [v0.0.2.32 stable release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32). The .31 section below is historical. .32 exact source `9e0308b01b1276869eeb3021b748da3677ff4ce5`, production run [48261438048](https://github.com/vixttha/Provenistem/actions/runs/48261438048), publication [48264290464](https://github.com/vixttha/Provenistem/actions/runs/48264290464). See [Issue #97](https://github.com/vixttha/Provenistem/issues/97) for the final installation census and handoff. Active feature development is retired; the product is active. No package bytes or earlier release evidence changed during this documentation reconciliation.
+
+## Historical .31 authorized distribution
 
 - [Official v0.0.2.31 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.31), non-draft/non-prerelease, exact tag and permanent branch `e7b82f8bed195b177ee0f447acdda0aee3e2ac37`.
 - [Production public-runner validation](https://github.com/vixttha/Provenistem/actions/runs/48229136004) and [engineering laws](https://github.com/vixttha/Provenistem/actions/runs/48229136694): success.
@@ -8,7 +12,7 @@
 - Package tree `21767d99d2a55cc732c8e29fe9b15b541960d92b`, manifest SHA-256 `aaff78cd64e26a845e58582f3e4aec11a800a4d72348685f8dba919f3f8274ce`.
 - Basic SHA-256 `99409925703f93534e5e0ef660a60aaa1086683239795ad423756425e478d97c`; Tools `d946210a01d0724df5dc0a4def13c3fe1956c1a28138efa553edc0eb57a65d7b`; Full `a76f09fd6c369adafd073a821490e71e680fff2c753a57dce79833549ccdd124`. Matching candidate and production Ubuntu/Windows hashes; release API digests and draft asset downloads match.
 
-Distribution is authorized only for the released .31 exact profiles, under unchanged scoped PolyForm Strict and prior MIT permissions. .32 is a maintenance checkpoint, not another published release.
+At the original .32 qualification point, only .31 had separate distribution authority. The later owner authorization and .32 release recorded above establish the current exact .32 distribution under unchanged scoped terms and prior MIT rights.
 
 ## Actual permanent branch witnesses
 
@@ -26,6 +30,6 @@ README HQ: 13 ideas + 12 features, exact original record bytes and host-owned fi
 - Keep one canonical permanent Provenistem branch per host; maintain current compatible pins when useful. Do not forcibly synchronize all projects. Verify source/profile, branch head, license scope and local modifications. Resolve conflicts without rewriting history or modifying sibling branches.
 - Preserve existing records, IDs, custom views, schemas, notices, historical evidence and host-specific paths. Do not automatically migrate external repositories, run blank-starter tests on populated hosts, or promote temporary qualification branches as additional installations.
 - Reproduce failures in bounded public-runner fixtures without private host data; preserve ordinary Ubuntu/Windows regression and independent evidence checks. Actual host migrations require that repository's authority and guarded promotion.
-- Official stable distribution remains .31 until a separately authorized exact successor is published. No new service, dependencies, mandatory agent or publication automation in the product.
+- Official stable distribution is now .32; any successor requires separate exact distribution authorization. No new service, dependencies, mandatory agent or publication automation in the product.
 
 Remaining projects have not all been migrated. Veraphify has multiple historical installation names and requires canonical-location reconciliation; private hosts must retain their own data boundaries. No independent human/third-party adoption witness or administrative branch-protection certification. Review branches and one-shot workflows retain evidence; they are not permanent installs. Issue #93 tracks checkpoint acceptance, not a new feature roadmap.

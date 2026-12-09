@@ -4,11 +4,11 @@
 
 ## Product snapshot ledger
 
-The historical ledger preserves earlier refs and subsequent checkpoints. A preserved snapshot does not itself establish independent qualification or publication. The missing .5 product ref is not invented; .5 survives as workspace evidence. .16 remains a historical prerelease; .31 is the officially published stable distribution.
+The historical ledger preserves earlier refs and subsequent checkpoints. A preserved snapshot does not itself establish independent qualification or publication. The missing .5 product ref is not invented; .5 survives as workspace evidence. .16 remains a historical prerelease; .31 is an earlier official release and .32 is the latest stable distribution.
 
 | Product checkpoint | Change | Exact source |
 | --- | --- | --- |
-| v0.0.2.32 | Adoption and maintenance checkpoint; [exact qualification/acceptance](https://github.com/vixttha/Provenistem/issues/93) | See acceptance record and version snapshot when integrated |
+| v0.0.2.32 | Adoption and maintenance; [official stable release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32) · [final handoff](https://github.com/vixttha/Provenistem/issues/97) | [`9e0308b01b1276869eeb3021b748da3677ff4ce5`](https://github.com/vixttha/Provenistem/tree/9e0308b01b1276869eeb3021b748da3677ff4ce5) · [PR #94](https://github.com/vixttha/Provenistem/pull/94) |
 | v0.0.2.31 | Legacy adoption and publication readiness; [official release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.31) | [`e7b82f8bed195b177ee0f447acdda0aee3e2ac37`](https://github.com/vixttha/Provenistem/tree/e7b82f8bed195b177ee0f447acdda0aee3e2ac37) · [PR #92](https://github.com/vixttha/Provenistem/pull/92) |
 | v0.0.2.30 | Owner-designated README and BNAI documentation refresh; no new capabilities; matching package version identity and compatibility replay | [`5648ecf1581e5257f5dd862cd54b582239cea64e`](https://github.com/vixttha/Provenistem/tree/5648ecf1581e5257f5dd862cd54b582239cea64e) · [PR #90](https://github.com/vixttha/Provenistem/pull/90) |
 | v0.0.2.29 | Repository and ecosystem hygiene; [exact acceptance status](https://github.com/vixttha/Provenistem/issues/87) | [`52791f795f006661749ca348c0aa27d2808d6498`](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) |
