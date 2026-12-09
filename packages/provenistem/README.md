@@ -1,4 +1,4 @@
-# Provenistem — v0.0.2.28
+# Provenistem — v0.0.2.29
 
 Provenistem is a portable **Ideas & Features tracker** for any project. Ideas preserve possibilities and decisions; Features track capabilities, implementation and progress. It is not a governance controller, approval system or external evidence verifier.
 

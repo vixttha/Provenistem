@@ -1,4 +1,9 @@
-# CI lifecycle integrity (v0.0.2.8 candidate)
+# CI lifecycle integrity
+
+## Current ordinary qualification
+
+The .28 production baseline passed [portable validation](https://github.com/vixttha/Provenistem/actions/runs/48192714189) and [engineering laws](https://github.com/vixttha/Provenistem/actions/runs/48192714241) on public Ubuntu and Windows. .29 exact status: [Issue #87](https://github.com/vixttha/Provenistem/issues/87). The committed workflows are validate.yml and engineering-laws.yml (ordinary product checks), adoption-copy-evidence.yml and unicode-index-evidence.yml (independent evidence checks), licensing-candidate-review.yml and decimal-repair-evidence.yml (historical evidence lanes). Preserve each actual trigger and immutable historical pin. The live enabled-state listing was unavailable to the integration; committed files are not proof of enabled settings. Version changes align adopter.py, verify_distribution_manifest.py, check_branch_adoption.py and the distribution manifest, and append the exact predecessor to existing historical replay. Do not repin protected policy or weaken independent checks. All 373 inherited portable methods, 23 lifecycle, 11 populated and 12 rehearsals remain required by the ordinary workflow. The following sections retain historical design evidence.
+
 
 Owner-approved design: historical licensing verification is independently reproducible and runs only on explicit request. No license terms, portable package files, historical evidence or adopter state change here. The original acceptance is [issue #8](https://github.com/vixttha/Provenistem/issues/8#issuecomment-7229567373).
 
