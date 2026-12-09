@@ -2,13 +2,13 @@
 
 ## Current product documentation synchronization
 
-**Integrated product:** [v0.0.2.28](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393). [Production validation](https://github.com/vixttha/Provenistem/actions/runs/48192714189) is the authoritative run status. The exact merged tree passed pre-integration qualification on both operating systems. The blank portable package is its `packages/provenistem/` subtree. Basic / Tools / Full inventories remain 25 / 28 / 35. Canonical project records remain separate.
+**Integrated product:** [v0.0.2.29](https://github.com/vixttha/Provenistem/tree/97544e918a6d4912560bd89d6198c0b6ca174b98). [Production validation](https://github.com/vixttha/Provenistem/actions/runs/48214161146) is the authoritative run status. The exact merged tree passed pre-integration qualification on both operating systems. The blank portable package is its `packages/provenistem/` subtree. Basic / Tools / Full inventories remain 25 / 28 / 35. Canonical project records remain separate.
 
-**Integration receipt:** [PR #86](https://github.com/vixttha/Provenistem/pull/86) merged the qualified .28 tree. [Issue #85](https://github.com/vixttha/Provenistem/issues/85) records the practical human and agent usability, exact qualification and post-integration work. [v0.0.2.27](https://github.com/vixttha/Provenistem/tree/bd92f75837ae3321531886ca5b568102d349606e) remains the prior historical source. No published release or genuine external adoption is asserted.
+**Integration receipt:** [PR #88](https://github.com/vixttha/Provenistem/pull/88) merged the qualified .29 tree. [Issue #87](https://github.com/vixttha/Provenistem/issues/87) records the repository and ecosystem hygiene, exact qualification and post-integration work. [v0.0.2.28](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) remains the prior historical source. No published release or genuine external adoption is asserted.
 
-- [Integrated product overview](https://github.com/vixttha/Provenistem/blob/e3586df8c15bf9788cb171911ece3232ffddf393/README.md)
-- [Integrated package guide](https://github.com/vixttha/Provenistem/blob/e3586df8c15bf9788cb171911ece3232ffddf393/packages/provenistem/LIBRARY-AGENT-GUIDE.md)
-- [Integrated documentation](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393/docs)
+- [Integrated product overview](https://github.com/vixttha/Provenistem/blob/97544e918a6d4912560bd89d6198c0b6ca174b98/README.md)
+- [Integrated package guide](https://github.com/vixttha/Provenistem/blob/97544e918a6d4912560bd89d6198c0b6ca174b98/packages/provenistem/LIBRARY-AGENT-GUIDE.md)
+- [Integrated documentation](https://github.com/vixttha/Provenistem/tree/97544e918a6d4912560bd89d6198c0b6ca174b98/docs)
 - [Standing owner execution law](https://github.com/vixttha/Provenistem/blob/f2b2fda671c1d21a9003db2f4b6ce53e44fccfff/ENGINEERING-LAWS.md)
 
 ## Preserved README archive
