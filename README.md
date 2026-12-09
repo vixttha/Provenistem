@@ -1,5 +1,9 @@
 # Provenistem — canonical project catalog
 
+## Latest integrated product checkpoint
+
+[Provenistem v0.0.2.31](https://github.com/vixttha/Provenistem/tree/v0.0.2.31) is integrated at `e7b82f8bed195b177ee0f447acdda0aee3e2ac37` via [PR #92](https://github.com/vixttha/Provenistem/pull/92). All four candidate qualification workflows passed; consult [production portable validation](https://github.com/vixttha/Provenistem/actions/runs/48229136004) and [engineering laws](https://github.com/vixttha/Provenistem/actions/runs/48229136694) for actual post-merge results. The legacy adoption route and deterministic publication preparation are maintained in the product source. Earlier exact pins below remain historical evidence or independently versioned archives; do not relabel .29 maps or the .30 README v0.0.6 archive as .31 qualification. No external migration or distribution authorization follows.
+
 Provenistem is a standalone, repository-native Ideas & Features tracker for humans and agents. This branch contains the project's own canonical records and historical workspace evidence. It is not the current portable distribution.
 
 ## Current checkpoint routing
