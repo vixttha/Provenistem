@@ -46,13 +46,13 @@ Features may reference originating ideas; ideas may reference other ideas. Neith
 
 ## Getting started
 
-**[Browse an existing ideas catalog](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md)** — no installation or Python required. Browse the [features catalog](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/INDEX.md) or try a direct record example: Open [FEAT-000023](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/features/records/FEAT-000023.json) and follow its `idea_ids` value to [IDEA-000018](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/records/IDEA-000018.json), the originating idea. The older indexes display plain-text IDs; the JSON records declare the relationships. The project catalog is a separate, older dogfood workspace, not the current blank starter.
+**[Browse an existing ideas catalog](https://github.com/vixttha/Provenistem/blob/Provenistem/catalog/ideas/INDEX.md)** — no installation or Python required. Browse the [features catalog](https://github.com/vixttha/Provenistem/blob/Provenistem/catalog/features/INDEX.md) or try a direct record example: Open [FEAT-000023](https://github.com/vixttha/Provenistem/blob/Provenistem/catalog/features/records/FEAT-000023.json) and follow its `idea_ids` value to [IDEA-000018](https://github.com/vixttha/Provenistem/blob/Provenistem/catalog/ideas/records/IDEA-000018.json), the originating idea. The older indexes display plain-text IDs; the JSON records declare the relationships. The project catalog is a separate, older dogfood workspace, not the current blank starter.
 
 To validate a trusted, isolated checkout of the accepted product source, use Python 3.12 (the ordinary CI qualification version) from the portable package directory:
 
 ```sh
 cd packages/provenistem
-python tools/library.py check --expect-empty
+python -B tools/library.py check --expect-empty
 ```
 
 Exit 0 indicates a valid blank starter. Do not use the empty flag on populated catalogs. [Getting started](docs/GETTING-STARTED.md) explains the exact source and first result; [adoption](docs/ADOPTION.md) explains the Basic, Tools and Full copy profiles and non-mutating preflight.
@@ -78,7 +78,7 @@ The .28 baseline passed [production qualification](https://github.com/vixttha/Pr
 
 ## Project lifecycle
 
-[Portable product source](packages/provenistem/README.md) · [Final maturation status](https://github.com/vixttha/Provenistem/issues/87) · [Accepted .28 baseline](https://github.com/vixttha/Provenistem/tree/v0.0.2.28) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/6a15bbfc2f96511bb0aec802179dd7e589b45578/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
+[Portable product source](packages/provenistem/README.md) · [Final maturation status](https://github.com/vixttha/Provenistem/issues/87) · [Accepted .28 baseline](https://github.com/vixttha/Provenistem/tree/v0.0.2.28) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/Provenistem/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
 
 Consult the linked .29 completion record for exact production and independent workspace status; .28 remains the historical accepted baseline. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
 
@@ -93,14 +93,14 @@ For the .21 rights-holder-approved licensing terms retained by the .29 checkpoin
 ## Agent capability discovery — v1
 
 <!-- agent-capability:v1
-{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"packages/provenistem/LIBRARY-AGENT-GUIDE.md","scope":"Ideas and features; owner decisions and progress","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
+{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"README.md","scope":"Ideas and features; owner decisions and progress","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
 -->
 
 A compatible agent may enumerate the target repository's branch refs, resolve this branch to a commit, and read its entry point at that exact commit. Read-only discovery confers no execution, write, integration or release authority. If this branch or marker is absent, the tool is absent or legacy/unverified; continue independently. Check the target's own instructions and owner scope before any action. The marker describes a capability, not a required registry or package version.
 
 Installation convention: human or agent selects a reviewed exact source SHA, checks the dedicated target branch and collisions, follows this product's own installation guide, and records source/target SHA and preserved product state. Never merge a template workspace wholesale into product source. Existing installations require explicit reviewed upgrades; preserve local records and prior receipts. Optional evidence links do not authorize writes. No mandatory coordinator or other ecosystem tool.
 
-**Discovery correction (.24 review):** The branch-relative entrypoint names the existing nested guide on the catalog branch. Its own root metadata correction remains a separately reviewed workspace change, not an installed-package upgrade or write grant. Verify the exact branch and guide blob before reading; absent or contradictory metadata is UNVERIFIED. See [agent integration](docs/AGENT-INTEGRATION.md).
+**Discovery orientation:** The canonical branch-root README identifies the project catalog and links the exact integrated portable source and matching guide. The embedded older package is historical, not a current distribution. Verify the actual branch and entrypoint at its exact revision; absent or contradictory metadata is UNVERIFIED. A copied package marker is package-relative, not a declaration about the enclosing host's branches. See [agent integration](docs/AGENT-INTEGRATION.md).
 
 ## Adoption readiness review
 
