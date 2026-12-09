@@ -95,7 +95,7 @@ def select(source, source_sha, expected_digest, profile):
     raw = (source / MANIFEST).read_bytes()
     require(digest(raw) == expected_digest, "manifest digest mismatch")
     value = json.loads(raw)
-    require(value["version"] == "v0.0.2.31", "expected .31 manifest identity")
+    require(value["version"] == "v0.0.2.32", "expected .32 manifest identity")
     count, groups = PROFILES[profile]
     selected = {MANIFEST: raw}
     rows = [row for row in value["files"] if row["group"] in groups]
