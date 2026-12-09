@@ -5,9 +5,9 @@ Provenistem is a standalone, repository-native Ideas & Features tracker for huma
 ## Authoritative locations
 
 - [Project catalog](catalog/README.md): owner-controlled Ideas and Features records.
-- [Integrated v0.0.2.29 source](https://github.com/vixttha/Provenistem/tree/97544e918a6d4912560bd89d6198c0b6ca174b98/packages/provenistem): exact merged product tree; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48214161146) is the authoritative run status.
-- [Integration PR #88](https://github.com/vixttha/Provenistem/pull/88) and [completion issue #87](https://github.com/vixttha/Provenistem/issues/87): repository and ecosystem hygiene, actual post-integration checks, and residual evidence. [Prior v0.0.2.28 source](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) remains historical.
-- [Integrated guide](https://github.com/vixttha/Provenistem/blob/97544e918a6d4912560bd89d6198c0b6ca174b98/packages/provenistem/LIBRARY-AGENT-GUIDE.md): matching operational orientation.
+- [Integrated v0.0.2.29 source](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498/packages/provenistem): exact merged product tree; [production validation](https://github.com/vixttha/Provenistem/actions/runs/48215661241) is the authoritative run status.
+- [Integration PR #88](https://github.com/vixttha/Provenistem/pull/88), [final correction #89](https://github.com/vixttha/Provenistem/pull/89) and [completion issue #87](https://github.com/vixttha/Provenistem/issues/87): repository and ecosystem hygiene, actual post-integration checks, and residual evidence. [Prior v0.0.2.28 source](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) remains historical.
+- [Integrated guide](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/packages/provenistem/LIBRARY-AGENT-GUIDE.md): matching operational orientation.
 
 The package subtree retained on this catalog branch is the earlier v0.0.2 workspace copy, not a current distribution. Its files and licenses remain preserved as historical material. Do not install from that stale subtree, infer release membership from catalog records, or synchronize package files over host-owned records.
 
