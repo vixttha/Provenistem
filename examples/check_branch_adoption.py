@@ -467,12 +467,17 @@ class Rehearsal(unittest.TestCase):
         self.assertEqual(discover(root_text, self.selected()), "LIBRARY-AGENT-GUIDE.md")
         self.assertEqual(discover(root_text + guide, self.selected()), "LIBRARY-AGENT-GUIDE.md")
         nested = {"packages/provenistem/LIBRARY-AGENT-GUIDE.md": guide}
-        self.assertEqual(discover(main_text, nested), "packages/provenistem/LIBRARY-AGENT-GUIDE.md")
+        self.assertEqual(marker(main_text)["entrypoint"], "README.md")
+        self.assertEqual(discover(main_text, {"README.md": main_text}), "README.md")
+        # Preserve historical nested-entrypoint compatibility as a distinct fixture.
+        legacy_main = main_text.replace('"entrypoint":"README.md"',
+                                        '"entrypoint":"packages/provenistem/LIBRARY-AGENT-GUIDE.md"')
+        self.assertEqual(discover(legacy_main, nested), "packages/provenistem/LIBRARY-AGENT-GUIDE.md")
         # Distinguish independent rejection reasons; a missing guide must not
         # accidentally make conflict or unsafe-path assertions pass.
         bare = "LIBRARY-AGENT-GUIDE.md"
         nested_path = "packages/provenistem/LIBRARY-AGENT-GUIDE.md"
-        self.assertEqual(marker(main_text)["entrypoint"], nested_path)
+        self.assertEqual(marker(legacy_main)["entrypoint"], nested_path)
         synthetic_nested = root_text.replace('"entrypoint":"LIBRARY-AGENT-GUIDE.md"',
                                              '"entrypoint":"packages/provenistem/LIBRARY-AGENT-GUIDE.md"')
         self.assertEqual(discover(synthetic_nested, nested), nested_path)
@@ -480,6 +485,8 @@ class Rehearsal(unittest.TestCase):
                                    '"entrypoint":"../escape"')
         for text, available, error in (
                 (main_text, {}, "UNVERIFIED: missing entrypoint"),
+                (main_text, nested, "UNVERIFIED: missing entrypoint"),
+                (legacy_main, {}, "UNVERIFIED: missing entrypoint"),
                 (root_text, nested, "UNVERIFIED: missing entrypoint"),
                 (root_text + synthetic_nested, {bare: guide, nested_path: guide},
                  "UNVERIFIED: conflicting markers"),
