@@ -4,9 +4,9 @@
 
 Provenistem is a standalone, repository-native Ideas & Features tracker for humans and coding agents. It preserves the reasoning behind a project, connects ideas to implemented features, and makes recorded progress easy to recover. Records belong to your project, not an AI service.
 
-**Product checkpoint: v0.0.2.32 — Adoption & Maintenance** · [Maintenance acceptance](https://github.com/vixttha/Provenistem/issues/93) · [Official stable distribution v0.0.2.31](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.31) · [Stable .30 predecessor](https://github.com/vixttha/Provenistem/tree/5648ecf1581e5257f5dd862cd54b582239cea64e) · [Qualified .29 predecessor](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) · [Published releases](https://github.com/vixttha/Provenistem/releases)
+**Product checkpoint: v0.0.2.32 — Adoption & Maintenance** · [Maintenance acceptance](https://github.com/vixttha/Provenistem/issues/93) · [Official stable distribution v0.0.2.32](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32) · [Stable .30 predecessor](https://github.com/vixttha/Provenistem/tree/5648ecf1581e5257f5dd862cd54b582239cea64e) · [Qualified .29 predecessor](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) · [Published releases](https://github.com/vixttha/Provenistem/releases)
 
-The .30 homepage refresh remains archived as README v0.0.6. The .31 product is now officially published; .32 records publication and real ecosystem adoption evidence, aligns its own package identity and corrects maintenance documentation. No new record-model capability, automatic updater or requirement to upgrade a compatible .31 installation. Earlier snapshots remain immutable. .32 is not a separately authorized distribution.
+The .30 homepage refresh remains archived as README v0.0.6. The .31 release remains historical; .32 is now the latest official stable distribution and maintained product. Active feature development is retired, not the product. The exact published package and snapshot remain immutable; this post-publication documentation records the actual release and ecosystem handoff. No .33 or speculative feature work is planned. [Final handoff and acceptance](https://github.com/vixttha/Provenistem/issues/97).
 
 [Browse a real example](#try-it-without-installing) · [Adopt in your project](#adopt-provenistem) · [For agents](#for-coding-agents) · [Verification](#engineering-assurance) · [BNAI branch tools](#bnai-branch-tools)
 
@@ -67,7 +67,7 @@ Expected exit code: 0. For a populated library use plain `check`, never remove r
 
 ## Adopt Provenistem
 
-For installation, obtain the [official .31 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.31) and verify its published SHA256SUMS and preparation receipt. Choose the matching Basic, Tools or Full ZIP. The [current source package](packages/provenistem/README.md) and [current source manifest](packages/provenistem/DISTRIBUTION-MANIFEST.json) identify .32, not the released .31 assets; never mix their planners and manifests. The package and project catalog are distinct. A qualified checkpoint alone is not a release or blanket redistribution permission.
+For installation, obtain the [official .32 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32) and verify its published SHA256SUMS and preparation receipt. Choose Basic, Tools or Full. The [current source package](packages/provenistem/README.md) and [manifest](packages/provenistem/DISTRIBUTION-MANIFEST.json) match the published .32 package. The immutable package's pre-publication wording is historical; the official release and owner authorization receipt establish current distribution authority. Never mix planners and manifests across versions. The package and project catalog are distinct. A qualified checkpoint alone is not a release or blanket redistribution permission.
 
 | Profile | Files | Use |
 | --- | ---: | --- |
@@ -117,7 +117,7 @@ The development-only [archive preparer](audit/prepare_distribution.py) builds ex
 | [Engineering assurance](docs/ENGINEERING-ASSURANCE.md) · [Development](docs/DEVELOPMENT.md) | Qualification and maintenance |
 | [Adoption and maintenance evidence](docs/ADOPTION-MAINTENANCE.md) | Published .31, actual host upgrades, remaining limits |
 
-The .32 checkpoint freezes speculative feature development and continues maintenance mode: reproduced defects, security, compatibility, necessary documentation and genuine adopter needs. [Version history](docs/VERSION-HISTORY.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues). Include the exact revision, platform, command and redacted diagnostics; keep sensitive records private. Future ideas are not shipped capabilities.
+The .32 checkpoint retires active feature development and continues maintenance mode. [Final handoff](https://github.com/vixttha/Provenistem/issues/97): reproduced defects, security, compatibility, necessary documentation and genuine adopter needs. [Version history](docs/VERSION-HISTORY.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues). Include the exact revision, platform, command and redacted diagnostics; keep sensitive records private. Future ideas are not shipped capabilities.
 
 ### Licensing and ecosystem
 

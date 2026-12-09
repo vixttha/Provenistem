@@ -46,6 +46,10 @@ Use the [portable legacy conversion route](../packages/provenistem/docs/ADOPTION
 
 From a clean, exact qualified source checkout, run `python -B audit/prepare_distribution.py --check`. The ordinary validation workflow runs this temporary, local-only rehearsal on Ubuntu and Windows. To retain a locally prepared set, use `python -B audit/prepare_distribution.py --output-dir NEW_DIRECTORY_OUTSIDE_CHECKOUT` with an absent directory under an existing parent. The output contains three ZIP profiles, SHA256SUMS and PREPARATION-RECEIPT.json. Verify each checksum and source commit/tree against the selected source; the receipt is technical evidence, not a signature or distribution authorization. Do not upload artifacts or publish a release without separate exact-revision authorization under the existing license scope. Preserve the four notices in every profile. The basic profile needs no Python to use; the development archive preparer needs Python and Git. Do not publish development audit files, private catalogs or full repository snapshots as the portable package.
 
-## Published stable distribution
+## Historical .31 distribution
 
 The [official v0.0.2.31 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.31) contains the authorized Basic, Tools and Full ZIPs, SHA256SUMS and exact preparation receipt. Download the selected asset rather than the automatic development source archive. Verify the published checksum and the matching manifest. The .32 source is a separate checkpoint; do not mix its planner or manifest with .31 files. See [actual adoption and maintenance evidence](ADOPTION-MAINTENANCE.md) for two released-package migration witnesses and the independently qualified A.R.C.H installation.
+
+## Current official .32 distribution
+
+Use the [official v0.0.2.32 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32), exact source `9e0308b01b1276869eeb3021b748da3677ff4ce5`, manifest SHA-256 `c1a5ce5626d35bac75690944dcd61399c28aa490747bf36bd52334f75d556c84`. Its production CI and publication runner passed; the separate exact authorization supersedes pre-publication wording in the immutable package. Earlier pins and releases retain their original rights and evidence. See [final ecosystem handoff](https://github.com/vixttha/Provenistem/issues/97) for actual migration receipts and limits.
