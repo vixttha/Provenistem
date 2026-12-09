@@ -2,9 +2,19 @@
 
 Repository-native ideas and features tracking for humans and LLM agents. Preserve project ideas, connect them to features, retain decision context and inspect recorded progress across development sessions.
 
-[Documentation](docs/README.md) · [Getting started](docs/GETTING-STARTED.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering assurance](docs/ENGINEERING-ASSURANCE.md)
+[Documentation](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/README.md) · [Getting started](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/GETTING-STARTED.md) · [Architecture](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ARCHITECTURE.md) · [Engineering assurance](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ENGINEERING-ASSURANCE.md)
 
-**Final maturation version:** v0.0.2.29 — Repository & Ecosystem Hygiene. See [Issue #87](https://github.com/vixttha/Provenistem/issues/87) for exact acceptance and production status. The [v0.0.2.29 snapshot](https://github.com/vixttha/Provenistem/tree/v0.0.2.29) identifies the stable version once accepted; the [qualified .28 baseline](https://github.com/vixttha/Provenistem/tree/e3586df8c15bf9788cb171911ece3232ffddf393) remains available. A checkpoint is not a published release.
+**Stable source checkpoint: v0.0.2.29 — Repository & Ecosystem Hygiene.** [Exact qualified source](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498) · [Completion and remaining limitations](https://github.com/vixttha/Provenistem/issues/87#issuecomment-7538658277) · [Published releases](https://github.com/vixttha/Provenistem/releases). The .29 source is merged and qualified; it is not an official GitHub release.
+
+## Choose your starting point
+
+| I want to… | Start here |
+| --- | --- |
+| Browse project ideas and features | [Canonical catalog](https://github.com/vixttha/Provenistem/blob/Provenistem/catalog/README.md) |
+| Try the tracker without installation | [Browser-only example](#getting-started) |
+| Adopt it in my project | [Adoption guide](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ADOPTION.md) |
+| Guide a coding agent | [Agent integration](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/AGENT-INTEGRATION.md) |
+| Verify the accepted version | [Engineering assurance](#engineering-assurance) |
 
 ## Overview
 
@@ -26,7 +36,7 @@ The core is usable manually. Optional dependency-free Python utilities provide v
 | Navigation | Inspect record pages, category membership, traceability and offline project maps using existing optional helpers. |
 | Adoption | Preview a dedicated branch and exact source inventory before authorized copying; preserve host-owned records and files. |
 
-[Explore capabilities](docs/CAPABILITIES.md) and the [synthetic example](examples/README.md).
+[Explore capabilities](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/CAPABILITIES.md) and the [synthetic example](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/examples/README.md).
 
 ## Architecture
 
@@ -42,7 +52,7 @@ Ideas <--- Features
 Derived views and reports
 ```
 
-Features may reference originating ideas; ideas may reference other ideas. Neither the diagram nor a report confers write authority. See [architecture and boundaries](docs/ARCHITECTURE.md).
+Features may reference originating ideas; ideas may reference other ideas. Neither the diagram nor a report confers write authority. See [architecture and boundaries](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ARCHITECTURE.md).
 
 ## Getting started
 
@@ -55,40 +65,40 @@ cd packages/provenistem
 python -B tools/library.py check --expect-empty
 ```
 
-Exit 0 indicates a valid blank starter. Do not use the empty flag on populated catalogs. [Getting started](docs/GETTING-STARTED.md) explains the exact source and first result; [adoption](docs/ADOPTION.md) explains the Basic, Tools and Full copy profiles and non-mutating preflight.
+Exit 0 indicates a valid blank starter. Do not use the empty flag on populated catalogs. [Getting started](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/GETTING-STARTED.md) explains the exact source and first result; [adoption](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ADOPTION.md) explains the Basic, Tools and Full copy profiles and non-mutating preflight.
 
 ## Documentation
 
 | Resource | Purpose |
 | --- | --- |
-| [Getting started](docs/GETTING-STARTED.md) | First useful result |
-| [Adoption](docs/ADOPTION.md) | Copy, upgrade and preserve host data |
-| [Architecture](docs/ARCHITECTURE.md) | Canonical model and boundaries |
-| [Capabilities](docs/CAPABILITIES.md) | Supported operations and examples |
-| [Agent integration](docs/AGENT-INTEGRATION.md) | Discovery, context and authority |
-| [Technical reference](docs/TECHNICAL-REFERENCE.md) | Schemas, formats and commands |
-| [Engineering assurance](docs/ENGINEERING-ASSURANCE.md) | Evidence and compatibility |
-| [Development](docs/DEVELOPMENT.md) | Source layout and routine checks |
+| [Getting started](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/GETTING-STARTED.md) | First useful result |
+| [Adoption](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ADOPTION.md) | Copy, upgrade and preserve host data |
+| [Architecture](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ARCHITECTURE.md) | Canonical model and boundaries |
+| [Capabilities](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/CAPABILITIES.md) | Supported operations and examples |
+| [Agent integration](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/AGENT-INTEGRATION.md) | Discovery, context and authority |
+| [Technical reference](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/TECHNICAL-REFERENCE.md) | Schemas, formats and commands |
+| [Engineering assurance](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ENGINEERING-ASSURANCE.md) | Evidence and compatibility |
+| [Development](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/DEVELOPMENT.md) | Source layout and routine checks |
 
 ## Engineering assurance
 
-The .28 baseline passed [production qualification](https://github.com/vixttha/Provenistem/actions/runs/48192714189) on Ubuntu and Windows after [PR #86](https://github.com/vixttha/Provenistem/pull/86). [Completion receipt](https://github.com/vixttha/Provenistem/issues/85#issuecomment-7535515102). After .29 acceptance, development is maintenance-only: reproduced defects, security, compatibility, necessary documentation and genuine adopter needs. No scheduled feature expansion or required companion services.
+The exact .29 production source passed ordinary public GitHub-hosted Ubuntu and Windows qualification: [portable validation](https://github.com/vixttha/Provenistem/actions/runs/48215661241) and [engineering laws](https://github.com/vixttha/Provenistem/actions/runs/48215661242). Both operating systems ran 373 inherited regression methods twice (expected skips: Ubuntu 4, Windows 1), 23 lifecycle tests, 11 populated-adopter tests and 12 synthetic branch-first rehearsals. [Veraphify independent replay](https://github.com/vixttha/Provenistem/actions/runs/48215973415) also passed. The results do not establish independent external human or agent adoption. Branch protection enforcement is unavailable and historical residual issues remain tracked. Development is maintenance-only: reproduced defects, security, compatibility, documentation and genuine adopter needs.
 
-[Verification and compatibility details](docs/ENGINEERING-ASSURANCE.md)
+[Verification and compatibility details](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ENGINEERING-ASSURANCE.md)
 
 ## Project lifecycle
 
-[Portable product source](packages/provenistem/README.md) · [Final maturation status](https://github.com/vixttha/Provenistem/issues/87) · [Accepted .28 baseline](https://github.com/vixttha/Provenistem/tree/v0.0.2.28) · [Version history](docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/Provenistem/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
+[Portable product source](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/packages/provenistem/README.md) · [Final maturation status](https://github.com/vixttha/Provenistem/issues/87) · [Accepted .28 baseline](https://github.com/vixttha/Provenistem/tree/v0.0.2.28) · [Version history](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/VERSION-HISTORY.md) · [Ideas and future work](https://github.com/vixttha/Provenistem/blob/Provenistem/catalog/ideas/INDEX.md) · [Issue reporting](https://github.com/vixttha/Provenistem/issues)
 
 Consult the linked .29 completion record for exact production and independent workspace status; .28 remains the historical accepted baseline. A checkpoint does not itself establish release membership; consult [GitHub Releases](https://github.com/vixttha/Provenistem/releases) for published releases. Future ideas are not implemented capabilities. For issue reports, include the selected revision, operating system, command and redacted diagnostics; do not share sensitive records.
 
 ## Licensing
 
-For the .21 rights-holder-approved licensing terms retained by the .29 checkpoint, see [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), and [scope and supplemental permission](PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
+For the .21 rights-holder-approved licensing terms retained by the .29 checkpoint, see [primary PolyForm Strict](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/LICENSE), [preserved MIT notice](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/MIT-LICENSE.md), and [scope and supplemental permission](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/PROVENISTEM-NOTICE.md). Previous MIT grants and the existing restricted module's scope survive. The terms govern separately authorized exact distributions; no review checkout, merge or release by itself authorizes adoption.
 
 ## Engineering ecosystem
 
-[Owner-approved six architectural laws](ENGINEERING-LAWS.md) apply to this product. Standalone operation and owner authority remain unchanged. The product has no mandatory coordination-tool dependency.
+[Owner-approved six architectural laws](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/ENGINEERING-LAWS.md) apply to this product. Standalone operation and owner authority remain unchanged. The product has no mandatory coordination-tool dependency.
 
 ## Agent capability discovery — v1
 
@@ -100,8 +110,8 @@ A compatible agent may enumerate the target repository's branch refs, resolve th
 
 Installation convention: human or agent selects a reviewed exact source SHA, checks the dedicated target branch and collisions, follows this product's own installation guide, and records source/target SHA and preserved product state. Never merge a template workspace wholesale into product source. Existing installations require explicit reviewed upgrades; preserve local records and prior receipts. Optional evidence links do not authorize writes. No mandatory coordinator or other ecosystem tool.
 
-**Discovery orientation:** The canonical branch-root README identifies the project catalog and links the exact integrated portable source and matching guide. The embedded older package is historical, not a current distribution. Verify the actual branch and entrypoint at its exact revision; absent or contradictory metadata is UNVERIFIED. A copied package marker is package-relative, not a declaration about the enclosing host's branches. See [agent integration](docs/AGENT-INTEGRATION.md).
+**Discovery orientation:** The canonical branch-root README identifies the project catalog and links the exact integrated portable source and matching guide. The embedded older package is historical, not a current distribution. Verify the actual branch and entrypoint at its exact revision; absent or contradictory metadata is UNVERIFIED. A copied package marker is package-relative, not a declaration about the enclosing host's branches. See [agent integration](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/AGENT-INTEGRATION.md).
 
 ## Adoption readiness review
 
-The .28 production snapshot is the accepted starting source; .29 consolidates repository and ecosystem orientation without adding capabilities. Start with the portable [human quickstart](packages/provenistem/README.md#human-quickstart) or [agent quickstart](packages/provenistem/LIBRARY-AGENT-GUIDE.md#agent-quickstart). Genuine browser-only human and fresh-session agent witnesses remain optional follow-up evidence. The canonical catalog branch is for project records; its historical package subtree is not the current distribution source. Start with [getting started](docs/GETTING-STARTED.md) or [adoption](docs/ADOPTION.md).
+The .29 production snapshot is the accepted stable source; it consolidates repository and ecosystem orientation without adding capabilities. Start with the portable [human quickstart](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/packages/provenistem/README.md#human-quickstart) or [agent quickstart](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/packages/provenistem/LIBRARY-AGENT-GUIDE.md#agent-quickstart). Genuine browser-only human and fresh-session agent witnesses remain optional follow-up evidence. The canonical catalog branch is for project records; its historical package subtree is not the current distribution source. Start with [getting started](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/GETTING-STARTED.md) or [adoption](https://github.com/vixttha/Provenistem/blob/52791f795f006661749ca348c0aa27d2808d6498/docs/ADOPTION.md).
