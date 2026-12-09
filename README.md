@@ -11,11 +11,15 @@
 - [Integrated documentation](https://github.com/vixttha/Provenistem/tree/52791f795f006661749ca348c0aa27d2808d6498/docs)
 - [Standing owner execution law](https://github.com/vixttha/Provenistem/blob/f2b2fda671c1d21a9003db2f4b6ce53e44fccfff/ENGINEERING-LAWS.md)
 
+## Owner-approved v0.0.2.30 documentation checkpoint
+
+The owner approved README v0.0.6 and designated the documentation refresh product v0.0.2.30. [PR #90](https://github.com/vixttha/Provenistem/pull/90) records the exact candidate, qualification and integration state. The .29 source remains the historical integrated predecessor; the .30 portable identity aligns with the new checkpoint. No features, schemas or licenses change. No official release is asserted.
+
 ## Current README HQ authoring guidance
 
 - Upstream product source: [v0.0.7](https://github.com/vixttha/README-HQ/tree/87f61d20778dd6acd7e5d3b135225d25872f8441); homepage and agent guidance: [v0.0.7.1](https://github.com/vixttha/README-HQ/tree/1f2bd364b698f9f144500a6be3dc937714105e41). No published upstream package was observed; source references updated, full installation deferred.
 - [Agent entry point](AGENTS.md) · [Pinned technique index](https://github.com/vixttha/README-HQ/blob/f88087c64562fef0e9bd4064d64af2a8958df3c6/catalog/index.json).
-- [Provenistem README v0.0.6 working draft](versions/v0.0.6/README.md) targets the accepted .29 source; not an accepted archive or published homepage. Product version unchanged.
+- [Provenistem README v0.0.6 working draft](versions/v0.0.6/README.md) targets the owner-designated .30 checkpoint; owner-approved design, exact qualification and homepage integration pending.
 
 ## Project-local BNAI workspaces
 
