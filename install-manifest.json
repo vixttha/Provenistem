@@ -1,11 +1,11 @@
 {
   "schema": "ecosystem-registry/install/v1",
   "version": "v0.0.1",
-  "kind": "template",
-  "host_repository": null,
-  "branch": null,
-  "tracked_product": null,
-  "template_commit": null,
+  "kind": "instance",
+  "host_repository": "vixttha/Provenistem",
+  "branch": "Ecosystem-Registry",
+  "tracked_product": "Provenistem",
+  "template_commit": "7bb88cc378a530a9c779c05cb956373cf195fc64",
   "bnai_reference": {
     "repository": "vixttha/BNAI-Branch-native-agent-infrastructure",
     "commit": "447a12c06da584ccc850804480d506d021cd8f9c",

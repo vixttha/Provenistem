@@ -1,9 +1,469 @@
 {
   "schema": "ecosystem-registry/state/v1",
-  "product": null,
-  "official_release": null,
-  "observed_on": null,
-  "installations": [],
-  "private_aggregate": null,
-  "limitations": []
+  "product": "Provenistem",
+  "official_release": {
+    "version": "v0.0.2.32",
+    "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+    "url": "https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32"
+  },
+  "observed_on": "2026-12-09",
+  "installations": [
+    {
+      "repository": "vixttha/README-HQ",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "85d74d0a66ee4a64c688c2cf58503350db6ef8cd",
+      "version": "v0.0.2.32",
+      "profile": "tools",
+      "ideas": 13,
+      "features": 12,
+      "migration_commit": "85d74d0a66ee4a64c688c2cf58503350db6ef8cd",
+      "migration_records": 25,
+      "qualification_url": "https://github.com/vixttha/README-HQ/actions/runs/48264626371",
+      "package_differences": [
+        "README.md",
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Version-Issues-Hub",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "b7d08b4d500f6a207ea8e0754af96db48f012edc",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 20,
+      "features": 14,
+      "migration_commit": "b7d08b4d500f6a207ea8e0754af96db48f012edc",
+      "migration_records": 34,
+      "qualification_url": "https://github.com/vixttha/Version-Issues-Hub/actions/runs/48264652551",
+      "package_differences": [
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/A.R.C.H-Active-Retired-Continuous-History",
+      "branch": "Provenistem",
+      "root": "provenistem/",
+      "observed_commit": "8612c182d26ef37d1ec63d7de8ea3bbda7eb4465",
+      "version": "v0.0.2.32",
+      "profile": "tools",
+      "ideas": 1,
+      "features": 12,
+      "migration_commit": "72df2a8b8ee743925427494c65c5064d65310a3c",
+      "migration_records": 13,
+      "qualification_url": "https://github.com/vixttha/A.R.C.H-Active-Retired-Continuous-History/actions/runs/48264680090",
+      "package_differences": [
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "provenistem/ideas/INDEX.md",
+        "provenistem/features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Scale-an-Sanctum",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "58a6a7b2a2f33c9112bb62db312e29915295c63e",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 32,
+      "features": 30,
+      "migration_commit": "58a6a7b2a2f33c9112bb62db312e29915295c63e",
+      "migration_records": 62,
+      "qualification_url": "https://github.com/vixttha/Scale-an-Sanctum/actions/runs/48264734900",
+      "package_differences": [
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/WaifuDex-Agent-Template",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "c3954000305a63d0a9650adddf1655133c696c41",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 16,
+      "features": 23,
+      "migration_commit": "c3954000305a63d0a9650adddf1655133c696c41",
+      "migration_records": 39,
+      "qualification_url": "https://github.com/vixttha/WaifuDex-Agent-Template/actions/runs/48264758536",
+      "package_differences": [
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/A.A.V.M.T-Agent-Assisted-Vehicle-Management-Template",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "c6efd82eb0fd8eb493b44b50b03f4e1e49f76bd4",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 0,
+      "features": 0,
+      "migration_commit": "c6efd82eb0fd8eb493b44b50b03f4e1e49f76bd4",
+      "migration_records": 0,
+      "qualification_url": "https://github.com/vixttha/A.A.V.M.T-Agent-Assisted-Vehicle-Management-Template/actions/runs/48264792954",
+      "package_differences": [],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/RepoTracelith",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "69deb7b9877208703e64dbc17f99bc5f51aae4ff",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 14,
+      "features": 15,
+      "migration_commit": "69deb7b9877208703e64dbc17f99bc5f51aae4ff",
+      "migration_records": 29,
+      "qualification_url": "https://github.com/vixttha/RepoTracelith/actions/runs/48265824851",
+      "package_differences": [
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Code-Stack",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "2596229db605e5bf5b3a12faad6aaebd7b56165f",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 11,
+      "features": 8,
+      "migration_commit": "2596229db605e5bf5b3a12faad6aaebd7b56165f",
+      "migration_records": 19,
+      "qualification_url": "https://github.com/vixttha/Code-Stack/actions/runs/48265853547",
+      "package_differences": [
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/AlderVale-Pact-of-Ten",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "8e6b260e7bc1aec7b1f815e2a0da754d57139ee2",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 0,
+      "features": 0,
+      "migration_commit": "8e6b260e7bc1aec7b1f815e2a0da754d57139ee2",
+      "migration_records": 0,
+      "qualification_url": "https://github.com/vixttha/AlderVale-Pact-of-Ten/actions/runs/48265885634",
+      "package_differences": [
+        "README.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Lydite-Test-Vault-Template",
+      "branch": "provenistem",
+      "root": "provenistem/",
+      "observed_commit": "d5488543ba04b11b470e0f7a9d28df2abf11bd49",
+      "version": "v0.0.2.32",
+      "profile": "tools",
+      "ideas": 6,
+      "features": 7,
+      "migration_commit": "d5488543ba04b11b470e0f7a9d28df2abf11bd49",
+      "migration_records": 13,
+      "qualification_url": "https://github.com/vixttha/Lydite-Test-Vault-Template/actions/runs/48265983756",
+      "package_differences": [
+        "README.md",
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "provenistem/ideas/INDEX.md",
+        "provenistem/features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Brand-Identity-Template",
+      "branch": "provenistem",
+      "root": "provenistem/",
+      "observed_commit": "151fcbd7d670adabc5a737e29c0a1c27ef2e4f22",
+      "version": "v0.0.2.32",
+      "profile": "tools",
+      "ideas": 8,
+      "features": 7,
+      "migration_commit": "151fcbd7d670adabc5a737e29c0a1c27ef2e4f22",
+      "migration_records": 15,
+      "qualification_url": "https://github.com/vixttha/Brand-Identity-Template/actions/runs/48266013763",
+      "package_differences": [
+        "README.md",
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "provenistem/ideas/INDEX.md",
+        "provenistem/features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Blender-Agent-Refinement-Toolkit",
+      "branch": "provenistem/graphify-hq",
+      "root": "provenistem/",
+      "observed_commit": "df1361554968e63103db102395e3a017b5352958",
+      "version": "v0.0.2.32",
+      "profile": "tools",
+      "ideas": 14,
+      "features": 14,
+      "migration_commit": "df1361554968e63103db102395e3a017b5352958",
+      "migration_records": 28,
+      "qualification_url": "https://github.com/vixttha/Blender-Agent-Refinement-Toolkit/actions/runs/48266043197",
+      "package_differences": [
+        "README.md",
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "provenistem/ideas/INDEX.md",
+        "provenistem/features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/schedule-HQ",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "e4c00e3af76bb20a024b269e8ea5c531b246f4e4",
+      "version": "v0.0.2.32",
+      "profile": "tools",
+      "ideas": 18,
+      "features": 18,
+      "migration_commit": "e4c00e3af76bb20a024b269e8ea5c531b246f4e4",
+      "migration_records": 36,
+      "qualification_url": "https://github.com/vixttha/schedule-HQ/actions/runs/48266403671",
+      "package_differences": [
+        "README.md",
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Harness-Instructions-for-Projects",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "9748fd6da5083c686462ce0523e895a783774aac",
+      "version": "v0.0.2.32",
+      "profile": "tools",
+      "ideas": 2,
+      "features": 0,
+      "migration_commit": "9748fd6da5083c686462ce0523e895a783774aac",
+      "migration_records": 2,
+      "qualification_url": "https://github.com/vixttha/Harness-Instructions-for-Projects/actions/runs/48266436149",
+      "package_differences": [
+        "README.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Color-Team-OPS",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "4ae51091a6d4d6f9e04a1fb3c9ce56b09ff9550f",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 0,
+      "features": 0,
+      "migration_commit": "4ae51091a6d4d6f9e04a1fb3c9ce56b09ff9550f",
+      "migration_records": 0,
+      "qualification_url": "https://github.com/vixttha/Color-Team-OPS/actions/runs/48266467304",
+      "package_differences": [
+        "README.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/LFVM",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "def245737c883520792dab3bc8fd15290c361c5a",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 18,
+      "features": 40,
+      "migration_commit": "def245737c883520792dab3bc8fd15290c361c5a",
+      "migration_records": 58,
+      "qualification_url": "https://github.com/vixttha/LFVM/actions/runs/48266535345",
+      "package_differences": [
+        "README.md",
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Origami-Sealstorm",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "a32edb4bcf4e18a69ba5e9e2bf6da8968a5468fb",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 57,
+      "features": 12,
+      "migration_commit": "a32edb4bcf4e18a69ba5e9e2bf6da8968a5468fb",
+      "migration_records": 69,
+      "qualification_url": "https://github.com/vixttha/Origami-Sealstorm/actions/runs/48266567769",
+      "package_differences": [
+        "README.md",
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Veraphify",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "9fd31dee822f7aa324a43b7d3b6d2367e4c73648",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 41,
+      "features": 44,
+      "migration_commit": "9fd31dee822f7aa324a43b7d3b6d2367e4c73648",
+      "migration_records": 85,
+      "qualification_url": "https://github.com/vixttha/Veraphify/actions/runs/48267067394",
+      "package_differences": [
+        "features/INDEX.md",
+        "ideas/INDEX.md"
+      ],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    },
+    {
+      "repository": "vixttha/Public-tools",
+      "branch": "Provenistem",
+      "root": ".",
+      "observed_commit": "f881d26ac9545799320197cedffb22c8ba2352fe",
+      "version": "v0.0.2.32",
+      "profile": "full",
+      "ideas": 0,
+      "features": 0,
+      "migration_commit": "f881d26ac9545799320197cedffb22c8ba2352fe",
+      "migration_records": 0,
+      "qualification_url": "https://github.com/vixttha/Public-tools/actions/runs/48268117649",
+      "package_differences": [],
+      "evidence_status": "current source blob comparison; historical migration qualification recorded in issue 97",
+      "source_commit": "9e0308b01b1276869eeb3021b748da3677ff4ce5",
+      "record_index_paths": [
+        "ideas/INDEX.md",
+        "features/INDEX.md"
+      ]
+    }
+  ],
+  "private_aggregate": {
+    "installations": 4,
+    "canonical_record_instances_at_migration": 17,
+    "version_at_migration": "v0.0.2.32",
+    "evidence_status": "previous migration ledger only; private host details remain in their repositories; not freshly rechecked"
+  },
+  "migration_summary": {
+    "installations": 23,
+    "canonical_record_instances": 544,
+    "public_installations": 19,
+    "public_record_instances": 527,
+    "source": "https://github.com/vixttha/Provenistem/issues/97#issuecomment-7546213650",
+    "historical_veraphify_records_excluded": 77
+  },
+  "limitations": [
+    "Public inventory covers the 19 named public installations in the handoff, not a fresh census of all 87 repositories.",
+    "Package comparison found only project README and/or generated index differences; this does not re-run historical host qualifications.",
+    "No independent pre/post migration byte audit in this session; preservation is reported by the historical ledger.",
+    "Private identifiers, refs and record contents excluded. No current private-host verification.",
+    "Historical Governance fixture excluded; unknown embedded installations and undocumented ideas cannot be ruled out."
+  ]
 }
