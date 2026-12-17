@@ -67,21 +67,20 @@ Expected exit code: 0. For a populated library use plain `check`, never remove r
 
 ## Adopt Provenistem
 
-For installation, obtain the [official .32 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32) and verify its published SHA256SUMS and preparation receipt. Choose Basic, Tools or Full. The [current source package](packages/provenistem/README.md) and [manifest](packages/provenistem/DISTRIBUTION-MANIFEST.json) match the published .32 package. The immutable package's pre-publication wording is historical; the official release and owner authorization receipt establish current distribution authority. Never mix planners and manifests across versions. The package and project catalog are distinct. A qualified checkpoint alone is not a release or blanket redistribution permission.
+Start with the **[canonical v0.0.2.32 adoption guide](docs/ADOPTION.md#current-official-32-distribution)** for both human and coding-agent installs. Obtain the [official v0.0.2.32 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32) (exact source `9e0308b01b1276869eeb3021b748da3677ff4ce5`, manifest SHA-256 `c1a5ce5626d35bac75690944dcd61399c28aa490747bf36bd52334f75d556c84`), verify its published `SHA256SUMS` and `PREPARATION-RECEIPT.json`, and choose one profile:
 
-| Profile | Files | Use |
+| Profile | Files | Recommended for |
 | --- | ---: | --- |
-| Basic | 25 | Browser/manual records, schemas, templates, guides and licenses |
-| Tools | 28 | Basic plus three optional Python tools |
-| Full | 35 | Tools plus seven regression modules for an isolated blank test copy |
+| **Basic** | 25 | Browser/manual Ideas and Features with **no Python required** (intentionally omits `tools/`) |
+| **Tools** | 28 | Humans or coding agents who want the optional Python planner, validator and index helpers |
+| **Full** | 35 | Maintainers verifying the isolated starter package with its 7 regression modules (not more record features and not required for adopting) |
 
-Use one dedicated permanent installation branch (for example, `Provenistem`) in the host. If already installed, keep its identity and history; compare the previous and new authorized package and preserve host records, indexes and customizations. Verify the exact source SHA and externally trusted manifest digest before copying. The matching planner is **read-only**, not an automatic updater:
+Profile choice remains with the user; coding agents do not inherently require Tools or Full. The [current source package](packages/provenistem/README.md) and [manifest](packages/provenistem/DISTRIBUTION-MANIFEST.json) match the published `.32` release assets. Pre-publication wording inside the frozen `.32` package README is historical; the official `.32` release and owner authorization receipt establish current distribution authority.
 
-```sh
-python -B tools/adopter.py "HOST_LIBRARY_ROOT" --source "AUTHORIZED_SOURCE" --profile basic --expect-manifest-sha256 "EXPECTED_DIGEST"
-```
+- **Fresh install:** Place the verified package in an authorized blank dedicated permanent branch (for example, `Provenistem`), or in a clean explicit library subdirectory if the branch inherits host files such as `README.md` or `LICENSE`. Basic needs no shell command or Python; optional read-only preflight (`tools/adopter.py`) runs only from an extracted Tools or Full package root.
+- **Existing permanent branch:** Keep the existing branch, host records, IDs, custom indexes, history and four legal files intact; compare and reconcile instead of reinstalling on top of it.
 
-Run from the selected package root, replace placeholders with actual authorized values, and select the installed profile. Review local differences before applying changes. Keep the four legal files and prior rights intact. No new permanent branch is needed for ordinary compatible upgrades. [Exact adoption procedure](docs/ADOPTION.md) · [Legacy catalog conversion](packages/provenistem/docs/ADOPTION.md#existing-permanent-branches-legacy-catalog-conversion) · [Upgrade and recovery](packages/provenistem/docs/ADOPTION.md#when-to-keep-a-pin-or-upgrade)
+Never mix planners and manifests across versions, and do not use the historical project catalog as a blank distribution. [Canonical v0.0.2.32 install & upgrade guide](docs/ADOPTION.md#current-official-32-distribution) · [Try it without installing](#try-it-without-installing) · [Legacy catalog conversion](packages/provenistem/docs/ADOPTION.md#existing-permanent-branches-legacy-catalog-conversion) · [Upgrade and recovery](packages/provenistem/docs/ADOPTION.md#when-to-keep-a-pin-or-upgrade)
 
 ## For coding agents
 
