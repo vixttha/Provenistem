@@ -1,30 +1,79 @@
 # Adoption and upgrade
 
-For the authoritative checkpoint and production status, see the [product overview](../README.md) and [version history](VERSION-HISTORY.md). Historical evidence remains pinned to its original source. This guide is an orientation layer; the linked product contracts remain authoritative.
+For the authoritative checkpoint and production status, see the [product overview](../README.md) and [version history](VERSION-HISTORY.md). Historical evidence remains pinned to its original source. This guide is the canonical current onboarding entry for both humans and coding agents; the linked product contracts remain authoritative.
+
+## Current official .32 distribution
+
+Use the **[official v0.0.2.32 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32)** as the current authorized stable distribution:
+
+- **Exact source commit:** `9e0308b01b1276869eeb3021b748da3677ff4ce5`
+- **Manifest SHA-256 (`DISTRIBUTION-MANIFEST.json`):** `c1a5ce5626d35bac75690944dcd61399c28aa490747bf36bd52334f75d556c84`
+- **Published assets:** `provenistem-v0.0.2.32-basic.zip`, `provenistem-v0.0.2.32-tools.zip`, `provenistem-v0.0.2.32-full.zip`, `SHA256SUMS`, and `PREPARATION-RECEIPT.json`
+
+Download the selected release ZIP together with `SHA256SUMS` and `PREPARATION-RECEIPT.json` rather than GitHub's automatic source archive. Verify the ZIP checksum against `SHA256SUMS` before unpacking. Each release ZIP unpacks directly at the package root (there is no `packages/provenistem/` wrapper inside the ZIP).
+
+**Note on package README wording:** The immutable `README.md` shipped inside the frozen `.32` release ZIP still contains pre-publication wording that describes `.31` as published and `.32` as a maintenance checkpoint. That text is historical and intentionally preserved so the published `.32` package bytes and checksums remain unchanged; the official `.32` release and [final ecosystem handoff](https://github.com/vixttha/Provenistem/issues/97) establish current distribution authority.
 
 ## Copy profiles
 
-**Authorization boundary: do not install or upgrade from a review-only source.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
+**Authorization boundary: do not install or upgrade from a review-only source or from the historical project catalog.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (`LICENSE`, `MIT-LICENSE.md`, `PROVENISTEM-LICENSE.md`, `PROVENISTEM-NOTICE.md`) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
 
-| Profile | Blank files | Included |
-| --- | --- | --- |
-| Basic | 25 | Manual records, schemas, guides, templates and licenses |
-| Tools | 28 | Basic and three optional helpers |
-| Full | 35 | Tools and seven regression modules |
+| Profile | Blank files | Included | Choose this when… |
+| --- | ---: | --- | --- |
+| **Basic** | 25 | Manual records, schemas, guides, templates and four legal files | You want browser/manual Ideas and Features with **no Python required**. Intentionally omits `tools/` and `tests/`. |
+| **Tools** | 28 | Basic plus three optional Python helpers (`tools/library.py`, `tools/adopter.py`, `tools/license_guard.py`) | You or a coding agent want optional read-only preflight, record validation, and derived index helpers with Python 3. |
+| **Full** | 35 | Tools plus seven starter regression modules (`tests/`) | You are a maintainer verifying an isolated blank copy of the starter package. Adds no record features and is not required for adopting. |
 
-In an explicitly authorized, collision-free destination copy the matching authorized package's DISTRIBUTION-MANIFEST.json and only its listed Basic payload paths. Preserve blank record placeholders and the four legal files. For Tools add the three listed tool paths; for Full add the seven listed test paths. Never copy managed directories recursively. Basic needs no Python. Do not overwrite existing files or copy a populated catalog. See the [authoritative adoption guide](../packages/provenistem/docs/ADOPTION.md) for exact inventory and no-clobber boundaries.
+Profile choice remains with the user. Coding agents do not inherently require Tools or Full.
+
+### Fresh install (new permanent branch or clean library root)
+
+Use an explicitly authorized, collision-free destination on a dedicated permanent installation branch (for example, `Provenistem`):
+
+- If the branch is **blank** (an orphan/empty branch created for Provenistem), you may install at the branch root (`HOST_LIBRARY_ROOT`).
+- If the branch **inherits product files** (such as `README.md` or `LICENSE`), install into a clean explicit library subdirectory (for example, `provenistem/`) instead of the branch root so inherited host files are never clobbered.
+
+**Basic profile (no Python or shell required):**
+
+1. Verify `provenistem-v0.0.2.32-basic.zip` against `SHA256SUMS` and unpack it to a temporary local folder (`BASIC_PACKAGE_ROOT`).
+2. Copy `DISTRIBUTION-MANIFEST.json` and its 24 listed Basic payload files (25 files total, preserving blank record placeholders and all four legal files) into the authorized `HOST_LIBRARY_ROOT`. Never copy managed directories recursively or overwrite existing host files.
+3. Read back the destination branch ref/head, the copied manifest paths, and all four legal files against committed content using trusted readback. If exact byte verification is unavailable in your session (for example, browser-only uploads), record the exact-byte check as **unverified** rather than verified.
+4. Separately from package readback, create your first linked Idea and Feature records without Python or a terminal:
+   - Copy `templates/idea.example.json` into `ideas/records/IDEA-000001.json` (matching the filename to `"id": "IDEA-000001"`) and replace the example title/summary.
+   - Copy `templates/feature.example.json` into `features/records/FEAT-000001.json` (matching the filename to `"id": "FEAT-000001"`), replace the example title/summary, and change `"idea_ids": []` to `"idea_ids": ["IDEA-000001"]` (using the exact committed Idea ID).
+   - Commit both records on the dedicated branch, reopen them in GitHub, and confirm the Feature's `idea_ids` references the exact committed Idea ID.
+
+**Tools or Full profile (with optional read-only preflight):**
+
+1. Verify `provenistem-v0.0.2.32-tools.zip` (or `full.zip`) against `SHA256SUMS` and unpack it to a separate source directory (`TOOLS_PACKAGE_ROOT`).
+2. Run the read-only preflight planner from `TOOLS_PACKAGE_ROOT` (see [Optional preflight](#optional-preflight) below) with the separate `HOST_LIBRARY_ROOT`, explicit `--profile`, and the independently obtained `.32` manifest digest.
+3. After reviewing the preview, copy only the manifest-listed payload paths into the authorized `HOST_LIBRARY_ROOT` (the planner never copies files).
+4. Read back the destination ref/head, manifest paths, and all four legal files. To validate a host catalog with Python, run `python -B tools/library.py check` against the actual `HOST_LIBRARY_ROOT` (or from the installed helper inside `HOST_LIBRARY_ROOT`); use `--expect-empty` only on a blank starter, never on a populated catalog.
+
+### Existing permanent branch (in-place upgrade or reconciliation)
+
+If the repository already has a Provenistem installation on a permanent branch:
+
+- **Keep the existing permanent branch, host records, IDs, custom indexes/views, schemas, history, and prior rights.** Never reinstall on top of an existing library or create a second permanent branch for an ordinary compatible upgrade.
+- Compare the previous authorized upstream package, current host bytes, and the new `.32` package. Run `tools/adopter.py` (from an extracted Tools or Full `.32` package root) against the actual `HOST_LIBRARY_ROOT` to preview `SAME`, `KEEP_HOST`, `REVIEW_LOCAL_DIFFERENCE`, and `CONFLICT_DIRECTORY` entries before applying any authorized update.
+- Preserve host-owned records, indexes, context, assessments, and proposals; resolve local licensing or managed-file differences explicitly before writing.
+- **Interrupted or changed-head recovery:** Keep the attempted profile and exact source/target revisions in your handoff. Distinguish *previewed*, *partially copied*, and *verified*. If the target branch head changes or an install is interrupted, stop, inspect what actually landed, and re-preview against the current head; never silently fall back to `main` or force-update.
+
+See the [authoritative adoption guide](../packages/provenistem/docs/ADOPTION.md) for exact inventory and no-clobber boundaries.
 
 ## Optional preflight
 
-From the pinned package root with Python 3, replace the quoted placeholder with the actual authorized destination:
+The read-only planner (`tools/adopter.py`) is included only in **Tools** and **Full** (and in a source checkout under `packages/provenistem/`). It is **not** shipped in Basic.
+
+To preview a `basic`, `tools`, or `full` installation against a separate target directory, run from an extracted **Tools** or **Full** `.32` package root (`TOOLS_PACKAGE_ROOT`) with Python 3:
 
 ```sh
-python -B tools/adopter.py "HOST_LIBRARY_ROOT" --source "AUTHORIZED_SOURCE" --profile basic --expect-manifest-sha256 "EXPECTED_DIGEST"
+python -B tools/adopter.py "HOST_LIBRARY_ROOT" --source "." --profile tools --expect-manifest-sha256 "c1a5ce5626d35bac75690944dcd61399c28aa490747bf36bd52334f75d556c84"
 ```
 
-Select tools or full explicitly as required. The planner is read-only; NEW_DESTINATION lists ADD, existing paths can be SAME, KEEP_HOST, REVIEW_LOCAL_DIFFERENCE or CONFLICT_DIRECTORY. Exit 1 requires local reconciliation; exit 2 blocks. No action is authorization to overwrite or merge. Host records, indexes, context, assessments and proposals are not migrated by ordinary adoption. Inspect local differences and retain custom schemas; do not run source regressions on populated hosts. The [disposable consumer replay](../examples/README.md#clean-consumer-replay) tests profiles separately, not a real host installation.
+Replace `"HOST_LIBRARY_ROOT"` with the actual authorized destination directory (separate from the extracted source) and set `--profile` to `basic`, `tools`, or `full` (`--source "."` uses the extracted Tools/Full root; to preview a separate Basic extract, pass its path to `--source`). The planner is **read-only**—it inspects the source manifest and destination and prints planned actions without copying or modifying any files. `NEW_DESTINATION` lists `ADD`; existing paths can be `SAME`, `KEEP_HOST`, `REVIEW_LOCAL_DIFFERENCE`, or `CONFLICT_DIRECTORY`. Exit 1 requires local reconciliation; exit 2 blocks. No action is authorization to overwrite or merge. Host records, indexes, context, assessments and proposals are not migrated by ordinary adoption. Inspect local differences and retain custom schemas; do not run source regressions on populated hosts, and do not relax byte/archive hashes to hide checkout-only line-ending conversion. The [disposable consumer replay](../examples/README.md#clean-consumer-replay) tests profiles separately, not a real host installation.
 
-The four-file legal bundle is unchanged. The .23 and historical .22 manifest-bound inventories are 25/28/35, not authorization to distribute; .21's historical inventories are 24/27/34. Verify the manifest against an independently trusted exact source digest when available. Earlier .16 inventories remain historical. Preserve exact MIT notice bytes and resolve all local licensing differences before any approved upgrade.
+The four-file legal bundle is unchanged. The .23 through .32 manifest-bound inventories are 25/28/35, not authorization to distribute; .21's historical inventories are 24/27/34. Verify the manifest against an independently trusted exact source digest when available. Earlier .16 inventories remain historical. Preserve exact MIT notice bytes and resolve all local licensing differences before any approved upgrade.
 
 ### v0.0.2.23 review candidate — engineering hardening
 
@@ -36,7 +85,7 @@ Use the authoritative portable [browser procedure](../packages/provenistem/docs/
 
 ## Fresh-session agent adoption (.24)
 
-Start with the [agent quickstart](../packages/provenistem/LIBRARY-AGENT-GUIDE.md#agent-quickstart). Read the task-specific adoption procedure only when installing or upgrading. For problems see [recovery](../packages/provenistem/docs/ADOPTION.md#recovery). Synthetic qualification does not establish a genuine external witness.
+Start with the [agent quickstart](../packages/provenistem/LIBRARY-AGENT-GUIDE.md#agent-quickstart) and [agent integration](AGENT-INTEGRATION.md). Read the task-specific adoption procedure only when installing or upgrading. For problems see [recovery](../packages/provenistem/docs/ADOPTION.md#recovery). Synthetic qualification does not establish a genuine external witness.
 
 ## Legacy catalog branches
 
@@ -48,8 +97,4 @@ From a clean, exact qualified source checkout, run `python -B audit/prepare_dist
 
 ## Historical .31 distribution
 
-The [official v0.0.2.31 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.31) contains the authorized Basic, Tools and Full ZIPs, SHA256SUMS and exact preparation receipt. Download the selected asset rather than the automatic development source archive. Verify the published checksum and the matching manifest. The .32 source is a separate checkpoint; do not mix its planner or manifest with .31 files. See [actual adoption and maintenance evidence](ADOPTION-MAINTENANCE.md) for two released-package migration witnesses and the independently qualified A.R.C.H installation.
-
-## Current official .32 distribution
-
-Use the [official v0.0.2.32 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32), exact source `9e0308b01b1276869eeb3021b748da3677ff4ce5`, manifest SHA-256 `c1a5ce5626d35bac75690944dcd61399c28aa490747bf36bd52334f75d556c84`. Its production CI and publication runner passed; the separate exact authorization supersedes pre-publication wording in the immutable package. Earlier pins and releases retain their original rights and evidence. See [final ecosystem handoff](https://github.com/vixttha/Provenistem/issues/97) for actual migration receipts and limits.
+The earlier [v0.0.2.31 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.31) remains historical and is superseded for new installs by [v0.0.2.32](#current-official-32-distribution). Its original Basic, Tools and Full ZIPs, SHA256SUMS, preparation receipt, and migration receipts retain their original `.31` identity; do not mix `.31` and `.32` planners or manifests. See [actual adoption and maintenance evidence](ADOPTION-MAINTENANCE.md) for the historical `.31` released-package migration witnesses and the independently qualified A.R.C.H installation.
