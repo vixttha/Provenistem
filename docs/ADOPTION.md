@@ -38,7 +38,10 @@ Use an explicitly authorized, collision-free destination on a dedicated permanen
 1. Verify `provenistem-v0.0.2.32-basic.zip` against `SHA256SUMS` and unpack it to a temporary local folder (`BASIC_PACKAGE_ROOT`).
 2. Copy `DISTRIBUTION-MANIFEST.json` and its 24 listed Basic payload files (25 files total, preserving blank record placeholders and all four legal files) into the authorized `HOST_LIBRARY_ROOT`. Never copy managed directories recursively or overwrite existing host files.
 3. Read back the destination branch ref/head, the copied manifest paths, and all four legal files against committed content using trusted readback. If exact byte verification is unavailable in your session (for example, browser-only uploads), record the exact-byte check as **unverified** rather than verified.
-4. Separately from package readback, add your first Idea record and linked Feature record (referencing the Idea in `idea_ids`) and confirm you can read both back.
+4. Separately from package readback, create your first linked Idea and Feature records without Python or a terminal:
+   - Copy `templates/idea.example.json` into `ideas/records/IDEA-000001.json` (matching the filename to `"id": "IDEA-000001"`) and replace the example title/summary.
+   - Copy `templates/feature.example.json` into `features/records/FEAT-000001.json` (matching the filename to `"id": "FEAT-000001"`), replace the example title/summary, and change `"idea_ids": []` to `"idea_ids": ["IDEA-000001"]` (using the exact committed Idea ID).
+   - Commit both records on the dedicated branch, reopen them in GitHub, and confirm the Feature's `idea_ids` references the exact committed Idea ID.
 
 **Tools or Full profile (with optional read-only preflight):**
 
