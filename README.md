@@ -132,9 +132,9 @@ Provenistem is developed using [Branch-Native Agent Infrastructure](https://gith
 | [README HQ](https://github.com/vixttha/Provenistem/tree/readme-hq) | Permanent authoring workspace, README versions and technique combinations; current upstream guidance, standalone package not installed. | Active |
 | [Veraphify](https://github.com/vixttha/Provenistem/tree/Veraphify) | Revision-bound implementation, documentation and test maps; .29 replay verified. | Active |
 | [Schedule HQ](https://github.com/vixttha/Provenistem/tree/Schedule-HQ) | Preserved v0.0.0.3 scheduled-work template; disabled, no live task execution asserted. | Legacy |
-| [Version Issues Hub](https://github.com/vixttha/Provenistem/tree/Version-Issues-Hub) | Historical issue-version checkpoints and handoffs; enforcement disabled, not a current development requirement. | Legacy |
+| [Version Issues Hub](https://github.com/vixttha/Provenistem/tree/Version-Issues-Hub) | Historical issue-version checkpoints and handoffs; permanently retired; do not use or adopt. | Retired |
 
-For documentation work, consult the canonical catalog for actual capabilities, README HQ for design and archives, Veraphify for pinned evidence, and the legacy Schedule HQ/VIB records only when relevant to historical context. Do not activate legacy tools or treat their presence as proof of execution. Resolve each actual branch to an exact revision before relying on it; preserve independent versions, authority and history. Use [branch and version history](docs/VERSION-HISTORY.md) for lifecycle evidence. [Master README design](https://github.com/vixttha/Provenistem/blob/readme-hq/versions/v0.0.6/TECHNIQUES.md).
+For documentation work, consult the canonical catalog for actual capabilities, README HQ for design and archives, Veraphify for pinned evidence, and the legacy Schedule HQ and retired VIB records only when relevant to historical context. Do not activate legacy tools or treat their presence as proof of execution. Resolve each actual branch to an exact revision before relying on it; preserve independent versions, authority and history. Use [branch and version history](docs/VERSION-HISTORY.md) for lifecycle evidence. [Master README design](https://github.com/vixttha/Provenistem/blob/readme-hq/versions/v0.0.6/TECHNIQUES.md).
 
 ## Agent capability discovery — v1
 
