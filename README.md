@@ -9,7 +9,7 @@ Official product: [v0.0.2.32](https://github.com/vixttha/Provenistem/releases/ta
 | Repository | Profile | Ideas | Features | Observed catalog |
 |---|---|---:|---:|---|
 | [README-HQ](https://github.com/vixttha/README-HQ) | tools | 13 | 12 | [85d74d0a66ee](https://github.com/vixttha/README-HQ/tree/85d74d0a66ee4a64c688c2cf58503350db6ef8cd) |
-| [Version-Issues-Hub](https://github.com/vixttha/Version-Issues-Hub) | full | 20 | 14 | [b7d08b4d500f](https://github.com/vixttha/Version-Issues-Hub/tree/b7d08b4d500f6a207ea8e0754af96db48f012edc) |
+| [Version-Issues-Hub — RETIRED, historical census only](https://github.com/vixttha/Version-Issues-Hub) | full (historical) | 20 | 14 | [b7d08b4d500f](https://github.com/vixttha/Version-Issues-Hub/tree/b7d08b4d500f6a207ea8e0754af96db48f012edc) |
 | [A.R.C.H-Active-Retired-Continuous-History](https://github.com/vixttha/A.R.C.H-Active-Retired-Continuous-History) | tools | 1 | 12 | [8612c182d26e](https://github.com/vixttha/A.R.C.H-Active-Retired-Continuous-History/tree/8612c182d26ef37d1ec63d7de8ea3bbda7eb4465/provenistem) |
 | [Scale-an-Sanctum](https://github.com/vixttha/Scale-an-Sanctum) | full | 32 | 30 | [58a6a7b2a2f3](https://github.com/vixttha/Scale-an-Sanctum/tree/58a6a7b2a2f33c9112bb62db312e29915295c63e) |
 | [WaifuDex-Agent-Template](https://github.com/vixttha/WaifuDex-Agent-Template) | full | 16 | 23 | [c3954000305a](https://github.com/vixttha/WaifuDex-Agent-Template/tree/c3954000305a63d0a9650adddf1655133c696c41) |
