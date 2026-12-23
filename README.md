@@ -33,7 +33,7 @@ The owner approved README v0.0.6 and designated the documentation refresh produc
 | [README HQ](https://github.com/vixttha/Provenistem/tree/readme-hq) | Permanent authoring workspace, README versions and technique combinations; current upstream guidance, standalone package not installed. | Active |
 | [Veraphify](https://github.com/vixttha/Provenistem/tree/Veraphify) | Revision-bound implementation, documentation and test maps; .29 replay verified. | Active |
 | [Schedule HQ](https://github.com/vixttha/Provenistem/tree/Schedule-HQ) | Preserved v0.0.0.3 scheduled-work template; disabled, no live task execution asserted. | Legacy |
-| [Version Issues Hub](https://github.com/vixttha/Provenistem/tree/Version-Issues-Hub) | Historical issue-version checkpoints and handoffs; enforcement disabled, not a current development requirement. | Legacy |
+| [Version Issues Hub](https://github.com/vixttha/Provenistem/tree/Version-Issues-Hub) | Historical issue-version checkpoints and handoffs; permanently retired; do not use. | Retired |
 
 See [agent instructions](AGENTS.md#use-the-dedicated-bnai-branches) for exact inspected references and task roles. All five were reviewed; legacy sources were consulted read-only, not activated.
 

@@ -8,7 +8,7 @@ Read the exact [Provenistem product scope](https://github.com/vixttha/Proveniste
 
 ## Use the dedicated BNAI branches
 
-For README work, inspect the actual relevant project-local branch entrypoints at exact revisions. Use the directory below as orientation, not authorization or a required peer dependency. Consult each for its evidence or context; do not execute legacy scheduling or VIB tools merely because the branch exists. Keep all other branches read-only for this documentation assignment.
+For README work, inspect the actual relevant project-local branch entrypoints at exact revisions. Use the directory below as orientation, not authorization or a required peer dependency. Consult each for its evidence or context; do not execute legacy scheduling tools; VIB is permanently retired, and do not execute it merely because the branch exists. Keep all other branches read-only for this documentation assignment.
 
 | Tool | Branch | Lifecycle | Evidence observed during v0.0.6 review | Use |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ For README work, inspect the actual relevant project-local branch entrypoints at
 | README HQ | `readme-hq` | Active | [Exact observed entry](https://github.com/vixttha/Provenistem/blob/5fa494021950291eead60587d011a13db4723767/AGENTS.md) | Permanent authoring workspace, README versions and technique combinations; current upstream guidance, standalone package not installed. |
 | Veraphify | `Veraphify` | Active | [Exact observed entry](https://github.com/vixttha/Provenistem/blob/fed62dd0cc5912376b74222aae3c6471a51bb433/current-029/README.md) | Revision-bound implementation, documentation and test maps; .29 replay verified. |
 | Schedule HQ | `Schedule-HQ` | Legacy | [Exact observed entry](https://github.com/vixttha/Provenistem/blob/35119f814ccabdcf86e51ed1d3478c7a28e943dd/README.md) | Preserved v0.0.0.3 scheduled-work template; disabled, no live task execution asserted. |
-| Version Issues Hub | `Version-Issues-Hub` | Legacy | [Exact observed entry](https://github.com/vixttha/Provenistem/blob/962aa2260c97adebfe9d8a5921390ff89779c29a/README.md) | Historical issue-version checkpoints and handoffs; enforcement disabled, not a current development requirement. |
+| Version Issues Hub | `Version-Issues-Hub` | Retired | [Historical observed entry](https://github.com/vixttha/Provenistem/blob/962aa2260c97adebfe9d8a5921390ff89779c29a/README.md) | Historical issue-version checkpoints and handoffs; do not use or adopt. |
 
 These pins describe the inspected sources, not permanent future heads. Resolve live refs again for later work. The README HQ row is the pre-update authoring baseline; current instructions remain on this same permanent branch. Follow the existing one-agent workflow; use actual product tests for validation. No external repositories or unrelated branches may be changed by README work.
 
