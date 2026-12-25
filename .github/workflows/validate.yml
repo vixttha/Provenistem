@@ -60,6 +60,9 @@ jobs:
       - name: Prepare and verify disposable publication ZIP profiles
         working-directory: .
         run: python -B audit/prepare_distribution.py --check
+      - name: Verify host installation profiles
+        working-directory: .
+        run: python -B test_host_profiles.py -v
       - name: Verify the checkout stayed clean
         shell: bash
         run: test -z "$(git status --porcelain)"
