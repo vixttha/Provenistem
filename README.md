@@ -67,6 +67,8 @@ Expected exit code: 0. For a populated library use plain `check`, never remove r
 
 ## Adopt Provenistem
 
+For linked ideas and features, [host-managed installations](HOST-PROFILES.md) support a dedicated branch, the current default branch or an offline project folder.
+
 Start with the **[canonical v0.0.2.32 adoption guide](docs/ADOPTION.md#current-official-32-distribution)** for both human and coding-agent installs. Obtain the [official v0.0.2.32 release](https://github.com/vixttha/Provenistem/releases/tag/v0.0.2.32) (exact source `9e0308b01b1276869eeb3021b748da3677ff4ce5`, manifest SHA-256 `c1a5ce5626d35bac75690944dcd61399c28aa490747bf36bd52334f75d556c84`), verify its published `SHA256SUMS` and `PREPARATION-RECEIPT.json`, and choose one profile:
 
 | Profile | Files | Recommended for |

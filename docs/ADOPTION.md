@@ -1,5 +1,7 @@
 # Adoption and upgrade
 
+For host-managed linked records, use the [dedicated, default or local profile](../HOST-PROFILES.md). The branch copy instructions below apply to the portable distribution.
+
 For the authoritative checkpoint and production status, see the [product overview](../README.md) and [version history](VERSION-HISTORY.md). Historical evidence remains pinned to its original source. This guide is the canonical current onboarding entry for both humans and coding agents; the linked product contracts remain authoritative.
 
 ## Current official .32 distribution
